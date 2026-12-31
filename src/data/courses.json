@@ -1,0 +1,72 @@
+[
+  {
+    "id": "kursus-exploring-networking-with-cisco-packet-tracer",
+    "title": "Exploring Networking with Cisco Packet Tracer",
+    "provider": "Cisco Networking Academy",
+    "date": "2024-10-18",
+    "certificate": null
+  },
+  {
+    "id": "kursus-getting-started-with-cisco-packet-tracer",
+    "title": "Getting Started with Cisco Packet Tracer",
+    "provider": "Cisco Networking Academy",
+    "date": "2024-10-12",
+    "certificate": null
+  },
+  {
+    "id": "kursus-guide-to-learn-python-with-ai",
+    "title": "Guide to Learn Python with AI",
+    "provider": "DQLab",
+    "date": "2024-10-02",
+    "certificate": null
+  },
+  {
+    "id": "kursus-guide-to-learn-r-with-ai",
+    "title": "Guide to Learn R with AI",
+    "provider": "DQLab",
+    "date": "2024-10-01",
+    "certificate": null
+  },
+  {
+    "id": "kursus-guide-to-learn-sql-with-ai",
+    "title": "Guide to Learn SQL with AI",
+    "provider": "DQLab",
+    "date": "2024-10-02",
+    "certificate": null
+  },
+  {
+    "id": "kursus-introduction-to-data-science-with-python",
+    "title": "Introduction to Data Science with Python",
+    "provider": "DQLab",
+    "date": "2024-10-02",
+    "certificate": null
+  },
+  {
+    "id": "kursus-classifying-data-using-ibm-granite",
+    "title": "Classifying Data Using IBM Granite",
+    "provider": "IBM SkillsBuild",
+    "date": "2026-09-27",
+    "certificate": null
+  },
+  {
+    "id": "kursus-data-science-landscape",
+    "title": "Data Science Landscape",
+    "provider": "IBM SkillsBuild",
+    "date": "2026-09-27",
+    "certificate": null
+  },
+  {
+    "id": "kursus-getting-started-with-data",
+    "title": "Getting Started with Data",
+    "provider": "IBM SkillsBuild",
+    "date": "2026-09-27",
+    "certificate": null
+  },
+  {
+    "id": "kursus-unleashing-the-power-of-ai-agents",
+    "title": "Unleashing the Power of AI Agents",
+    "provider": "IBM SkillsBuild",
+    "date": "2026-09-27",
+    "certificate": null
+  }
+]
