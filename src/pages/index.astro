@@ -1,4 +1,5 @@
 ---
+import ProjectShowcase from '../components/ProjectShowcase.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import StaticCover from '../components/StaticCover.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -13,23 +14,7 @@ const practiceLink = practice[0];
   <StaticCover />
 
   <main id="konten-utama" class="content-width" tabindex="-1">
-    <section id="proyek" aria-labelledby="judul-proyek" data-reveal-group>
-      <SectionHeading id="judul-proyek" primary="Yang saya" accent="bangun" reveal />
-      <div class="project-grid">
-        <div class="project-reveal" data-scroll-reveal="item" id="silar" tabindex="-1">
-          <article class="project">
-            <h3>SILAR</h3>
-            <p>Sistem untuk membantu menyusun draf laporan insiden.</p>
-          </article>
-        </div>
-        <div class="project-reveal" data-scroll-reveal="item" id="delta" tabindex="-1">
-          <article class="project">
-            <h3>DELTA</h3>
-            <p>Sistem yang menentukan durasi lampu hijau dari kepadatan lalu lintas.</p>
-          </article>
-        </div>
-      </div>
-    </section>
+    <ProjectShowcase />
 
     {research?.url && (
       <section id="riset" aria-labelledby="judul-riset" data-reveal-group>
@@ -97,43 +82,8 @@ const practiceLink = practice[0];
 </script>
 
 <style>
-  main section {
+  main :global(section) {
     padding-block-start: var(--section-space);
-  }
-
-  .project-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(0.8rem, 2.4vw, 1.8rem);
-  }
-
-  .project-reveal {
-    display: grid;
-    min-inline-size: 0;
-  }
-
-  .project {
-    padding: clamp(1.15rem, 3.6vw, 2.25rem);
-    border: 1px solid var(--color-line);
-    border-radius: 1rem;
-    background: var(--glass), #101824;
-  }
-
-  .project h3 {
-    margin: 0;
-    font-size: clamp(1.6rem, 4vw, 2.5rem);
-    letter-spacing: -0.035em;
-  }
-
-  .project p {
-    margin-block-end: 0;
-    color: var(--color-soft);
-  }
-
-  @media (max-width: 40rem) {
-    .project-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 
   .entry {
