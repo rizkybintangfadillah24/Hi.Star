@@ -8,50 +8,107 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <StaticCover />
 
   <main id="konten-utama" class="content-width" tabindex="-1">
-    <section id="rekam-jejak" aria-labelledby="judul-rekam-jejak">
-      <SectionHeading id="judul-rekam-jejak" primary="Rekam" accent="jejak">
+    <section id="proyek" aria-labelledby="judul-proyek" data-reveal-group>
+      <SectionHeading id="judul-proyek" primary="Yang saya" accent="bangun" reveal />
+      <div class="project-grid">
+        <div class="project-reveal" data-scroll-reveal="item" id="silar" tabindex="-1">
+          <article class="project">
+            <h3>SILAR</h3>
+            <p>Sistem untuk membantu menyusun draf laporan insiden.</p>
+          </article>
+        </div>
+        <div class="project-reveal" data-scroll-reveal="item" id="delta" tabindex="-1">
+          <article class="project">
+            <h3>DELTA</h3>
+            <p>Sistem yang menentukan durasi lampu hijau dari kepadatan lalu lintas.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="rekam-jejak" aria-labelledby="judul-rekam-jejak" data-reveal-group>
+      <SectionHeading reveal id="judul-rekam-jejak" primary="Rekam" accent="jejak">
         <a slot="action" class="glass-control" href="#proyek-2026">Lihat pengalaman <span aria-hidden="true">↓</span></a>
       </SectionHeading>
-      <div id="proyek-2026" class="entry" tabindex="-1">
+      <div id="proyek-2026" class="entry" data-scroll-reveal="item" tabindex="-1">
         <p class="entry__tag">2026</p>
         <h3>Pengembangan SILAR dan DELTA</h3>
       </div>
     </section>
 
-    <section id="sertifikasi" aria-labelledby="judul-sertifikasi">
-      <SectionHeading id="judul-sertifikasi" primary="Sertifikasi" accent="kompetensi">
+    <section id="sertifikasi" aria-labelledby="judul-sertifikasi" data-reveal-group>
+      <SectionHeading reveal id="judul-sertifikasi" primary="Sertifikasi" accent="kompetensi">
         <a slot="action" class="glass-control" href="#mtcna">Lihat kompetensi <span aria-hidden="true">↓</span></a>
       </SectionHeading>
-      <div id="mtcna" class="entry" tabindex="-1">
+      <div id="mtcna" class="entry" data-scroll-reveal="item" tabindex="-1">
         <p class="entry__tag">MikroTik</p>
         <h3>MikroTik Certified Network Associate</h3>
       </div>
     </section>
 
-    <section id="prestasi" aria-labelledby="judul-prestasi">
-      <SectionHeading id="judul-prestasi" primary="Prestasi" accent="& hak cipta">
+    <section id="prestasi" aria-labelledby="judul-prestasi" data-reveal-group>
+      <SectionHeading reveal id="judul-prestasi" primary="Prestasi" accent="& hak cipta">
         <a slot="action" class="glass-control" href="#kreanova">Lihat prestasi <span aria-hidden="true">↓</span></a>
       </SectionHeading>
-      <div id="kreanova" class="entry" tabindex="-1">
+      <div id="kreanova" class="entry" data-scroll-reveal="item" tabindex="-1">
         <p class="entry__tag">KREANOVA Bang Radin 2025</p>
         <h3>Juara Harapan 3</h3>
       </div>
     </section>
   </main>
 
-  <footer class="footer content-width">
-    <SectionHeading id="judul-kontak" primary="Mari" accent="terhubung" />
+  <footer class="footer content-width" data-reveal-group>
+    <SectionHeading reveal id="judul-kontak" primary="Mari" accent="terhubung" />
     <ul class="footer__links" aria-labelledby="judul-kontak">
-      <li><a href="https://github.com/rizkybintangfadillah24">GitHub</a></li>
-      <li><a href="https://www.youtube.com/@Rizkyedit24">YouTube</a></li>
-      <li><a href="#sampul">Kembali ke sampul</a></li>
+      <li data-scroll-reveal="item"><a href="https://github.com/rizkybintangfadillah24">GitHub</a></li>
+      <li data-scroll-reveal="item"><a href="https://www.youtube.com/@Rizkyedit24">YouTube</a></li>
+      <li data-scroll-reveal="item"><a href="#sampul">Kembali ke sampul</a></li>
     </ul>
   </footer>
 </BaseLayout>
 
+<script>
+  import "../scripts/scroll-reveal";
+</script>
+
 <style>
   main section {
     padding-block-start: var(--section-space);
+  }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.8rem, 2.4vw, 1.8rem);
+  }
+
+  .project-reveal {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .project {
+    padding: clamp(1.15rem, 3.6vw, 2.25rem);
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: var(--glass), #101824;
+  }
+
+  .project h3 {
+    margin: 0;
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    letter-spacing: -0.035em;
+  }
+
+  .project p {
+    margin-block-end: 0;
+    color: var(--color-soft);
+  }
+
+  @media (max-width: 40rem) {
+    .project-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .entry {
