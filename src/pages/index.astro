@@ -1,14 +1,12 @@
 ---
 import Ic2ieGallery from '../components/Ic2ieGallery.astro';
+import PracticePlaylists from '../components/PracticePlaylists.astro';
 import ProjectShowcase from '../components/ProjectShowcase.astro';
 import ResearchShowcase from '../components/ResearchShowcase.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import SkillMarquee from '../components/SkillMarquee.astro';
 import StaticCover from '../components/StaticCover.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import practice from '../data/practice.json';
-
-const practiceLink = practice[0];
 ---
 
 <BaseLayout title="Hi.Star · Rizky Bintang Fadillah" description="Portofolio Rizky Bintang Fadillah.">
@@ -20,15 +18,7 @@ const practiceLink = practice[0];
 
     <ResearchShowcase><Ic2ieGallery /></ResearchShowcase>
 
-    {practiceLink?.url && (
-      <section id="praktik" class="content-width" aria-labelledby="judul-praktik" data-reveal-group>
-        <SectionHeading id="judul-praktik" primary="Praktik" accent="kuliah" reveal />
-        <div class="entry" data-scroll-reveal="item">
-          <p class="entry__tag">{practiceLink.provider}</p>
-          <h3><a href={practiceLink.url}>Lihat praktik kuliah</a></h3>
-        </div>
-      </section>
-    )}
+    <PracticePlaylists />
 
     <section id="rekam-jejak" class="content-width" aria-labelledby="judul-rekam-jejak" data-reveal-group>
       <SectionHeading reveal id="judul-rekam-jejak" primary="Rekam" accent="jejak">

@@ -1,0 +1,131 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import playlists from '../data/practice.json';
+import contacts from '../data/contacts.json';
+
+const channel = contacts.find(({ id }) => id === 'youtube')?.url;
+---
+
+<section id="praktik" class="content-width" aria-labelledby="judul-praktik" data-reveal-group>
+  <SectionHeading id="judul-praktik" primary="Praktik" accent="kuliah" reveal>
+    {channel && <a slot="action" class="glass-control" href={channel}>Lihat semua di YouTube <span class="external-arrow" aria-hidden="true"></span></a>}
+  </SectionHeading>
+  <ul class="playlists">
+    {playlists.map((playlist) => (
+      <li data-scroll-reveal="item">
+        <a class="playlist" href={playlist.url}>
+          <span class="playlist__media">
+            <img src={playlist.thumbnail} width="640" height="360" alt="" loading="lazy" decoding="async" />
+            <span class="playlist__play" aria-hidden="true"></span>
+          </span>
+          <span class="playlist__info">
+            <span class="playlist__title">{playlist.title}</span>
+            <span class="playlist__meta">Playlist <span aria-hidden="true">·</span> {playlist.provider}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .playlists {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.8rem, 2.3vw, 1.55rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .playlist {
+    display: flex;
+    min-block-size: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 0.9rem;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: border-color 250ms ease;
+  }
+
+  .playlist:hover,
+  .playlist:focus-visible {
+    border-color: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  .playlist__media {
+    position: relative;
+    display: grid;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #0b1421;
+  }
+
+  .playlist__media img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: transform 350ms ease;
+  }
+
+  .playlist:hover img,
+  .playlist:focus-visible img {
+    transform: scale(1.035);
+  }
+
+  .playlist__play {
+    position: absolute;
+    inset: auto 0.75rem 0.75rem auto;
+    display: grid;
+    inline-size: 2.5rem;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid #f7f9ff6b;
+    border-radius: 50%;
+    background: #0b1223e8;
+  }
+
+  .playlist__play::after {
+    content: '';
+    margin-inline-start: 0.16rem;
+    border-block: 0.36rem solid transparent;
+    border-inline-start: 0.58rem solid var(--color-ink);
+  }
+
+  .playlist__info {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.85rem 1rem 1rem;
+  }
+
+  .playlist__title {
+    font-size: clamp(1rem, 2vw, 1.18rem);
+    font-weight: 700;
+    line-height: 1.32;
+  }
+
+  .playlist__meta {
+    color: var(--color-soft);
+    font-size: 0.83rem;
+  }
+
+  @media (max-width: 40rem) {
+    .playlists {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .playlist,
+    .playlist__media img {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>

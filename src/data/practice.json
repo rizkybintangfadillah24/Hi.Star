@@ -1,9 +1,23 @@
 [
   {
-    "id": "praktik-kuliah-youtube",
-    "title": "Praktik kuliah di YouTube",
+    "id": "praktik-cloud-computing-ii",
+    "title": "Cloud Computing II",
     "provider": "YouTube",
-    "date": null,
-    "url": "https://www.youtube.com/@Rizkyedit24"
+    "url": "https://www.youtube.com/playlist?list=PLf1plUya7GeY",
+    "thumbnail": "/praktik/cloud.webp"
+  },
+  {
+    "id": "praktik-jaringan-komputer-iv",
+    "title": "Jaringan Komputer IV",
+    "provider": "YouTube",
+    "url": "https://www.youtube.com/playlist?list=PLUBUMqOKeKi8",
+    "thumbnail": "/praktik/jaringan.webp"
+  },
+  {
+    "id": "praktik-infrastruktur-otomasi-jaringan",
+    "title": "Infrastruktur dan Otomasi Jaringan",
+    "provider": "YouTube",
+    "url": "https://www.youtube.com/playlist?list=PLLVa3jNHFpl4",
+    "thumbnail": "/praktik/infrastruktur.webp"
   }
 ]
