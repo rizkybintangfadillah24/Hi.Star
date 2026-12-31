@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ic2ie-best-paper",
+    "title": "Best Paper",
+    "provider": "IC2IE 2026",
+    "date": "2026",
+    "description": "Tim penulis",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/ic2ie/best-paper.webp",
+      "thumbnail": "/bukti/ic2ie/best-paper-thumb.webp"
+    }
+  },
+  {
+    "id": "ic2ie-best-presenter",
+    "title": "Best Presenter",
+    "provider": "IC2IE 2026",
+    "date": "2026",
+    "description": "Penghargaan individu",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/ic2ie/best-presenter.webp",
+      "thumbnail": "/bukti/ic2ie/best-presenter-thumb.webp"
+    }
+  },
+  {
+    "id": "ic2ie-author",
+    "title": "Author",
+    "provider": "IC2IE 2026",
+    "date": "2026",
+    "description": "Penulis bersama",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/ic2ie/author.webp",
+      "thumbnail": "/bukti/ic2ie/author-thumb.webp"
+    }
+  }
+]

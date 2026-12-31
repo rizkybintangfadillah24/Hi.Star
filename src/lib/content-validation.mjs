@@ -1,8 +1,8 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const collections = ['projects', 'publications', 'practice', 'experience', 'achievements', 'competencies', 'courses', 'contacts'];
-const proofCollections = new Set(['competencies', 'courses']);
+const collections = ['projects', 'publications', 'ic2ie', 'practice', 'experience', 'achievements', 'competencies', 'courses', 'contacts'];
+const proofCollections = new Set(['competencies', 'courses', 'ic2ie']);
 const publicRoot = '/bukti/';
 const proofPath = /^\/bukti\/(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9._-]*\.(pdf|webp|png|jpe?g)$/i;
 
