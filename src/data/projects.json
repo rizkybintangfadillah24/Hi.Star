@@ -1,0 +1,16 @@
+[
+  {
+    "id": "silar",
+    "title": "SILAR",
+    "description": "Membantu menyusun draf laporan insiden.",
+    "date": "2026",
+    "url": "https://silar.iet-polinela.my.id/"
+  },
+  {
+    "id": "delta",
+    "title": "DELTA",
+    "description": "Menentukan durasi lampu hijau dari kepadatan lalu lintas.",
+    "date": "2026",
+    "url": "https://deltasystem.my.id/"
+  }
+]
