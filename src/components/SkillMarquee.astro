@@ -1,0 +1,179 @@
+---
+import SectionHeading from './SectionHeading.astro';
+
+const skills = [
+  { id: 'python', label: 'Python' },
+  { id: 'mikrotik', label: 'MikroTik', light: true },
+  { id: 'cisco', label: 'Cisco' },
+  { id: 'vue', label: 'Vue.js' },
+  { id: 'n8n', label: 'n8n' },
+  { id: 'git', label: 'Git' },
+  { id: 'github', label: 'GitHub' },
+  { id: 'docker', label: 'Docker' },
+  { id: 'postgresql', label: 'PostgreSQL' },
+  { id: 'aws', label: 'AWS', light: true },
+  { id: 'django', label: 'Django + DRF', light: true },
+  { id: 'html', label: 'HTML' },
+  { id: 'css', label: 'CSS' },
+  { id: 'javascript', label: 'JavaScript' },
+];
+---
+
+<section id="keahlian" aria-labelledby="judul-keahlian" data-reveal-group data-skill-marquee>
+  <div class="content-width">
+    <SectionHeading id="judul-keahlian" primary="Keahlian" accent="teknis" reveal>
+      <button slot="action" class="glass-control skill-toggle" type="button" data-skill-toggle hidden>Jeda animasi</button>
+    </SectionHeading>
+  </div>
+  <div class="skill-viewport" data-scroll-reveal="item">
+    <div class="skill-track">
+      {[false, true].map((duplicate) => (
+        <ul class:list={['skill-row', { 'skill-row--duplicate': duplicate }]} aria-hidden={duplicate ? 'true' : undefined}>
+          {skills.map((skill) => (
+            <li class="skill">
+              <span class:list={['skill__logo', { 'skill__logo--light': skill.light }]}>
+                <img src={`/keahlian/${skill.id}.webp`} width="74" height="34" alt="" loading="lazy" decoding="async" />
+              </span>
+              <span>{skill.label}</span>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const marquee = document.querySelector<HTMLElement>('[data-skill-marquee]');
+  const toggle = marquee?.querySelector<HTMLButtonElement>('[data-skill-toggle]');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (marquee && toggle && 'IntersectionObserver' in window) {
+    let paused = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      marquee.toggleAttribute('data-visible', entry.isIntersecting);
+    });
+    const syncMotion = () => {
+      marquee.toggleAttribute('data-animated', !motion.matches);
+      toggle.hidden = motion.matches;
+    };
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      marquee.toggleAttribute('data-paused', paused);
+      toggle.textContent = paused ? 'Putar animasi' : 'Jeda animasi';
+    });
+    syncMotion();
+    motion.addEventListener('change', syncMotion);
+    const viewport = marquee.querySelector('.skill-viewport');
+    if (viewport) observer.observe(viewport);
+  }
+</script>
+
+<style>
+  .skill-toggle {
+    color: var(--color-soft);
+    cursor: pointer;
+  }
+
+  .skill-toggle[hidden],
+  .skill-row.skill-row--duplicate {
+    display: none;
+  }
+
+  .skill-viewport {
+    --skill-gap: clamp(0.55rem, 1vw, 1rem);
+    position: relative;
+    overflow: hidden;
+    border-block: 1px solid #a5c6e528;
+    background: linear-gradient(90deg, #0a111d, #0d1727 50%, #0a111d);
+  }
+
+  .skill-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--skill-gap);
+    margin: 0;
+    padding: 0.8rem var(--gutter);
+    list-style: none;
+  }
+
+  .skill {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.55rem;
+    min-block-size: 3.65rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid #98b4e038;
+    border-radius: 0.65rem;
+    background: #101b2d;
+    font-size: 0.89rem;
+    white-space: nowrap;
+  }
+
+  .skill__logo {
+    display: grid;
+    place-items: center;
+    inline-size: 2.15rem;
+    block-size: 2.15rem;
+    filter: drop-shadow(0 0 7px #92b8ff8c);
+  }
+
+  .skill__logo--light {
+    inline-size: 2.7rem;
+    padding: 0.2rem;
+    border-radius: 0.3rem;
+    background: #dce6f5;
+  }
+
+  .skill:has(img[src$="mikrotik.webp"]) .skill__logo {
+    inline-size: 4.75rem;
+  }
+
+  .skill__logo img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-block-size: 100%;
+    object-fit: contain;
+  }
+
+  [data-animated] .skill-viewport {
+    mask-image: linear-gradient(90deg, transparent, #000 4.5%, #000 95.5%, transparent);
+  }
+
+  [data-animated] .skill-track {
+    display: flex;
+    inline-size: max-content;
+    animation: drift 52s linear infinite paused;
+  }
+
+  [data-animated] .skill-row {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    min-inline-size: 100vw;
+    padding-inline: 0 var(--skill-gap);
+  }
+
+  [data-animated][data-visible]:not([data-paused]) .skill-track {
+    animation-play-state: running;
+  }
+
+  @media (hover: hover) {
+    [data-animated][data-visible] .skill-viewport:hover .skill-track {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes drift {
+    to { transform: translateX(-50%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skill-track {
+      animation: none;
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import ProjectShowcase from '../components/ProjectShowcase.astro';
 import SectionHeading from '../components/SectionHeading.astro';
+import SkillMarquee from '../components/SkillMarquee.astro';
 import StaticCover from '../components/StaticCover.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import publications from '../data/publications.json';
@@ -13,11 +14,12 @@ const practiceLink = practice[0];
 <BaseLayout title="Hi.Star · Rizky Bintang Fadillah" description="Portofolio Rizky Bintang Fadillah.">
   <StaticCover />
 
-  <main id="konten-utama" class="content-width" tabindex="-1">
+  <main id="konten-utama" tabindex="-1">
     <ProjectShowcase />
+    <SkillMarquee />
 
     {research?.url && (
-      <section id="riset" aria-labelledby="judul-riset" data-reveal-group>
+      <section id="riset" class="content-width" aria-labelledby="judul-riset" data-reveal-group>
         <SectionHeading id="judul-riset" primary="Riset" accent="terpilih" reveal />
         <div class="entry" data-scroll-reveal="item">
           <p class="entry__tag">{research.provider}</p>
@@ -27,7 +29,7 @@ const practiceLink = practice[0];
     )}
 
     {practiceLink?.url && (
-      <section id="praktik" aria-labelledby="judul-praktik" data-reveal-group>
+      <section id="praktik" class="content-width" aria-labelledby="judul-praktik" data-reveal-group>
         <SectionHeading id="judul-praktik" primary="Praktik" accent="kuliah" reveal />
         <div class="entry" data-scroll-reveal="item">
           <p class="entry__tag">{practiceLink.provider}</p>
@@ -36,7 +38,7 @@ const practiceLink = practice[0];
       </section>
     )}
 
-    <section id="rekam-jejak" aria-labelledby="judul-rekam-jejak" data-reveal-group>
+    <section id="rekam-jejak" class="content-width" aria-labelledby="judul-rekam-jejak" data-reveal-group>
       <SectionHeading reveal id="judul-rekam-jejak" primary="Rekam" accent="jejak">
         <a slot="action" class="glass-control" href="#proyek-2026">Lihat pengalaman <span aria-hidden="true">↓</span></a>
       </SectionHeading>
@@ -46,7 +48,7 @@ const practiceLink = practice[0];
       </div>
     </section>
 
-    <section id="sertifikasi" aria-labelledby="judul-sertifikasi" data-reveal-group>
+    <section id="sertifikasi" class="content-width" aria-labelledby="judul-sertifikasi" data-reveal-group>
       <SectionHeading reveal id="judul-sertifikasi" primary="Sertifikasi" accent="kompetensi">
         <a slot="action" class="glass-control" href="#mtcna">Lihat kompetensi <span aria-hidden="true">↓</span></a>
       </SectionHeading>
@@ -56,7 +58,7 @@ const practiceLink = practice[0];
       </div>
     </section>
 
-    <section id="prestasi" aria-labelledby="judul-prestasi" data-reveal-group>
+    <section id="prestasi" class="content-width" aria-labelledby="judul-prestasi" data-reveal-group>
       <SectionHeading reveal id="judul-prestasi" primary="Prestasi" accent="& hak cipta">
         <a slot="action" class="glass-control" href="#kreanova">Lihat prestasi <span aria-hidden="true">↓</span></a>
       </SectionHeading>
