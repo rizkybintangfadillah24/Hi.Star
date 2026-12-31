@@ -2,15 +2,23 @@
   {
     "id": "silar",
     "title": "SILAR",
-    "description": "Membantu menyusun draf laporan insiden.",
+    "fullName": "Sistem Inteligensi Laporan Adaptif dan Responsif",
+    "description": "Mengubah teks, foto, dan rekaman suara menjadi draf laporan insiden dengan bantuan AI.",
     "date": "2026",
-    "url": "https://silar.iet-polinela.my.id/"
+    "url": "https://silar.iet-polinela.my.id/",
+    "repository": "https://github.com/Nicy24782057/Silar",
+    "image": "/proyek/silar.webp",
+    "imageHeight": 493
   },
   {
     "id": "delta",
     "title": "DELTA",
-    "description": "Menentukan durasi lampu hijau dari kepadatan lalu lintas.",
+    "fullName": "Density Estimation & Lane Timing Allocation",
+    "description": "Mengukur kepadatan lalu lintas dari rekaman CCTV untuk menentukan durasi lampu hijau.",
     "date": "2026",
-    "url": "https://deltasystem.my.id/"
+    "url": "https://deltasystem.my.id/",
+    "repository": "https://github.com/Nicy24782057/KELOMPOK-10",
+    "image": "/proyek/delta.webp",
+    "imageHeight": 484
   }
 ]
