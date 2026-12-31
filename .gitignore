@@ -1,0 +1,14 @@
+# Dependensi dan output lokal
+node_modules/
+dist/
+.astro/
+
+# Konfigurasi lokal dan aset privat
+.env
+.env.*
+private/
+*.zip
+
+# Berkas sistem operasi
+.DS_Store
+Thumbs.db

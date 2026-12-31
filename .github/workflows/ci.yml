@@ -1,0 +1,30 @@
+name: Periksa Hi.Star
+
+on:
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  check-and-build:
+    name: Pemeriksaan tipe dan build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Siapkan Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Pasang dependensi dari lockfile
+        run: npm ci
+      - name: Periksa tipe
+        run: npm run check
+      - name: Build situs statis
+        run: npm run build

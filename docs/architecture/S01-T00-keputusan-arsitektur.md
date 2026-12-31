@@ -73,7 +73,7 @@ Jejak data contoh diperiksa melalui simulasi metadata. Pencarian judul dan pener
 | --- | --- |
 | Sumber kode | Repositori `rizkybintangfadillah24/Hi.Star` melalui integrasi GitHub Cloudflare Pages |
 | Build | `npm run build` dari akar repositori. Cloudflare Pages menerbitkan isi folder `dist/`. |
-| Branch produksi | `main` diusulkan. Nama branch dan prosedur pull request ditetapkan pada S01-T01. |
+| Branch produksi | `master`, sesuai keputusan S01-T01. Buka pull request dengan `master` sebagai target. Cloudflare Pages akan menggunakan branch ini saat rilis. |
 | Pemeriksaan pull request | GitHub Actions direncanakan untuk memeriksa tipe, konten, dan build. Cloudflare Pages menangani deployment. |
 | Alamat uji | Alamat `*.pages.dev` yang diberikan Cloudflare setelah proyek dibuat |
 | Domain rilis | Domain `.my.id` dipilih kemudian. Untuk alamat utama, daftarkan domain di Cloudflare, arahkan nameserver di registrar, dan tambahkan domain ke Cloudflare Pages. Gunakan HTTPS yang disediakan Cloudflare, lalu uji situs serta asetnya di domain tersebut. |
