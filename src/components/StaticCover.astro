@@ -1,0 +1,112 @@
+---
+import portrait from '../assets/potret-rizky.webp';
+import SiteHeader from './SiteHeader.astro';
+---
+
+<section id="sampul" class="cover" aria-labelledby="nama">
+  <SiteHeader />
+  <div class="cover__layout content-width">
+    <div class="cover__intro">
+      <p class="cover__greeting" lang="en">Hi, I’m</p>
+      <h1 id="nama">Rizky Bintang <em>Fadillah</em></h1>
+      <p class="cover__study" lang="en">
+        Internet Engineering Technology student<br />
+        at <span lang="id">Politeknik Negeri Lampung</span>
+      </p>
+    </div>
+    <img
+      class="cover__portrait"
+      src={portrait.src}
+      width={portrait.width}
+      height={portrait.height}
+      alt="Rizky Bintang Fadillah"
+      fetchpriority="high"
+    />
+  </div>
+</section>
+
+<style>
+  .cover {
+    background:
+      linear-gradient(to bottom, transparent 58%, var(--color-background) 100%),
+      radial-gradient(ellipse at 74% 57%, #354960 0, #152339 26%, transparent 58%),
+      var(--color-background);
+  }
+
+  .cover__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(0.5rem, 3vw, 3.75rem);
+  }
+
+  .cover__intro {
+    padding-block: clamp(1.5rem, 6vw, 5rem);
+    color: var(--color-ink);
+    font-family: var(--font-name);
+  }
+
+  .cover__greeting {
+    font-size: clamp(1.05rem, 2vw, 1.7rem);
+  }
+
+  h1 {
+    margin-block: 0.55rem 1.4rem;
+    font-size: clamp(2.55rem, 6.5vw, 5.8rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.051em;
+  }
+
+  h1 em {
+    display: block;
+    margin-block-start: 0.07em;
+    color: var(--color-name);
+    font-family: var(--font-surname);
+    font-size: 0.95em;
+    font-weight: 400;
+    line-height: 1.11;
+    letter-spacing: -0.016em;
+  }
+
+  .cover__study {
+    color: var(--color-soft);
+    font-size: clamp(0.97rem, 1.65vw, 1.35rem);
+  }
+
+  .cover__portrait {
+    display: block;
+    inline-size: min(100%, 25rem);
+    block-size: auto;
+    justify-self: center;
+    align-self: end;
+    mask-image: linear-gradient(#000 79%, transparent 99%);
+  }
+
+  @media (max-width: 42rem) {
+    .cover {
+      background:
+        linear-gradient(to bottom, transparent 70%, var(--color-background) 100%),
+        radial-gradient(ellipse at 50% 66%, #34495f, #152339 36%, transparent 70%),
+        var(--color-background);
+    }
+
+    .cover__layout {
+      grid-template-columns: minmax(0, 1fr);
+      text-align: center;
+    }
+
+    .cover__intro {
+      padding-block: 2rem 0;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 11vw, 4.2rem);
+      margin-block-end: 1.05rem;
+    }
+
+    .cover__portrait {
+      inline-size: min(73vw, 18rem, 100%);
+    }
+  }
+</style>
