@@ -1,0 +1,29 @@
+[
+  {
+    "id": "pkl-hafiz-jaya",
+    "title": "Praktik Kerja Lapangan",
+    "provider": "PT Hafiz Jaya Infotama",
+    "date": "2023-07",
+    "endDate": "2023-12",
+    "description": "Mendampingi teknisi lapangan dalam pekerjaan fiber optik dan mempelajari konfigurasi dasar MikroTik."
+  },
+  {
+    "id": "ketua-medinfo-hima-tri",
+    "title": "Ketua Divisi Media Informasi",
+    "provider": "Himpunan Mahasiswa Prodi Teknologi Rekayasa Internet",
+    "date": "2025",
+    "endDate": "2026"
+  },
+  {
+    "id": "pemateri-dasar-pemrograman",
+    "title": "Sosialisasi Dasar-Dasar Pemrograman",
+    "provider": "SMA Negeri 14 Bandar Lampung",
+    "date": "2025-07-24"
+  },
+  {
+    "id": "sosialisasi-internet-sehat",
+    "title": "Bijak Berselancar dan Pembentukan Kebiasaan Internet Sehat",
+    "provider": "SMA Negeri 2 Kalianda",
+    "date": "2025"
+  }
+]
