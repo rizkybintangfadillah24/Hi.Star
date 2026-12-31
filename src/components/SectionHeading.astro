@@ -1,0 +1,73 @@
+---
+interface Props {
+  id: string;
+  primary: string;
+  accent: string;
+  reveal?: boolean;
+}
+
+const { id, primary, accent, reveal = false } = Astro.props;
+---
+
+<header class="section-heading" data-scroll-reveal={reveal ? "heading" : undefined}>
+  <h2 id={id}>{primary}{' '}<em>{accent}</em></h2>
+  <span class="section-heading__line" data-reveal-rule aria-hidden="true"></span>
+  {Astro.slots.has('action') && (
+    <div class="section-heading__action">
+      <slot name="action" />
+    </div>
+  )}
+</header>
+
+<style>
+  .section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: clamp(0.6rem, 2.5vw, 2rem);
+    row-gap: 0.75rem;
+    margin-block-end: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  h2 {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    font-size: clamp(1.6rem, 4.3vw, 3.05rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.052em;
+    overflow-wrap: anywhere;
+  }
+
+  em {
+    color: var(--color-gold);
+    font-family: var(--font-heading-accent);
+    font-size: 1.17em;
+    font-weight: 400;
+    letter-spacing: -0.032em;
+  }
+
+  .section-heading__line {
+    align-self: center;
+    transform-origin: left center;
+    flex: 1 0 0.75rem;
+    block-size: 1px;
+    background: linear-gradient(90deg, #c6ad809e, #92b7e534);
+  }
+
+  .section-heading__action {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  @media (max-width: 40rem) {
+    .section-heading {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .section-heading__action {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
