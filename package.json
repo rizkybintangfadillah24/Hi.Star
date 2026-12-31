@@ -1,0 +1,26 @@
+{
+  "name": "hi-star",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "6.0.2",
+    "@fontsource/dm-sans": "6.0.2",
+    "@fontsource/manrope": "6.0.0",
+    "@fontsource/playfair-display": "6.0.2",
+    "astro": "7.5.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "6.0.3"
+  }
+}

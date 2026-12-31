@@ -1,0 +1,96 @@
+---
+import SectionHeading from '../components/SectionHeading.astro';
+import StaticCover from '../components/StaticCover.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Hi.Star · Rizky Bintang Fadillah" description="Portofolio Rizky Bintang Fadillah.">
+  <StaticCover />
+
+  <main id="konten-utama" class="content-width" tabindex="-1">
+    <section id="rekam-jejak" aria-labelledby="judul-rekam-jejak">
+      <SectionHeading id="judul-rekam-jejak" primary="Rekam" accent="jejak">
+        <a slot="action" class="glass-control" href="#proyek-2026">Lihat pengalaman <span aria-hidden="true">↓</span></a>
+      </SectionHeading>
+      <div id="proyek-2026" class="entry" tabindex="-1">
+        <p class="entry__tag">2026</p>
+        <h3>Pengembangan SILAR dan DELTA</h3>
+      </div>
+    </section>
+
+    <section id="sertifikasi" aria-labelledby="judul-sertifikasi">
+      <SectionHeading id="judul-sertifikasi" primary="Sertifikasi" accent="kompetensi">
+        <a slot="action" class="glass-control" href="#mtcna">Lihat kompetensi <span aria-hidden="true">↓</span></a>
+      </SectionHeading>
+      <div id="mtcna" class="entry" tabindex="-1">
+        <p class="entry__tag">MikroTik</p>
+        <h3>MikroTik Certified Network Associate</h3>
+      </div>
+    </section>
+
+    <section id="prestasi" aria-labelledby="judul-prestasi">
+      <SectionHeading id="judul-prestasi" primary="Prestasi" accent="& hak cipta">
+        <a slot="action" class="glass-control" href="#kreanova">Lihat prestasi <span aria-hidden="true">↓</span></a>
+      </SectionHeading>
+      <div id="kreanova" class="entry" tabindex="-1">
+        <p class="entry__tag">KREANOVA Bang Radin 2025</p>
+        <h3>Juara Harapan 3</h3>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer content-width">
+    <SectionHeading id="judul-kontak" primary="Mari" accent="terhubung" />
+    <ul class="footer__links" aria-labelledby="judul-kontak">
+      <li><a href="https://github.com/rizkybintangfadillah24">GitHub</a></li>
+      <li><a href="https://www.youtube.com/@Rizkyedit24">YouTube</a></li>
+      <li><a href="#sampul">Kembali ke sampul</a></li>
+    </ul>
+  </footer>
+</BaseLayout>
+
+<style>
+  main section {
+    padding-block-start: var(--section-space);
+  }
+
+  .entry {
+    padding: 0.75rem clamp(0.85rem, 2vw, 1.5rem);
+    border-inline-start: 1px solid var(--color-line);
+  }
+
+  .entry__tag {
+    color: var(--color-gold);
+    font-size: 0.8rem;
+  }
+
+  .entry h3 {
+    margin-block-start: 0.3rem;
+    color: var(--color-ink);
+    font-size: clamp(1.06rem, 2vw, 1.4rem);
+    line-height: 1.35;
+  }
+
+  .footer {
+    margin-block-start: var(--section-space);
+    padding-block: 1.5rem 2.5rem;
+    border-block-start: 1px solid var(--color-line);
+  }
+
+  .footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.6rem;
+    padding: 0;
+    margin: 0;
+    color: var(--color-soft);
+    list-style: none;
+  }
+
+  .footer__links a {
+    display: inline-flex;
+    min-block-size: 44px;
+    align-items: center;
+  }
+</style>
