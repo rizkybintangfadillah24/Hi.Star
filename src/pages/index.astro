@@ -1,4 +1,5 @@
 ---
+import Ic2ieGallery from '../components/Ic2ieGallery.astro';
 import ProjectShowcase from '../components/ProjectShowcase.astro';
 import ResearchShowcase from '../components/ResearchShowcase.astro';
 import SectionHeading from '../components/SectionHeading.astro';
@@ -17,7 +18,7 @@ const practiceLink = practice[0];
     <ProjectShowcase />
     <SkillMarquee />
 
-    <ResearchShowcase />
+    <ResearchShowcase><Ic2ieGallery /></ResearchShowcase>
 
     {practiceLink?.url && (
       <section id="praktik" class="content-width" aria-labelledby="judul-praktik" data-reveal-group>
