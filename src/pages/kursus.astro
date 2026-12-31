@@ -1,0 +1,222 @@
+---
+import data from '../data/courses.json';
+
+interface Certificate {
+  status: 'public';
+  document: string;
+  thumbnail?: string;
+}
+
+interface Course {
+  id: string;
+  title: string;
+  provider: string;
+  date: string | null;
+  certificate: Certificate | null;
+}
+
+const courses: Course[] = data;
+const year = new Intl.DateTimeFormat('id-ID', { year: 'numeric', timeZone: 'UTC' });
+const month = new Intl.DateTimeFormat('id-ID', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+const day = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+function dateLabel(date: string) {
+  const complete = date.length === 4 ? date + '-01-01' : date.length === 7 ? date + '-01' : date;
+  const format = date.length === 4 ? year : date.length === 7 ? month : day;
+  return format.format(new Date(complete + 'T00:00:00Z'));
+}
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Kursus dan pelatihan · Hi.Star</title>
+  </head>
+  <body>
+    <main id="kursus" aria-labelledby="judul-kursus">
+      <a href="/">← Hi.Star</a>
+      <h1 id="judul-kursus">Kursus dan pelatihan</h1>
+      <div id="pencarian-kursus" hidden>
+        <label for="kata-kunci">Cari judul atau penyelenggara</label>
+        <input id="kata-kunci" type="search" />
+      </div>
+      <p id="jumlah-kursus" aria-live="polite">{courses.length} kursus</p>
+      <p id="hasil-kosong" hidden>Kursus tidak ditemukan.</p>
+      <ul id="daftar-kursus">
+        {courses.map((course) => (
+          <li data-search={course.title + ' ' + course.provider} id={course.id}>
+            <h2>{course.title}</h2>
+            <p>{course.provider}{course.date && <> · <time datetime={course.date}>{dateLabel(course.date)}</time></>}</p>
+            {course.certificate && (
+              <>
+                {course.certificate.thumbnail && (
+                  <img class="thumbnail" src={course.certificate.thumbnail} alt="" width="240" height="160" loading="lazy" />
+                )}
+                <a href={course.certificate.document} data-proof-title={course.title}>Lihat sertifikat</a>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </main>
+    <dialog id="bukti-kursus" aria-labelledby="judul-bukti-kursus">
+      <header>
+        <h2 id="judul-bukti-kursus"></h2>
+        <form method="dialog"><button type="submit">Tutup</button></form>
+      </header>
+      <div id="dokumen-bukti"></div>
+      <a id="berkas-bukti" target="_blank" rel="noopener">Buka berkas di tab baru</a>
+    </dialog>
+    <script>
+      const search = document.querySelector<HTMLInputElement>('#kata-kunci');
+      const filter = document.querySelector<HTMLElement>('#pencarian-kursus');
+      const count = document.querySelector<HTMLElement>('#jumlah-kursus');
+      const empty = document.querySelector<HTMLElement>('#hasil-kosong');
+      const courses = [...document.querySelectorAll<HTMLElement>('#daftar-kursus [data-search]')];
+      const normalize = (text: string) => text.trim().toLocaleLowerCase('id-ID').normalize('NFKD').replace(/\p{Diacritic}/gu, '');
+
+      if (search && filter && count && empty) {
+        const entries = courses.map((node) => ({ node, text: normalize(node.dataset.search ?? '') }));
+        filter.hidden = false;
+        search.addEventListener('input', () => {
+          const words = normalize(search.value).split(/\s+/);
+          let visible = 0;
+          for (const { node, text } of entries) {
+            node.hidden = !words.every((word) => text.includes(word));
+            if (!node.hidden) visible++;
+          }
+          count.textContent = visible + ' kursus';
+          empty.hidden = visible > 0;
+        });
+      }
+
+      const dialog = document.querySelector<HTMLDialogElement>('#bukti-kursus');
+      const title = document.querySelector<HTMLElement>('#judul-bukti-kursus');
+      const viewer = document.querySelector<HTMLElement>('#dokumen-bukti');
+      const file = document.querySelector<HTMLAnchorElement>('#berkas-bukti');
+
+      if (dialog && title && viewer && file && typeof dialog.showModal === 'function') {
+        let trigger: HTMLAnchorElement | null = null;
+        for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-proof-title]')) {
+          link.addEventListener('click', (event) => {
+            if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            trigger = link;
+            title.textContent = link.dataset.proofTitle ?? 'Sertifikat';
+            file.href = link.href;
+            const preview = /\.pdf$/i.test(new URL(link.href).pathname)
+              ? Object.assign(document.createElement('iframe'), { title: title.textContent })
+              : Object.assign(document.createElement('img'), { alt: title.textContent });
+            dialog.showModal();
+            preview.src = link.href;
+            viewer.replaceChildren(preview);
+          });
+        }
+        dialog.addEventListener('close', () => {
+          viewer.replaceChildren();
+          file.removeAttribute('href');
+          trigger?.focus();
+          trigger = null;
+        });
+      }
+    </script>
+  </body>
+</html>
+<style>
+  :global(html) {
+    color-scheme: dark;
+    background: #0a1019;
+    color: #eef2fa;
+    font: 1em/1.55 system-ui, sans-serif;
+  }
+  main {
+    max-inline-size: 48rem;
+    margin-inline: auto;
+    padding: 2rem 0.8rem;
+  }
+  a {
+    color: #c3daf7;
+  }
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 2.7rem);
+  }
+  label {
+    display: block;
+    margin-block-end: 0.4rem;
+  }
+  input {
+    box-sizing: border-box;
+    inline-size: min(100%, 25rem);
+    min-block-size: 44px;
+    border: 1px solid #72849c;
+    border-radius: 0.4rem;
+    padding-inline: 0.6rem;
+    font: inherit;
+    background: #101a29;
+  }
+  ul {
+    margin-block: 1rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding-block: 0.8rem;
+    border-block-start: 1px solid #526179;
+    overflow-wrap: anywhere;
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  li p {
+    margin-block: 0.3rem;
+    color: #b6c4d6;
+  }
+  .thumbnail {
+    display: block;
+    max-inline-size: 100%;
+    object-fit: contain;
+    object-position: left center;
+  }
+  dialog {
+    box-sizing: border-box;
+    inline-size: min(44rem, calc(100% - 2rem));
+    max-block-size: calc(100% - 2rem);
+    padding: 1rem;
+    color: inherit;
+    border: 1px solid #72849c;
+    border-radius: 0.65rem;
+    background: #101a29;
+  }
+  dialog::backdrop {
+    background: #04070cd6;
+  }
+  header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  button {
+    min-block-size: 44px;
+    padding: 0.3rem 0.8rem;
+    font: inherit;
+  }
+  #dokumen-bukti {
+    margin-block: 0.75rem;
+  }
+  #dokumen-bukti :global(iframe) {
+    display: block;
+    inline-size: 100%;
+    block-size: min(59vh, 39rem);
+    border: 0;
+  }
+  #dokumen-bukti :global(img) {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 65vh;
+    margin-inline: auto;
+  }
+</style>
