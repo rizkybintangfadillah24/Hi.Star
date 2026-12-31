@@ -1,13 +1,12 @@
 ---
 import ProjectShowcase from '../components/ProjectShowcase.astro';
+import ResearchShowcase from '../components/ResearchShowcase.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import SkillMarquee from '../components/SkillMarquee.astro';
 import StaticCover from '../components/StaticCover.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import publications from '../data/publications.json';
 import practice from '../data/practice.json';
 
-const research = publications.find((entry) => entry.id === 'paper-prioritas-anomali');
 const practiceLink = practice[0];
 ---
 
@@ -18,15 +17,7 @@ const practiceLink = practice[0];
     <ProjectShowcase />
     <SkillMarquee />
 
-    {research?.url && (
-      <section id="riset" class="content-width" aria-labelledby="judul-riset" data-reveal-group>
-        <SectionHeading id="judul-riset" primary="Riset" accent="terpilih" reveal />
-        <div class="entry" data-scroll-reveal="item">
-          <p class="entry__tag">{research.provider}</p>
-          <h3><a href={research.url}>{research.title}</a></h3>
-        </div>
-      </section>
-    )}
+    <ResearchShowcase />
 
     {practiceLink?.url && (
       <section id="praktik" class="content-width" aria-labelledby="judul-praktik" data-reveal-group>
