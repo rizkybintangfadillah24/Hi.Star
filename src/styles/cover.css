@@ -24,7 +24,9 @@
   color: var(--ink);
   background: #03050a;
   position: relative;
-  aspect-ratio: 1024/564;
+  /* Komposisi mengikuti tinggi laptop. Kanvas tetap selebar layar. */
+  --composition: min(100cqw, clamp(1024px, 151svh, 1180px));
+  --portrait-x: calc(50% + var(--composition) * 0.2364);
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -38,7 +40,15 @@
 .orbit-frame * {
   box-sizing: border-box;
 }
-.orbit-frame > :not(.top, .social, .skip-intro) {
+.orbit-content {
+  width: var(--composition);
+  aspect-ratio: 1024/564;
+  margin-inline: auto;
+  position: relative;
+  container-type: inline-size;
+}
+.orbit-frame > :not(.orbit-content, .skip-intro),
+.orbit-content > :not(.top, .social) {
   pointer-events: none;
 }
 .orbit-frame :where(img, canvas) {
@@ -62,22 +72,22 @@
 }
 .orbit-bg {
   background:
-    radial-gradient(ellipse 23% 42% at 73.6% 39%, #455c7b54, transparent),
-    radial-gradient(ellipse 55% 84% at 74% 39%, #22324ca1, transparent),
+    radial-gradient(ellipse calc(var(--composition) * 0.23) 42% at var(--portrait-x) 39%, #455c7b54, transparent),
+    radial-gradient(ellipse 55% 84% at var(--portrait-x) 39%, #22324ca1, transparent),
     radial-gradient(ellipse 51% 69% at 28% 42%, #1b293b55, transparent), #070a10;
   opacity: var(--paper);
 }
 .orbit-light {
   position: absolute;
-  left: 73.64%;
+  left: var(--portrait-x);
   top: 42%;
-  width: 100%;
+  width: var(--composition);
   height: 145%;
   transform: translate(-50%, -50%);
   opacity: 0;
   background:
-    radial-gradient(ellipse 20% 24% at center, #b5d0ee57, transparent),
-    radial-gradient(ellipse 33% 39% at center, #6998cf77, transparent),
+    radial-gradient(ellipse 20% 24% at center, #b5d0ee70, transparent),
+    radial-gradient(ellipse 33% 39% at center, #6998cf8f, transparent),
     radial-gradient(ellipse closest-side, #365a937b, transparent);
 }
 .orbit-frame:after {
@@ -270,8 +280,9 @@
   position: absolute;
   left: -7px;
   top: -8px;
-  color: #ffe7b7;
+  color: #fff1d2;
   text-shadow:
+    0 0 4px #fff0c9bf,
     0 0 9px #94ccff,
     0 0 16px #87b9ff;
 }
@@ -283,7 +294,8 @@
   }
 }
 @container incsky (max-width:615px) {
-  .orbit-frame {
+  .orbit-content {
+    max-width: 430px;
     aspect-ratio: 430/748;
   }
   .orbit-bg {

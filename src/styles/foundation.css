@@ -138,9 +138,12 @@ summary:focus-visible {
   isolation: isolate;
   container: portfolio / inline-size;
   overflow: clip;
+  font: 15px/1.44 var(--sans);
+}
+.flow main {
+  container: portfolio / inline-size;
   max-width: 1680px;
   margin-inline: auto;
-  font: 15px/1.44 var(--sans);
 }
 @font-face {
   font-family: Headline;

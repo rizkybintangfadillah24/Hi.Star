@@ -33,9 +33,10 @@ function setZoom(on: boolean) {
 }
 function resize() {
   const ratio = pic.naturalWidth / Math.max(1, pic.naturalHeight) || 1.414;
+  const landscapeLimit = source.closest('#kursus-pelatihan') ? 680 : 850;
   const w = Math.min(
     innerWidth * 0.91,
-    ratio < 1 ? 510 : 850,
+    ratio < 1 ? 510 : landscapeLimit,
     Math.max(105, innerHeight - (caption.hidden ? 175 : 246)) * ratio,
   );
   lift.style.width = w + 'px';

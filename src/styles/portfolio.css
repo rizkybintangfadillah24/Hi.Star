@@ -105,7 +105,12 @@
   position: relative;
 }
 .flow .story {
-  padding-top: 4.3cqw;
+  padding-top: min(4.3cqw, 52px);
+}
+.story .track,
+.story .sectionHead {
+  max-width: 1056px;
+  margin-inline: auto;
 }
 .flow .awards {
   padding-bottom: 7cqw;
@@ -118,7 +123,7 @@
   margin-bottom: clamp(20px, 3.13cqw, 33px);
 }
 .sectionHead h2 {
-  font: clamp(31px, 4.79cqw, 49px)/1.17 var(--bold);
+  font: clamp(31px, 4.79cqw, 42px)/1.17 var(--bold);
   color: #f3f6fb;
   letter-spacing: -0.055em;
   white-space: nowrap;
@@ -158,13 +163,13 @@
 .chapter {
   display: grid;
   grid-template-columns: 20.5% minmax(0, 1fr);
-  gap: 2.28cqw;
+  gap: min(2.28cqw, 27px);
 }
 .chapter + .chapter {
   margin-top: 15px;
 }
 .chapter h3 {
-  font: clamp(21px, 3.1cqw, 35px)/1.1 var(--bold);
+  font: clamp(21px, 3.1cqw, 29px)/1.1 var(--bold);
   letter-spacing: -0.055em;
   padding-top: 12px;
   color: #a0b8d4;
@@ -209,7 +214,7 @@
   transform: scaleY(1);
 }
 .event button {
-  font: clamp(16px, 1.9cqw, 20px)/1.18 var(--bold);
+  font: clamp(16px, 1.9cqw, 18px)/1.18 var(--bold);
   letter-spacing: -0.025em;
   display: block;
   text-align: left;
@@ -504,36 +509,37 @@
 .fan {
   display: block;
   position: relative;
-  width: 26%;
+  /* Batasi ukuran ketiga kartu, termasuk ujung kartu yang berputar. */
+  width: min(26%, 250px);
   height: clamp(110px, 15cqw, 170px);
   flex-shrink: 0;
 }
 .fan img {
   position: absolute;
   top: 50%;
-  left: 20%;
-  width: 61%;
+  left: 50%;
+  width: 54%;
   transition: transform 0.52s cubic-bezier(0.18, 0.7, 0.25, 1);
   border-radius: 4px;
   box-shadow: 0 4px 14px #020813af;
 }
 .fan img:first-child {
-  transform: translate(-33%, -38%) rotate(-13deg);
+  transform: translate(-83%, -47%) rotate(-13deg);
 }
 .fan img:nth-child(2) {
-  transform: translate(33%, -38%) rotate(12deg);
+  transform: translate(-17%, -47%) rotate(12deg);
 }
 .fan img:last-child {
-  transform: translateY(-54%) rotate(-2deg);
+  transform: translate(-50%, -54%) rotate(-2deg);
 }
-.courses:hover .fan img:first-child {
-  transform: translate(-44%, -36%) rotate(-17deg);
+.courses:is(:hover, :focus-visible, [aria-expanded="true"]) .fan img:first-child {
+  transform: translate(-91%, -48%) rotate(-17deg);
 }
-.courses:hover .fan img:nth-child(2) {
-  transform: translate(44%, -36%) rotate(17deg);
+.courses:is(:hover, :focus-visible, [aria-expanded="true"]) .fan img:nth-child(2) {
+  transform: translate(-9%, -48%) rotate(17deg);
 }
-.courses:hover .fan img:last-child {
-  transform: translateY(-63%) rotate(0deg);
+.courses:is(:hover, :focus-visible, [aria-expanded="true"]) .fan img:last-child {
+  transform: translate(-50%, -61%) rotate(0deg);
 }
 .coursewords {
   display: grid;
@@ -580,9 +586,9 @@
   top: 0;
   left: 0;
   border-radius: 50%;
-  width: 54cqw;
+  width: min(54cqw, 908px);
   aspect-ratio: 1;
-  background: radial-gradient(closest-side, #649cd726, #417bc40c 53%, transparent);
+  background: radial-gradient(closest-side, #75b7ff33, #417bc410 53%, transparent);
   opacity: 0;
   z-index: -1;
   pointer-events: none;
@@ -724,8 +730,8 @@
 }
 .skillRail {
   overflow: hidden;
-  width: 100cqw;
-  margin-inline: calc(50% - 50cqw);
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
   mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
 }
 .skillLine,
@@ -772,13 +778,27 @@
   --halo: #a5bbff91;
 }
 .skillSet :is(img, b) {
-  width: clamp(34px, 4.85cqw, 49px);
-  height: clamp(34px, 4.85cqw, 49px);
+  --icon: clamp(38px, 5cqw, 52px);
+  width: var(--icon);
+  height: var(--icon);
   filter: drop-shadow(0 0 11px var(--halo));
   transition:
     filter 0.34s,
     transform 0.34s;
   object-fit: contain;
+}
+/* Seimbangkan ruang transparan pada ikon lama tanpa menggeser label. */
+.skillSet :is(.python, .github) img {
+  scale: 1.52;
+}
+.skillSet :is(.git, .vue) img {
+  scale: 1.38;
+}
+.skillSet :is(.cisco, .n8n) img {
+  scale: 1.84;
+}
+.skillSet .docker img {
+  width: calc(var(--icon) * 1.24);
 }
 .skillSet span:hover :is(img, b) {
   transform: translateY(-3px);
@@ -859,6 +879,13 @@
   grid-area: 1 / 2 / 3 / 3;
   color: var(--gold);
 }
+/* Selama tinggi panel berubah, jangan ikuti posisi bagian di bawahnya. */
+html:has(.chapterBook[data-resizing], #lessons[data-resizing]) {
+  overflow-anchor: none;
+}
+.chapterBook[data-resizing] {
+  overflow: clip;
+}
 .chapterBook {
   margin-top: clamp(20px, 3.3cqw, 34px);
   border-block: 1px solid #a7c8f128;
@@ -880,9 +907,10 @@
   align-items: center;
   flex-shrink: 0;
   color: var(--gold);
-  transition: transform 0.36s;
+  transition: transform 250ms ease;
 }
-.chapterBook[open] .fold {
+.chapterBook[open]:not(.collapsing) .fold {
+  transition-duration: 320ms;
   transform: rotate(180deg);
 }
 .miniBook {
@@ -1021,7 +1049,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(29px, 4cqw, 43px) 5.65cqw 2.5cqw;
+  padding: clamp(29px, 4cqw, 43px) max(5.65cqw, 50% - 745px) min(2.5cqw, 42px);
 }
 .footGlow {
   position: absolute;
@@ -1233,12 +1261,17 @@
   padding: 1px 0 4px;
   overflow: hidden;
 }
+/* Ukuran rel dipakai juga untuk jarak geser dan posisi kartu samping. */
+.carousel {
+  max-width: 990px;
+  margin-inline: auto;
+}
 .ribbon {
   position: relative;
   overflow: hidden;
   touch-action: pan-y;
   user-select: none;
-  height: 38.5cqw;
+  aspect-ratio: 990 / 420;
   cursor: grab;
   perspective: 1200px;
 }
@@ -1248,10 +1281,10 @@
 .tile {
   position: absolute;
   left: 50%;
-  top: 52%;
+  top: 50%;
   display: block;
   overflow: hidden;
-  width: 43cqw;
+  width: calc(100% * 480 / 990);
   border-radius: 7px;
   background: #fff;
   box-shadow: 0 6px 24px #0006;
@@ -1508,6 +1541,7 @@ summary:hover {
     gap: 15px;
   }
   .ribbon {
+    aspect-ratio: auto;
     height: 60cqw;
   }
   .tile {
@@ -1579,7 +1613,7 @@ summary:hover {
   display: none;
 }
 .skillSet span:is(.mikrotik, .aws, .django) img {
-  width: clamp(55px, 8.8cqw, 95px);
+  width: clamp(72px, 10cqw, 112px);
   filter: brightness(0) invert(1) drop-shadow(0 0 10px var(--halo));
 }
 .skillSet .aws {
