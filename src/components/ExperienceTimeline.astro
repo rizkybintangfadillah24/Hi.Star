@@ -2,6 +2,7 @@
 import entries from '../data/experience.json';
 import { dateLabel } from '../lib/date-label';
 import SectionHeading from './SectionHeading.astro';
+import TimelineSky from './TimelineSky.astro';
 
 const years = [...new Set(entries.map(({ date }) => date.slice(0, 4)))].sort().reverse();
 ---
@@ -10,7 +11,7 @@ const years = [...new Set(entries.map(({ date }) => date.slice(0, 4)))].sort().r
   <SectionHeading reveal id="judul-rekam-jejak" primary="Rekam" accent="jejak">
     <a slot="action" class="glass-control" href="#proyek-2026">Lihat pengalaman <span aria-hidden="true">↓</span></a>
   </SectionHeading>
-  <slot />
+  <TimelineSky />
   <div class="timeline__layout">
     <div class="timeline__entries">
       {years.map((year) => (
