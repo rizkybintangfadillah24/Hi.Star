@@ -148,11 +148,12 @@
   border-color: #e8c4907a;
 }
 .track {
+  --events-width: 59%;
   position: relative;
   pointer-events: none;
 }
 .events {
-  width: 59%;
+  width: var(--events-width);
   position: relative;
 }
 .chapter {
@@ -254,8 +255,8 @@
 .film {
   position: absolute;
   top: 0;
-  /* Sisakan ruang antara teks dan panel pada layar yang lebih sempit. */
-  right: clamp(0px, 15% - 138px, 60px);
+  /* Ikuti tepi kolom pengalaman, termasuk ketika layar melebar. */
+  left: calc(var(--events-width) + min(4%, 56px));
   width: min(36%, 380px);
   pointer-events: none;
   transition: opacity 0.27s;
