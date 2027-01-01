@@ -28,9 +28,11 @@ const socialLinks = ['linkedin', 'github', 'youtube'].flatMap((id) =>
       alt="Rizky Bintang Fadillah" fetchpriority="high" draggable="false" />
   </div>
 
-  <nav class="cover__social" aria-label="Profil Rizky Bintang Fadillah">
-    {socialLinks.map(({ title, url }) => <a href={url}>{title} <span class="cover__arrow" aria-hidden="true"></span></a>)}
-  </nav>
+  {socialLinks.length > 0 && (
+    <nav class="cover__social" aria-label="Profil Rizky Bintang Fadillah">
+      {socialLinks.map(({ title, url }) => <a href={url}>{title} <span class="cover__arrow" aria-hidden="true"></span></a>)}
+    </nav>
+  )}
   <button type="button" class="glass-control cover__skip" data-incursion-skip hidden>Lewati intro</button>
 </section>
 

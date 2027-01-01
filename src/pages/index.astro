@@ -7,7 +7,7 @@ import Ic2ieGallery from '../components/Ic2ieGallery.astro';
 import PracticePlaylists from '../components/PracticePlaylists.astro';
 import ProjectShowcase from '../components/ProjectShowcase.astro';
 import ResearchShowcase from '../components/ResearchShowcase.astro';
-import SectionHeading from '../components/SectionHeading.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import SkillMarquee from '../components/SkillMarquee.astro';
 import StaticCover from '../components/StaticCover.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -32,14 +32,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <AchievementShowcase />
   </main>
 
-  <footer class="footer content-width" data-reveal-group>
-    <SectionHeading reveal id="judul-kontak" primary="Mari" accent="terhubung" />
-    <ul class="footer__links" aria-labelledby="judul-kontak">
-      <li data-scroll-reveal="item"><a href="https://github.com/rizkybintangfadillah24">GitHub</a></li>
-      <li data-scroll-reveal="item"><a href="https://www.youtube.com/@Rizkyedit24">YouTube</a></li>
-      <li data-scroll-reveal="item"><a href="#sampul">Kembali ke sampul</a></li>
-    </ul>
-  </footer>
+  <SiteFooter />
 </BaseLayout>
 
 <script>
@@ -51,26 +44,4 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     padding-block-start: var(--section-space);
   }
 
-  .footer {
-    margin-block-start: var(--section-space);
-    padding-block: 1.5rem 2.5rem;
-    border-block-start: 1px solid var(--color-line);
-  }
-
-  .footer__links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 1.6rem;
-    padding: 0;
-    margin: 0;
-    color: var(--color-soft);
-    list-style: none;
-  }
-
-  .footer__links a {
-    display: inline-flex;
-    min-block-size: 44px;
-    align-items: center;
-  }
 </style>

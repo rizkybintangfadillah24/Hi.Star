@@ -1,0 +1,109 @@
+---
+import contacts from '../data/contacts.json';
+import SectionHeading from './SectionHeading.astro';
+
+const links = [
+  { href: '#proyek', label: 'Proyek' },
+  { href: '#riset', label: 'Riset & publikasi' },
+  { href: '#rekam-jejak', label: 'Rekam jejak' },
+];
+const networks = ['linkedin', 'github', 'youtube', 'instagram'];
+const profiles = contacts.filter(({ id, url }) => networks.includes(id) && url);
+const year = new Date().getUTCFullYear();
+---
+
+<footer id="kontak" class="site-footer" aria-labelledby="judul-kontak" data-reveal-group>
+  <div class="content-width">
+    <SectionHeading reveal id="judul-kontak" primary="Mari" accent="terhubung" />
+    <div class:list={['site-footer__grid', { 'site-footer__grid--profiles': profiles.length > 0 }]}>
+      <div class="site-footer__identity" data-scroll-reveal="item">
+        <p class="site-footer__name">Rizky Bintang Fadillah</p>
+        <p>Teknologi Rekayasa Internet<br />Politeknik Negeri Lampung</p>
+      </div>
+      <nav class="site-footer__nav" aria-labelledby="judul-navigasi-footer" data-scroll-reveal="item">
+        <h3 id="judul-navigasi-footer">Jelajahi</h3>
+        <ul>
+          {links.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+        </ul>
+      </nav>
+      {profiles.length > 0 && (
+        <nav class="site-footer__nav" aria-labelledby="judul-profil-sosial" data-scroll-reveal="item">
+          <h3 id="judul-profil-sosial">Media sosial</h3>
+          <ul class="site-footer__profiles">
+            {profiles.map(({ id, title, url }) => (
+              <li><a href={url}>
+                <img src={`/media-sosial/${id}.webp`} width="18" height="18" alt="" loading="lazy" decoding="async" />
+                {title}
+              </a></li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </div>
+
+    <div class="site-footer__bottom" data-scroll-reveal="item">
+      <p><span class="site-footer__mark" aria-hidden="true">RBF<span>✦</span></span> <small>© {year} Rizky Bintang Fadillah</small></p>
+      <a href="#sampul" class="glass-control">Kembali ke atas <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-block-start: var(--section-space);
+    padding-block: clamp(1.35rem, 4vw, 3rem) 1.5rem;
+    border-block-start: 1px solid var(--color-line);
+    background: radial-gradient(ellipse at 12% 0%, #15233b74, transparent 63%);
+  }
+  .site-footer__grid {
+    display: grid;
+    gap: clamp(1.35rem, 4vw, 3.25rem);
+    color: var(--color-soft);
+  }
+  .site-footer__identity { min-inline-size: 0; }
+  .site-footer__name {
+    margin-block-end: 0.38rem;
+    color: var(--color-ink);
+    font: 700 clamp(1.08rem, 2.3vw, 1.5rem) / 1.25 var(--font-name);
+    letter-spacing: -0.027em;
+  }
+  h3 {
+    color: var(--color-ink);
+    font-size: 0.98rem;
+  }
+  ul { margin: 0.25rem 0 0; padding: 0; list-style: none; }
+  .site-footer__nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-block-size: 44px;
+    padding-inline-end: 0.35rem;
+    text-decoration: none;
+  }
+  .site-footer__nav a:is(:hover, :focus-visible) { color: var(--color-gold); }
+  img { flex: none; opacity: 0.89; }
+  .site-footer__profiles {
+    max-inline-size: 20rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: 0 0.85rem;
+  }
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    margin-block-start: clamp(1.6rem, 4vw, 3rem);
+    padding-block-start: 0.85rem;
+    border-block-start: 1px solid var(--color-line);
+    color: var(--color-soft);
+  }
+  .site-footer__bottom p { display: flex; align-items: baseline; gap: 0.7rem; }
+  .site-footer__mark { color: var(--color-ink); font-weight: 700; }
+  .site-footer__mark span { color: var(--color-gold); font-size: 0.7em; }
+  @media (min-width: 48rem) {
+    .site-footer__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .site-footer__grid--profiles { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.75fr) minmax(0, 1fr); }
+  }
+</style>
