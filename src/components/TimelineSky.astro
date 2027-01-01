@@ -1,122 +1,17 @@
 ---
-import terrain from '../assets/rekam-jejak-planet.webp';
+import planet from '../assets/rekam-jejak-planet.webp';
 import galaxy from '../assets/rekam-jejak-bima-sakti.webp';
 ---
-
-<div class="sky" data-timeline-sky style={`--planet-texture: url("${terrain.src}");`}>
-  <div class="sky__mist" aria-hidden="true"><img src={galaxy.src} alt="" loading="lazy" decoding="async" /></div>
-  <div class="sky__stars" aria-hidden="true"></div>
-  <i class="sky__comet" aria-hidden="true"></i>
-  <button type="button" class="sky__planet" aria-label="Putar planet" aria-describedby="planet-petunjuk" data-planet>
-    <span class="sky__texture" aria-hidden="true"></span>
-    <span class="sky__light" aria-hidden="true"></span>
-  </button>
-  <p id="planet-petunjuk" class="sr-only">Seret mendatar atau tekan panah kiri dan kanan untuk memutar tekstur planet.</p>
+<div class="cosmos">
+  <div class="spiral" aria-hidden="true">
+    <img src={galaxy.src} width={galaxy.width} height={galaxy.height} alt="" loading="lazy" draggable="false" />
+    <canvas class="dust"></canvas>
+  </div>
+  <div class="meteor skyRock" aria-hidden="true"></div>
+  <canvas id="disk" data-map={planet.src} aria-hidden="true"></canvas>
+  <button type="button" class="pan" aria-label="Geser Bima Sakti dengan sentuhan atau tombol panah"></button>
+  <button type="button" class="spin" aria-label="Putar planet dengan sentuhan atau tombol panah"></button>
 </div>
-
 <script>
-  import '../scripts/timeline-sky';
+  import '../scripts/timeline-sky.js';
 </script>
-
-<style>
-  .sky {
-    --planet-phase: 0px;
-    --mist-x: 0px;
-    position: relative;
-    display: grid;
-    min-block-size: clamp(9rem, 19vw, 16rem);
-    margin-block: -0.6rem 0.75rem;
-    isolation: isolate;
-    overflow: hidden;
-    place-items: center;
-    background: radial-gradient(ellipse at 62% 47%, #19274366, transparent 68%);
-  }
-  .sky__stars,
-  .sky__mist { pointer-events: none; position: absolute; }
-  .sky__mist {
-    inset: 2% 5% 25% 1%;
-    transform: translateX(var(--mist-x)) rotate(-7deg);
-    background:
-      radial-gradient(ellipse at 42% 51%, #dbc8ab8c 0%, #7899c846 18%, transparent 51%),
-      radial-gradient(ellipse at 65% 49%, #9ebcf771 0%, #5b7aaa31 26%, transparent 57%);
-    opacity: 0.62;
-    mix-blend-mode: screen;
-    transition: transform 280ms ease-out;
-  }
-  .sky__mist img {
-    position: absolute;
-    inset: 50% auto auto 51%;
-    inline-size: min(100%, 44rem);
-    block-size: auto;
-    aspect-ratio: 864 / 408;
-    translate: -50% -50%;
-    mask-image: radial-gradient(ellipse at center, #000 18%, transparent 73%);
-    opacity: 0.67;
-    mix-blend-mode: screen;
-  }
-  .sky[data-visible] .sky__mist { animation: sky-drift 20s ease-in-out infinite alternate; }
-  .sky__stars {
-    inset: 0;
-    opacity: 0.58;
-    background:
-      radial-gradient(circle at 12% 53%, #a5c5e9 0 1px, transparent 2px),
-      radial-gradient(circle at 26% 27%, #e9d2a5 0 1px, transparent 2px),
-      radial-gradient(circle at 39% 36%, #bdd6fb 0 1px, transparent 2px),
-      radial-gradient(circle at 49% 20%, #e9d2a5 0 1px, transparent 2px),
-      radial-gradient(circle at 57% 68%, #a5c5e9 0 1px, transparent 2px),
-      radial-gradient(circle at 75% 34%, #c2ddff 0 1px, transparent 2px),
-      radial-gradient(circle at 90% 61%, #a5c5e9 0 1px, transparent 2px);
-  }
-  .sky__planet {
-    position: relative;
-    inline-size: clamp(7.6rem, 16.5vw, 13rem);
-    aspect-ratio: 1;
-    margin: 0 0 0 clamp(4%, 19vw, 17rem);
-    touch-action: pan-y;
-    overflow: hidden;
-    border: 1px solid #aec6ed30;
-    border-radius: 50%;
-    padding: 0;
-    background: #081223;
-    box-shadow: -7px -3px 33px #8ab4fb31;
-    cursor: grab;
-  }
-  .sky__planet[data-dragging] { cursor: grabbing; }
-  .sky__texture,
-  .sky__light { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
-  .sky__texture {
-    background-image: var(--planet-texture);
-    background-size: 260px 100%;
-    background-position: var(--planet-phase) 50%;
-    background-repeat: repeat-x;
-    filter: brightness(0.62) contrast(1.15);
-  }
-  .sky__light {
-    background:
-      radial-gradient(ellipse at 30% 27%, #b6d6ff38 0%, #4a77b60d 38%, #05081261 59%, #03060de8 85%),
-      linear-gradient(125deg, #b2d1ff52, transparent 26%, #03060d35 56%, #03060da0 78%);
-    box-shadow: inset 3px 2px 12px #c8e2ff63, inset -5px -12px 23px #02050be8;
-  }
-  .sky__comet {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-    width: clamp(3rem, 9vw, 7rem);
-    height: 1px;
-    inset: 28% auto auto 12%;
-    background: linear-gradient(90deg, transparent, #a6c9ff);
-    box-shadow: 0 0 5px #94b9e7;
-  }
-  .sky[data-visible] .sky__comet { animation: sky-comet 28s linear infinite; }
-  .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  @keyframes sky-drift { from { translate: -2% 1%; } to { translate: 3% -3%; } }
-  @keyframes sky-comet {
-    0%, 88% { opacity: 0; transform: translate(-3rem, -1rem) rotate(13deg); }
-    89% { opacity: 0.66; }
-    94%, 100% { opacity: 0; transform: translate(40vw, 10vw) rotate(13deg); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .sky[data-visible] .sky__mist,
-    .sky[data-visible] .sky__comet { animation: none; transition: none; }
-  }
-</style>

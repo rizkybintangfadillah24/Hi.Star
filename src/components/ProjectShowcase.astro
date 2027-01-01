@@ -1,134 +1,24 @@
 ---
 import projects from '../data/projects.json';
 import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
 ---
-
-<section id="proyek" class="content-width" aria-labelledby="judul-proyek" data-reveal-group>
-  <SectionHeading id="judul-proyek" primary="Yang saya" accent="bangun" reveal />
-  <div class="projects">
-    {projects.map((project) => (
-      <article class="project" id={project.id} data-scroll-reveal="item" tabindex="-1">
-        <a class="project__image" href={project.url} aria-label={`Buka situs ${project.title}`}>
-          <img src={project.image} width="756" height={project.imageHeight}
-            alt={`Tampilan situs ${project.title}`} loading="lazy" decoding="async" />
-          <span class="project__arrow" aria-hidden="true"><span class="external-arrow"></span></span>
+<section id="proyek" class="projects" aria-labelledby="judul-proyek" data-reveal-group>
+  <SectionHeading id="judul-proyek" primary="Yang saya" accent="bangun" />
+  <div class="projectGrid">
+    {projects.map(p=>
+      <article class="project reflect" id={p.id} data-scroll-reveal="item" tabindex="-1">
+        <a class="screenLink" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`Buka aplikasi ${p.title}`}>
+          <img class="projectPic" src={p.image} alt={`Tampilan halaman utama ${p.title}`} width="756" height={p.imageHeight} loading="lazy" draggable="false" />
         </a>
-        <div class="project__body">
-          <h3><a href={project.url}>{project.title}</a></h3>
-          <p class="project__name">{project.fullName}</p>
-          <p class="project__description">{project.description}</p>
-          <a class="project__source" href={project.repository} aria-label={`Kode sumber ${project.title} di GitHub`}>GitHub <span class="external-arrow" aria-hidden="true"></span></a>
+        <div class="projInfo">
+          <h3>{p.title}</h3><div class="longName">{p.fullName}</div>
+          <p>{p.description}</p>
+          <div class="projLinks">
+            <a href={p.url} target="_blank" rel="noopener noreferrer">Buka {p.title} <Icon name="out"/></a>
+            <a href={p.repository} target="_blank" rel="noopener noreferrer" aria-label={`Lihat kode ${p.title} di GitHub`}>Lihat kode</a>
+          </div>
         </div>
-      </article>
-    ))}
+      </article>)}
   </div>
 </section>
-
-<style>
-  .projects {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(0.85rem, 2.4vw, 1.8rem);
-  }
-
-  .project {
-    display: flex;
-    min-inline-size: 0;
-    flex-direction: column;
-    gap: clamp(0.9rem, 2vw, 1.4rem);
-    padding: clamp(0.8rem, 1.8vw, 1.4rem);
-    border: 1px solid #839fcd5e;
-    border-radius: 1.2rem;
-    background: radial-gradient(ellipse at 18% 0%, #34496e65, transparent 62%), var(--color-surface);
-    box-shadow: inset 0 1px #c0d4ff21, 0 16px 42px #02051240;
-  }
-
-  .project__image {
-    position: relative;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 756 / 493;
-    overflow: hidden;
-    border: 1px solid var(--color-line);
-    border-radius: 0.7rem;
-    background: #080f1a;
-  }
-
-  .project__image img {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    min-block-size: 0;
-    object-fit: contain;
-    transition: transform 380ms ease;
-  }
-
-  .project__image:hover img,
-  .project__image:focus-visible img {
-    transform: scale(1.025);
-  }
-
-  .project__arrow {
-    position: absolute;
-    inset: auto 0.6rem 0.6rem auto;
-    display: grid;
-    inline-size: 2.35rem;
-    aspect-ratio: 1;
-    place-items: center;
-    border: 1px solid var(--color-line);
-    border-radius: 50%;
-    background: #0d1522ed;
-    font-size: 1.2rem;
-  }
-
-  .project__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.4rem;
-    padding: 0 0.25rem;
-  }
-
-  h3 {
-    font-size: clamp(1.9rem, 4vw, 3rem);
-    letter-spacing: -0.045em;
-    line-height: 1;
-  }
-
-  h3 a {
-    text-decoration: none;
-  }
-
-  .project__name {
-    color: var(--color-gold);
-    font-size: 0.9rem;
-  }
-
-  .project__description {
-    margin-block-end: 0.1rem;
-    color: var(--color-soft);
-  }
-
-  .project__source {
-    display: inline-flex;
-    min-block-size: 44px;
-    align-items: center;
-    gap: 0.45rem;
-    margin-block-start: auto;
-    font-size: 0.88rem;
-  }
-
-  @media (max-width: 40rem) {
-    .projects {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .project__image img {
-      transition: none;
-      transform: none;
-    }
-  }
-</style>

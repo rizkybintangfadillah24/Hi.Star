@@ -4,42 +4,66 @@
     "title": "Network Fundamental",
     "provider": "Aguna Course",
     "date": "2024-10-07",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/network-fundamental.webp",
+      "thumbnail": "/bukti/kursus/network-fundamental-thumb.webp"
+    }
   },
   {
     "id": "kursus-virtual-machine-fundamental",
     "title": "Virtual Machine Fundamental",
     "provider": "Aguna Course",
     "date": "2024-09-30",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/virtual-machine-fundamental.webp",
+      "thumbnail": "/bukti/kursus/virtual-machine-fundamental-thumb.webp"
+    }
   },
   {
     "id": "kursus-aws-academy-graduate-cloud-foundations",
     "title": "AWS Academy Graduate – Cloud Foundations",
     "provider": "AWS Academy",
     "date": "2026-11-16",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/aws-academy-graduate-cloud-foundations.webp",
+      "thumbnail": "/bukti/kursus/aws-academy-graduate-cloud-foundations-thumb.webp"
+    }
   },
   {
     "id": "kursus-ccna-introduction-to-networks",
     "title": "CCNA: Introduction to Networks",
     "provider": "Cisco Networking Academy",
     "date": "2025-07-30",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/ccna-introduction-to-networks.webp",
+      "thumbnail": "/bukti/kursus/ccna-introduction-to-networks-thumb.webp"
+    }
   },
   {
     "id": "kursus-ccna-switching-routing-and-wireless-essentials",
     "title": "CCNA: Switching, Routing, and Wireless Essentials",
     "provider": "Cisco Networking Academy",
     "date": "2026-01-19",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/ccna-switching-routing-and-wireless-essentials.webp",
+      "thumbnail": "/bukti/kursus/ccna-switching-routing-and-wireless-essentials-thumb.webp"
+    }
   },
   {
     "id": "kursus-digital-awareness",
     "title": "Digital Awareness",
     "provider": "Cisco Networking Academy",
     "date": "2026-12-20",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/digital-awareness.webp",
+      "thumbnail": "/bukti/kursus/digital-awareness-thumb.webp"
+    }
   },
   {
     "id": "kursus-exploring-networking-with-cisco-packet-tracer",
@@ -68,21 +92,33 @@
     "title": "HTML Essentials",
     "provider": "Cisco Networking Academy",
     "date": "2026-07-22",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/html-essentials.webp",
+      "thumbnail": "/bukti/kursus/html-essentials-thumb.webp"
+    }
   },
   {
     "id": "kursus-introduction-to-modern-ai",
     "title": "Introduction to Modern AI",
     "provider": "Cisco Networking Academy",
     "date": "2026-07-22",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/introduction-to-modern-ai.webp",
+      "thumbnail": "/bukti/kursus/introduction-to-modern-ai-thumb.webp"
+    }
   },
   {
     "id": "kursus-linux-essentials",
     "title": "Linux Essentials",
     "provider": "Cisco Networking Academy",
     "date": "2025-08-01",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/linux-essentials.webp",
+      "thumbnail": "/bukti/kursus/linux-essentials-thumb.webp"
+    }
   },
   {
     "id": "kursus-guide-to-learn-python-with-ai",
@@ -133,14 +169,22 @@
     "title": "Introduction to Data Science with R",
     "provider": "DQLab",
     "date": "2024-10-01",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/introduction-to-data-science-with-r.webp",
+      "thumbnail": "/bukti/kursus/introduction-to-data-science-with-r-thumb.webp"
+    }
   },
   {
     "id": "kursus-r-fundamental-for-data-science",
     "title": "R Fundamental for Data Science",
     "provider": "DQLab",
     "date": "2024-10-01",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/r-fundamental-for-data-science.webp",
+      "thumbnail": "/bukti/kursus/r-fundamental-for-data-science-thumb.webp"
+    }
   },
   {
     "id": "kursus-classifying-data-using-ibm-granite",
@@ -158,7 +202,11 @@
     "title": "Code Generation and Optimization Using IBM Granite",
     "provider": "IBM SkillsBuild",
     "date": "2025-08-21",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/code-generation-and-optimization-using-ibm-granite.webp",
+      "thumbnail": "/bukti/kursus/code-generation-and-optimization-using-ibm-granite-thumb.webp"
+    }
   },
   {
     "id": "kursus-data-science-landscape",
@@ -187,21 +235,33 @@
     "title": "IBM Granite Models for Software Development",
     "provider": "IBM SkillsBuild",
     "date": "2025-08-19",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/ibm-granite-models-for-software-development.webp",
+      "thumbnail": "/bukti/kursus/ibm-granite-models-for-software-development-thumb.webp"
+    }
   },
   {
     "id": "kursus-introduction-to-data-concepts",
     "title": "Introduction to Data Concepts",
     "provider": "IBM SkillsBuild",
     "date": "2026-09-27",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/introduction-to-data-concepts.webp",
+      "thumbnail": "/bukti/kursus/introduction-to-data-concepts-thumb.webp"
+    }
   },
   {
     "id": "kursus-introduction-to-tableau-desktop",
     "title": "Introduction to Tableau Desktop",
     "provider": "IBM SkillsBuild",
     "date": "2026-09-27",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/introduction-to-tableau-desktop.webp",
+      "thumbnail": "/bukti/kursus/introduction-to-tableau-desktop-thumb.webp"
+    }
   },
   {
     "id": "kursus-unleashing-the-power-of-ai-agents",
@@ -219,41 +279,65 @@
     "title": "Use Generative AI for Software Development",
     "provider": "IBM SkillsBuild",
     "date": "2025-08-19",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/use-generative-ai-for-software-development.webp",
+      "thumbnail": "/bukti/kursus/use-generative-ai-for-software-development-thumb.webp"
+    }
   },
   {
     "id": "kursus-red-hat-openstack-administration-i-core-operations-for-domain-operators-cl110-rha",
     "title": "Red Hat OpenStack Administration I: Core Operations for Domain Operators (CL110 – RHA)",
     "provider": "Red Hat Academy",
     "date": "2026-04-19",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/red-hat-openstack-administration-i-core-operations-for-domain-operators-cl110-rha.webp",
+      "thumbnail": "/bukti/kursus/red-hat-openstack-administration-i-core-operations-for-domain-operators-cl110-rha-thumb.webp"
+    }
   },
   {
     "id": "kursus-digital-marketing-fundamentals",
     "title": "Digital Marketing Fundamentals",
     "provider": "SkillPedia",
     "date": "2025-10-21",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/digital-marketing-fundamentals.webp",
+      "thumbnail": "/bukti/kursus/digital-marketing-fundamentals-thumb.webp"
+    }
   },
   {
     "id": "kursus-microsoft-powerpoint",
     "title": "Microsoft PowerPoint",
     "provider": "SkillPedia",
-    "date": null,
-    "certificate": null
+    "date": "2026-07-27",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/microsoft-powerpoint.webp",
+      "thumbnail": "/bukti/kursus/microsoft-powerpoint-thumb.webp"
+    }
   },
   {
     "id": "kursus-microsoft-word-dasar",
     "title": "Microsoft Word Dasar",
     "provider": "SkillPedia",
-    "date": null,
-    "certificate": null
+    "date": "2026-03-31",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/microsoft-word-dasar.webp",
+      "thumbnail": "/bukti/kursus/microsoft-word-dasar-thumb.webp"
+    }
   },
   {
     "id": "kursus-microsoft-word-lanjutan",
     "title": "Microsoft Word Lanjutan",
     "provider": "SkillPedia",
-    "date": null,
-    "certificate": null
+    "date": "2026-04-09",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/microsoft-word-lanjutan.webp",
+      "thumbnail": "/bukti/kursus/microsoft-word-lanjutan-thumb.webp"
+    }
   }
 ]

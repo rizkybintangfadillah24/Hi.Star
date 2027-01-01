@@ -1,4 +1,9 @@
 ---
+import '../styles/foundation.css';
+import '../styles/portfolio.css';
+import '../styles/viewer.css';
+import '../styles/cover.css';
+import DocumentViewer from '../components/DocumentViewer.astro';
 import AchievementShowcase from '../components/AchievementShowcase.astro';
 import CourseSummary from '../components/CourseSummary.astro';
 import CompetencyShowcase from '../components/CompetencyShowcase.astro';
@@ -13,35 +18,27 @@ import StaticCover from '../components/StaticCover.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Hi.Star · Rizky Bintang Fadillah" description="Portofolio Rizky Bintang Fadillah.">
-  <StaticCover />
-
-  <main id="konten-utama" tabindex="-1">
-    <ProjectShowcase />
-    <SkillMarquee />
-
-    <ResearchShowcase><Ic2ieGallery /></ResearchShowcase>
-
-    <PracticePlaylists />
-
-    <ExperienceTimeline />
-
-    <CompetencyShowcase />
-    <CourseSummary />
-
-    <AchievementShowcase />
-  </main>
-
-  <SiteFooter />
+<BaseLayout title="Hi.Star · Rizky Bintang Fadillah" description="Portofolio Rizky Bintang Fadillah, mahasiswa Teknologi Rekayasa Internet di Politeknik Negeri Lampung.">
+  <div class="rb-page">
+    <StaticCover />
+    <div class="flow">
+      <div class="depth" aria-hidden="true"></div>
+      <div class="ambient" aria-hidden="true"></div>
+      <main id="konten-utama" tabindex="-1">
+        <ProjectShowcase />
+        <SkillMarquee />
+        <ResearchShowcase><Ic2ieGallery /></ResearchShowcase>
+        <PracticePlaylists />
+        <ExperienceTimeline />
+        <CompetencyShowcase><CourseSummary /></CompetencyShowcase>
+        <AchievementShowcase />
+      </main>
+      <SiteFooter />
+    </div>
+  </div>
+  <DocumentViewer />
 </BaseLayout>
-
 <script>
-  import "../scripts/scroll-reveal";
+  import '../scripts/scroll-reveal';
+  import '../scripts/reflections';
 </script>
-
-<style>
-  main > :global(section) {
-    padding-block-start: var(--section-space);
-  }
-
-</style>

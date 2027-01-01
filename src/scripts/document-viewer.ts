@@ -1,112 +1,236 @@
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const easing = 'cubic-bezier(.22, .61, .36, 1)';
-
-function sourceFrame(source: DOMRect, target: DOMRect): Keyframe {
-  return {
-    transform: `translate(${source.left - target.left}px, ${source.top - target.top}px) scale(${source.width / target.width}, ${source.height / target.height})`,
-    opacity: 0.52,
-  };
+const dialog = document.querySelector<HTMLDialogElement>('[data-document-viewer]')!;
+const get = <T extends HTMLElement = HTMLElement>(s: string) => dialog.querySelector<T>(s)!;
+const lift = get('.lift'),
+  face = get('.face'),
+  pic = get<HTMLImageElement>('.face img');
+const close = get<HTMLButtonElement>('.close'),
+  zoom = get<HTMLButtonElement>('[data-zoom]'),
+  label = get('.docLabel');
+const prior = get('.priorDoc'),
+  after = get('.afterDoc'),
+  err = get('.error'),
+  caption = get('.description');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let source: HTMLAnchorElement,
+  focus: HTMLElement,
+  origin: HTMLElement,
+  scrollY = 0;
+let closing = false,
+  items: { url: string; title: string }[] = [],
+  current = 0,
+  revision = 0;
+let anim: Animation | undefined;
+function flat() {
+  face.style.transform = '';
+  face.style.setProperty('--glint', '0');
 }
-
-for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-document-viewer]')) {
-  const panel = dialog.querySelector<HTMLElement>('.document__panel');
-  const title = dialog.querySelector<HTMLElement>('[data-document-title]');
-  const body = dialog.querySelector<HTMLElement>('[data-document-body]');
-  const error = dialog.querySelector<HTMLElement>('[data-document-error]');
-  const fallback = dialog.querySelector<HTMLAnchorElement>('[data-document-link]');
-  if (!panel || !title || !body || !error || !fallback || typeof dialog.showModal !== 'function') continue;
-
-  let trigger: HTMLAnchorElement | null = null;
-  let preview: HTMLImageElement | HTMLIFrameElement | null = null;
-  let closing = false;
-  let flight: Animation | null = null;
-  let position: { x: number; y: number; track: HTMLElement | null; left: number } | null = null;
-  const source = () => trigger?.querySelector<HTMLElement>('[data-proof-poster]')
-    ?? trigger?.closest('article')?.querySelector<HTMLElement>('[data-proof-poster]')
-    ?? trigger;
-
-  const close = () => {
-    if (closing || !dialog.open) return;
-    const from = source()?.getBoundingClientRect();
-    closing = true;
-    flight?.cancel();
-    if (!preview || !from?.width || !preview.getBoundingClientRect().width || motion.matches || typeof preview.animate !== 'function') {
-      dialog.close();
-      return;
-    }
-    const target = preview.getBoundingClientRect();
-    const duration = 215;
-    panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration, easing, fill: 'forwards' });
-    flight = preview.animate([{ transform: 'none', opacity: 1 }, sourceFrame(from, target)], { duration, easing });
-    flight.finished.then(() => dialog.close(), () => dialog.close());
-  };
-
-  const open = (link: HTMLAnchorElement) => {
-    trigger = link;
-    const track = link.closest<HTMLElement>('[data-gallery-track]');
-    position = { x: scrollX, y: scrollY, track, left: track?.scrollLeft ?? 0 };
-    const name = link.dataset.proofTitle ?? 'Dokumen';
-    title.textContent = name;
-    error.hidden = true;
-    fallback.href = link.href;
-    const origin = source()?.getBoundingClientRect();
-    const pdf = new URL(link.href).pathname.toLowerCase().endsWith('.pdf');
-    const element = pdf
-      ? Object.assign(document.createElement('iframe'), { title: name })
-      : Object.assign(document.createElement('img'), { alt: name });
-    preview = element;
-    if (element instanceof HTMLImageElement) {
-      element.addEventListener('error', () => {
-        if (element === preview) error.hidden = false;
-      });
-      element.addEventListener('load', () => {
-        if (!dialog.open || element !== preview || closing || motion.matches || !origin?.width ||
-            typeof element.animate !== 'function') return;
-        const target = element.getBoundingClientRect();
-        if (target.width) flight = element.animate([sourceFrame(origin, target), { transform: 'none', opacity: 1 }], {
-          duration: 325, easing,
-        });
-      });
-    }
+function setZoom(on: boolean) {
+  flat();
+  dialog.classList.toggle('zoomed', on);
+  zoom.setAttribute('aria-pressed', String(on));
+  zoom.setAttribute('aria-label', on ? 'Kecilkan dokumen' : 'Perbesar dokumen');
+  get('.sheet-window').scrollTo(0, 0);
+}
+function resize() {
+  const ratio = pic.naturalWidth / Math.max(1, pic.naturalHeight) || 1.414;
+  const w = Math.min(
+    innerWidth * 0.91,
+    ratio < 1 ? 510 : 850,
+    Math.max(105, innerHeight - (caption.hidden ? 175 : 246)) * ratio,
+  );
+  lift.style.width = w + 'px';
+  face.style.aspectRatio = String(ratio);
+}
+function fromSource() {
+  const a = origin.getBoundingClientRect(),
+    b = face.getBoundingClientRect();
+  const dx = a.left + a.width / 2 - b.left - b.width / 2,
+    dy = a.top + a.height / 2 - b.top - b.height / 2;
+  return `translate3d(${dx}px,${dy}px,0) scale(${Math.max(0.08, Math.min(0.97, a.width / b.width, a.height / b.height))})`;
+}
+async function show(i: number, first = false) {
+  const token = ++revision;
+  current = (i + items.length) % items.length;
+  setZoom(false);
+  err.hidden = true;
+  const item = items[current];
+  label.textContent = item.title;
+  prior.hidden = after.hidden = items.length === 1;
+  caption.textContent = source.dataset.description ?? '';
+  caption.hidden = !caption.textContent;
+  get<HTMLAnchorElement>('.error a').href = item.url;
+  if (first) {
+    dialog.classList.add('loading');
     dialog.showModal();
-    body.replaceChildren(element);
-    element.src = link.href;
-  };
-
-  document.addEventListener('click', (event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-open-document]') : null;
-    if (!link || link.dataset.openDocument !== dialog.id || dialog.open) return;
-    event.preventDefault();
-    open(link);
-  });
-  dialog.addEventListener('submit', (event) => {
-    event.preventDefault();
-    close();
-  });
-  dialog.addEventListener('cancel', (event) => {
-    event.preventDefault();
-    close();
-  });
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) close();
-  });
-  dialog.addEventListener('close', () => {
-    flight?.cancel();
-    panel.getAnimations().forEach((animation) => animation.cancel());
-    body.replaceChildren();
-    preview = null;
-    closing = false;
-    trigger?.focus({ preventScroll: true });
-    if (position) {
-      if (position.track && position.track.scrollLeft !== position.left) {
-        position.track.scrollTo({ left: position.left, behavior: 'instant' });
-      }
-      if (scrollX !== position.x || scrollY !== position.y) {
-        window.scrollTo({ left: position.x, top: position.y, behavior: 'instant' });
-      }
-    }
-    position = null;
-    trigger = null;
-  });
+    close.focus({ preventScroll: true });
+  }
+  const full = new Image();
+  full.src = item.url;
+  try {
+    await full.decode();
+  } catch {
+    if (token !== revision) return;
+    err.hidden = false;
+    pic.removeAttribute('src');
+    dialog.classList.remove('loading');
+    return;
+  }
+  if (token !== revision || !dialog.open) return;
+  pic.src = full.src;
+  pic.alt = item.title;
+  await pic.decode().catch(() => {});
+  if (token !== revision) return;
+  resize();
+  dialog.classList.remove('loading');
+  if (reduced.matches) return;
+  if (first) {
+    anim = lift.animate(
+      [
+        { transform: fromSource(), opacity: 0.34 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 455, easing: 'cubic-bezier(.2,.75,.21,1)' },
+    );
+  } else
+    face.animate(
+      [
+        { opacity: 0.36, translate: '0 7px' },
+        { opacity: 1, translate: '0 0' },
+      ],
+      240,
+    );
 }
+function open(e: MouseEvent) {
+  if (
+    e.defaultPrevented ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.shiftKey ||
+    e.altKey ||
+    e.button !== 0 ||
+    dialog.open ||
+    !dialog.showModal
+  )
+    return;
+  const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-open-document]');
+  if (!a) return;
+  e.preventDefault();
+  source = a;
+  origin = a.querySelector('img') || a;
+  const focused = document.activeElement;
+  focus =
+    focused instanceof HTMLElement && focused.matches('.courseName') && a.matches('.tile') ? focused : a;
+  scrollY = window.scrollY;
+  const group = a.dataset.group;
+  const links = group
+    ? Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-group="ic2ie"]'))
+    : [a];
+  items = links.map((link) => ({ url: link.href, title: link.dataset.proofTitle! }));
+  if (a.dataset.secondary)
+    items.push({ url: a.dataset.secondary, title: 'Sertifikat · ' + a.dataset.proofTitle });
+  void show(links.indexOf(a), true);
+}
+async function dismiss() {
+  if (closing || !dialog.open) return;
+  closing = true;
+  revision++;
+  anim?.cancel();
+  setZoom(false);
+  dialog.classList.add('closing-doc');
+  if (!reduced.matches && !dialog.classList.contains('loading')) {
+    anim = lift.animate(
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: fromSource(), opacity: 0.08 },
+      ],
+      { duration: 320, easing: 'cubic-bezier(.52,.09,.64,1)' },
+    );
+    await anim.finished.catch(() => {});
+  }
+  dialog.close();
+  dialog.classList.remove('closing-doc', 'loading');
+  pic.removeAttribute('src');
+  closing = false;
+  focus.focus({ preventScroll: true });
+  window.scrollTo({ top: scrollY, behavior: 'instant' });
+}
+document.addEventListener('click', open);
+close.onclick = () => void dismiss();
+dialog.oncancel = (e) => {
+  e.preventDefault();
+  void dismiss();
+};
+// Jika penekanan dimulai di gambar dan dilepas di luar, browser juga bisa
+// mengirim click ke dialog. Hanya ketukan singkat di latar yang menutupnya.
+let backgroundTap: { x: number; y: number } | null = null;
+dialog.onpointerdown = (e) => {
+  backgroundTap = e.target === dialog && e.button === 0 && e.isPrimary
+    ? { x: e.clientX, y: e.clientY }
+    : null;
+};
+dialog.onpointercancel = () => { backgroundTap = null; };
+dialog.onclick = (e) => {
+  const start = backgroundTap;
+  backgroundTap = null;
+  if (start && e.target === dialog && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8)
+    void dismiss();
+};
+zoom.onclick = () => setZoom(!dialog.classList.contains('zoomed'));
+const change = (step: number) => {
+  if (!closing && items.length > 1) void show(current + step);
+};
+prior.onclick = () => change(-1);
+after.onclick = () => change(1);
+dialog.onkeydown = (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    change(e.key === 'ArrowRight' ? 1 : -1);
+  }
+  if (e.key === 'Tab') {
+    const sequence = Array.from(
+      dialog.querySelectorAll<HTMLElement>('button:not([hidden]),a[href]'),
+    ).filter((el) => el.getClientRects().length);
+    const first = sequence[0],
+      last = sequence.at(-1)!;
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+};
+window.addEventListener('resize', () => {
+  if (dialog.open) resize();
+});
+function point(x: number, y: number) {
+  if (closing || reduced.matches || dialog.classList.contains('zoomed')) return;
+  const b = get('.sheet-window').getBoundingClientRect();
+  const u = Math.min(1, Math.max(0, (x - b.left) / b.width)),
+    v = Math.min(1, Math.max(0, (y - b.top) / b.height));
+  face.style.setProperty('--lx', u * 100 + '%');
+  face.style.setProperty('--ly', v * 100 + '%');
+  face.style.setProperty('--glint', '.51');
+  face.style.transform = `perspective(1150px) rotateX(${(0.5 - v) * 11}deg) rotateY(${(u - 0.5) * 13}deg)`;
+}
+const surface = get('.sheet-window');
+let touch: number | undefined;
+surface.onpointermove = (e) => point(e.clientX, e.clientY);
+surface.onpointerdown = (e) => {
+  touch = e.clientX;
+  point(e.clientX, e.clientY);
+};
+surface.onpointerup = (e) => {
+  if (
+    e.pointerType === 'touch' &&
+    touch !== undefined &&
+    Math.abs(touch - e.clientX) > 72 &&
+    !dialog.classList.contains('zoomed')
+  )
+    change(e.clientX < touch ? 1 : -1);
+  touch = undefined;
+  if (e.pointerType !== 'mouse') flat();
+};
+surface.onpointercancel = surface.onpointerleave = flat;
+export {};

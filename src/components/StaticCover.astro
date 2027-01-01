@@ -9,264 +9,40 @@ const socialLinks = ['linkedin', 'github', 'youtube'].flatMap((id) =>
 );
 ---
 
-<section id="sampul" class="cover" aria-labelledby="nama" data-incursion data-terrain={terrain.src}>
-  <div class="cover__sky" aria-hidden="true"></div>
-  <div class="cover__light" aria-hidden="true"></div>
-  <canvas class="cover__canvas" data-incursion-canvas aria-hidden="true"></canvas>
-  <SiteHeader />
-  <div class="cover__intro" data-intro-text>
-    <p class="cover__greeting">Halo, saya</p>
-    <h1 id="nama" tabindex="-1"><span data-name-line>Rizky Bintang<span class="name-baseline" aria-hidden="true"></span></span>{' '}<em><span data-name-line>Fadillah<span class="name-baseline" aria-hidden="true"></span></span></em></h1>
-    <p class="cover__study">
-      Mahasiswa Teknologi Rekayasa Internet di Politeknik Negeri Lampung<br />
-      yang berfokus pada <span lang="en">Computer Networking</span>, <span lang="en">Cloud</span>, IoT, dan Python.
-    </p>
-  </div>
-
-  <div class="cover__portrait">
-    <img src={portrait.src} width={portrait.width} height={portrait.height}
-      alt="Rizky Bintang Fadillah" fetchpriority="high" draggable="false" />
-  </div>
-
-  {socialLinks.length > 0 && (
-    <nav class="cover__social" aria-label="Profil Rizky Bintang Fadillah">
-      {socialLinks.map(({ title, url }) => <a href={url}>{title} <span class="cover__arrow" aria-hidden="true"></span></a>)}
+<script is:inline>
+  try {
+    if (!location.hash && !sessionStorage.getItem('histar-incursion-seen')
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('incursion');
+      setTimeout(() => {
+        if (!document.querySelector('[data-incursion][data-phase]')) document.documentElement.classList.remove('incursion');
+      }, 11000);
+    }
+  } catch { /* Tetap tampilkan sampul ketika penyimpanan dibatasi. */ }
+</script>
+<div class="orbit-stage">
+  <section id="sampul" class="orbit-frame" aria-labelledby="nama" data-incursion data-terrain={terrain.src}>
+    <div class="orbit-bg"></div>
+    <div class="orbit-light"></div>
+    <canvas class="back" aria-hidden="true"></canvas>
+    <canvas class="planets" aria-hidden="true"></canvas>
+    <canvas class="debris" aria-hidden="true"></canvas>
+    <button type="button" class="glass skip-intro" data-incursion-skip hidden>Lewati intro</button>
+    <div class="photo">
+      <img src={portrait.src} width={portrait.width} height={portrait.height} alt="Rizky Bintang Fadillah" fetchpriority="high" draggable="false" />
+    </div>
+    <SiteHeader />
+    <div class="type">
+      <p class="hi">Halo, saya</p>
+      <h1 id="nama" tabindex="-1"><span class="name">Rizky Bintang<i></i></span>{' '}<em><span class="name">Fadillah<i></i></span></em></h1>
+      <p class="study">Mahasiswa Teknologi Rekayasa Internet di Politeknik Negeri Lampung <span>yang berfokus pada <span lang="en">Computer Networking, Cloud</span>, IoT, dan Python.</span></p>
+    </div>
+    <nav class="social" aria-label="Profil Rizky Bintang Fadillah">
+      {socialLinks.map(({title,url})=><a href={url} target="_blank" rel="noopener noreferrer">{title} ↗</a>)}
     </nav>
-  )}
-  <button type="button" class="glass-control cover__skip" data-incursion-skip hidden>Lewati intro</button>
-</section>
-
+    <div class="tail" aria-hidden="true"></div>
+  </section>
+</div>
 <script>
   import '../scripts/incursion.js';
 </script>
-
-<style>
-  .cover {
-    --cover-x: 74%;
-    --cover-y: 40%;
-    --sky-blend: 1;
-    --wash-strength: 0;
-    position: relative;
-    isolation: isolate;
-    container-type: inline-size;
-    inline-size: 100%;
-    min-block-size: 33rem;
-    aspect-ratio: 1024 / 564;
-    overflow: clip;
-    background: var(--color-background);
-  }
-
-  .cover__sky,
-  .cover__light,
-  .cover__canvas,
-  .cover::after {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .cover__sky {
-    z-index: -3;
-    opacity: var(--sky-blend);
-    background:
-      radial-gradient(ellipse 24% 42% at var(--cover-x) var(--cover-y), #455c7b56, transparent),
-      radial-gradient(ellipse 55% 84% at var(--cover-x) var(--cover-y), #22324ca1, transparent),
-      radial-gradient(ellipse 47% 70% at 27% 42%, #1b293b58, transparent);
-  }
-
-  .cover__light {
-    z-index: -1;
-    opacity: var(--wash-strength);
-    background: radial-gradient(ellipse 32% 39% at var(--light-x, var(--cover-x)) var(--light-y, var(--cover-y)),
-      #a1c9ff4d, #709cdb32 42%, transparent 100%);
-  }
-
-  .cover__canvas {
-    z-index: -2;
-    inline-size: 100%;
-    block-size: 100%;
-  }
-
-  .cover::after {
-    content: '';
-    background: linear-gradient(180deg, transparent 72%, #070a1038 80%, #070a10d6 94%, var(--color-background));
-  }
-
-  .cover__intro,
-  .cover__social {
-    position: absolute;
-    z-index: 2;
-    inset-inline-start: 7.32%;
-  }
-
-  .cover__intro {
-    inset-block-start: 22.9%;
-    color: var(--color-ink);
-    font-family: var(--font-name);
-    text-shadow: 0 5px 18px #02061088;
-  }
-
-  .cover__greeting {
-    opacity: var(--greeting-on, 1);
-    font-size: clamp(1.02rem, 2cqw, 1.68rem);
-  }
-
-  h1 {
-    margin-block: 0.22em 0.42em;
-    font-size: clamp(2.6rem, 6.94cqw, 6.55rem);
-    font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.049em;
-  }
-
-  h1 em {
-    display: block;
-    margin-block-start: 0.09em;
-    color: var(--color-name);
-    font: italic 400 0.95em / 1.1 var(--font-surname);
-    letter-spacing: -0.017em;
-  }
-
-  [data-name-line] {
-    display: inline-block;
-    opacity: var(--first-name-on, 1);
-  }
-
-  em [data-name-line] {
-    opacity: var(--last-name-on, 1);
-  }
-
-  .name-baseline {
-    display: inline-block;
-    inline-size: 0;
-    block-size: 0;
-  }
-
-  .cover__study {
-    max-inline-size: min(48.5cqw, 44rem);
-    opacity: var(--support-on, 1);
-    translate: 0 var(--support-drop, 0px);
-    font-size: clamp(0.94rem, 1.61cqw, 1.35rem);
-    color: var(--color-soft);
-  }
-
-  .cover__portrait {
-    position: absolute;
-    inset-block-start: 8%;
-    inset-inline-start: 55.9%;
-    inline-size: 35.36%;
-    opacity: var(--portrait-on, 1);
-    translate: 0 var(--portrait-drop, 0px);
-    pointer-events: none;
-    filter: drop-shadow(0 -2px 12px #81a7dc38);
-  }
-
-  .cover__portrait img {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    filter: brightness(var(--portrait-light, 1));
-  }
-
-  .cover__social {
-    inset-block-start: 81.7%;
-    display: flex;
-    align-items: center;
-    gap: clamp(0.6rem, 1.8vw, 1.8rem);
-    opacity: var(--nav-on, 1);
-    translate: 0 var(--nav-drop, 0px);
-  }
-
-  .cover__social a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-block-size: 44px;
-    color: var(--color-soft);
-    text-decoration: none;
-  }
-
-  .cover__social a:hover,
-  .cover__social a:focus-visible {
-    color: var(--color-ink);
-  }
-
-  .cover__arrow {
-    position: relative;
-    inline-size: 0.48em;
-    block-size: 0.48em;
-    border-block-start: 1px solid currentColor;
-    border-inline-end: 1px solid currentColor;
-  }
-
-  .cover__arrow::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto auto;
-    inline-size: 0.57em;
-    block-size: 1px;
-    background: currentColor;
-    transform: rotate(-45deg);
-    transform-origin: right center;
-  }
-
-  .cover__skip {
-    position: absolute;
-    z-index: 5;
-    inset-inline-end: var(--gutter);
-    inset-block-start: 1rem;
-    color: var(--color-ink);
-    cursor: pointer;
-  }
-
-  [data-incursion-skip][hidden] {
-    display: none;
-  }
-
-  .cover[data-intro-starting] {
-    --first-name-on: 0;
-    --last-name-on: 0;
-    --portrait-on: 0;
-    --greeting-on: 0;
-    --support-on: 0;
-    --nav-on: 0;
-    --sky-blend: 0;
-  }
-
-  @media (max-width: 42rem) {
-    .cover {
-      --cover-x: 50%;
-      --cover-y: 63%;
-      min-block-size: 44rem;
-      aspect-ratio: 430 / 718;
-    }
-
-    .cover__intro {
-      inset-block-start: max(4.9rem, 11.5%);
-      inset-inline: 0.75rem;
-      text-align: center;
-    }
-
-    h1 {
-      font-size: clamp(2.15rem, 12.15cqw, 4.5rem);
-      margin-block: 0.19em 0.39em;
-    }
-
-    .cover__study {
-      max-inline-size: 34rem;
-      margin-inline: auto;
-    }
-
-    .cover__portrait {
-      inset-block-start: max(43%, 21rem);
-      inset-inline-start: 17.55%;
-      inline-size: 64.9%;
-    }
-
-    .cover__social {
-      inset-block: auto 2.8%;
-      inset-inline: 0;
-      justify-content: center;
-    }
-  }
-</style>
