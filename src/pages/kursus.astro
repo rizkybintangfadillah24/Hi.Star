@@ -1,222 +1,141 @@
 ---
-import data from '../data/courses.json';
+import catalog from '../data/courses.json';
+import CourseGallery from '../components/CourseGallery.astro';
+import DocumentViewer from '../components/DocumentViewer.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { dateLabel } from '../lib/date-label';
 
-interface Certificate {
-  status: 'public';
-  document: string;
-  thumbnail?: string;
-}
-
-interface Course {
-  id: string;
-  title: string;
-  provider: string;
-  date: string | null;
-  certificate: Certificate | null;
-}
-
-const courses: Course[] = data;
-const year = new Intl.DateTimeFormat('id-ID', { year: 'numeric', timeZone: 'UTC' });
-const month = new Intl.DateTimeFormat('id-ID', { year: 'numeric', month: 'long', timeZone: 'UTC' });
-const day = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-
-function dateLabel(date: string) {
-  const complete = date.length === 4 ? date + '-01-01' : date.length === 7 ? date + '-01' : date;
-  const format = date.length === 4 ? year : date.length === 7 ? month : day;
-  return format.format(new Date(complete + 'T00:00:00Z'));
-}
+const viewer = 'bukti-kursus';
+const providers = [...new Set(catalog.map(({ provider }) => provider))].sort((a, b) => a.localeCompare(b, 'id'));
+const proofs = catalog.filter(({ certificate }) => certificate !== null).length;
 ---
-<!doctype html>
-<html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>Kursus dan pelatihan · Hi.Star</title>
-  </head>
-  <body>
-    <main id="kursus" aria-labelledby="judul-kursus">
-      <a href="/">← Hi.Star</a>
-      <h1 id="judul-kursus">Kursus dan pelatihan</h1>
-      <div id="pencarian-kursus" hidden>
+
+<BaseLayout title="Kursus dan pelatihan · Hi.Star" description="Katalog kursus dan pelatihan Rizky Bintang Fadillah." noindex>
+  <main class="content-width courses" id="konten-utama" tabindex="-1">
+    <a class="glass-control" href="/#kursus-pelatihan">← Kembali ke portofolio</a>
+    <header class="courses__heading">
+      <h1>Kursus <em>& pelatihan</em></h1>
+      <p>{catalog.length} kursus dan modul <span aria-hidden="true">·</span> {proofs} sertifikat dapat dibuka</p>
+    </header>
+
+    <CourseGallery viewer={viewer} />
+
+    <section class="courses__index" aria-labelledby="judul-indeks">
+      <h2 id="judul-indeks">Indeks kursus</h2>
+      <div class="courses__search" id="pencarian-kursus" hidden>
         <label for="kata-kunci">Cari judul atau penyelenggara</label>
-        <input id="kata-kunci" type="search" />
+        <input id="kata-kunci" type="search" autocomplete="off" />
       </div>
-      <p id="jumlah-kursus" aria-live="polite">{courses.length} kursus</p>
+      <p id="jumlah-kursus" aria-live="polite">{catalog.length} kursus</p>
       <p id="hasil-kosong" hidden>Kursus tidak ditemukan.</p>
-      <ul id="daftar-kursus">
-        {courses.map((course) => (
-          <li data-search={course.title + ' ' + course.provider} id={course.id}>
-            <h2>{course.title}</h2>
-            <p>{course.provider}{course.date && <> · <time datetime={course.date}>{dateLabel(course.date)}</time></>}</p>
-            {course.certificate && (
-              <>
-                {course.certificate.thumbnail && (
-                  <img class="thumbnail" src={course.certificate.thumbnail} alt="" width="240" height="160" loading="lazy" />
-                )}
-                <a href={course.certificate.document} data-proof-title={course.title}>Lihat sertifikat</a>
-              </>
-            )}
-          </li>
+      <div id="daftar-kursus">
+        {providers.map((provider) => (
+          <section class="courses__provider" data-course-provider>
+            <h3>{provider}</h3>
+            <ul>
+              {catalog.filter((entry) => entry.provider === provider).map((entry) => (
+                <li id={entry.id} data-search={`${entry.title} ${entry.provider}`}>
+                  <div>
+                    <h4>{entry.title}</h4>
+                    {entry.date && <time datetime={entry.date}>{dateLabel(entry.date)}</time>}
+                  </div>
+                  {entry.certificate && <a class="glass-control" href={entry.certificate.document} data-open-document={viewer}
+                    data-proof-title={entry.title} aria-haspopup="dialog" aria-label={`Lihat sertifikat ${entry.title}`}>Lihat sertifikat</a>}
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
-    </main>
-    <dialog id="bukti-kursus" aria-labelledby="judul-bukti-kursus">
-      <header>
-        <h2 id="judul-bukti-kursus"></h2>
-        <form method="dialog"><button type="submit">Tutup</button></form>
-      </header>
-      <div id="dokumen-bukti"></div>
-      <a id="berkas-bukti" target="_blank" rel="noopener">Buka berkas di tab baru</a>
-    </dialog>
-    <script>
-      const search = document.querySelector<HTMLInputElement>('#kata-kunci');
-      const filter = document.querySelector<HTMLElement>('#pencarian-kursus');
-      const count = document.querySelector<HTMLElement>('#jumlah-kursus');
-      const empty = document.querySelector<HTMLElement>('#hasil-kosong');
-      const courses = [...document.querySelectorAll<HTMLElement>('#daftar-kursus [data-search]')];
-      const normalize = (text: string) => text.trim().toLocaleLowerCase('id-ID').normalize('NFKD').replace(/\p{Diacritic}/gu, '');
+      </div>
+    </section>
+    <DocumentViewer id={viewer} />
+  </main>
+</BaseLayout>
 
-      if (search && filter && count && empty) {
-        const entries = courses.map((node) => ({ node, text: normalize(node.dataset.search ?? '') }));
-        filter.hidden = false;
-        search.addEventListener('input', () => {
-          const words = normalize(search.value).split(/\s+/);
-          let visible = 0;
-          for (const { node, text } of entries) {
-            node.hidden = !words.every((word) => text.includes(word));
-            if (!node.hidden) visible++;
+<script>
+  const search = document.querySelector<HTMLInputElement>('#kata-kunci');
+  const filter = document.querySelector<HTMLElement>('#pencarian-kursus');
+  const count = document.querySelector<HTMLElement>('#jumlah-kursus');
+  const empty = document.querySelector<HTMLElement>('#hasil-kosong');
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-course-provider]')];
+  const normalize = (text: string) => text.trim().toLocaleLowerCase('id-ID').normalize('NFKD').replace(/\p{Diacritic}/gu, '');
+
+  if (search && filter && count && empty) {
+    const index = groups.map((group) => ({
+      group,
+      entries: [...group.querySelectorAll<HTMLElement>('[data-search]')].map((node) => ({
+        node,
+        text: normalize(node.dataset.search ?? ''),
+      })),
+    }));
+    const update = () => {
+      const words = normalize(search.value).split(/\s+/);
+      let visible = 0;
+      for (const { group, entries } of index) {
+        let found = false;
+        for (const { node, text } of entries) {
+          const matches = words.every((word) => text.includes(word));
+          node.hidden = !matches;
+          if (matches) {
+            visible++;
+            found = true;
           }
-          count.textContent = visible + ' kursus';
-          empty.hidden = visible > 0;
-        });
-      }
-
-      const dialog = document.querySelector<HTMLDialogElement>('#bukti-kursus');
-      const title = document.querySelector<HTMLElement>('#judul-bukti-kursus');
-      const viewer = document.querySelector<HTMLElement>('#dokumen-bukti');
-      const file = document.querySelector<HTMLAnchorElement>('#berkas-bukti');
-
-      if (dialog && title && viewer && file && typeof dialog.showModal === 'function') {
-        let trigger: HTMLAnchorElement | null = null;
-        for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-proof-title]')) {
-          link.addEventListener('click', (event) => {
-            if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            trigger = link;
-            title.textContent = link.dataset.proofTitle ?? 'Sertifikat';
-            file.href = link.href;
-            const preview = /\.pdf$/i.test(new URL(link.href).pathname)
-              ? Object.assign(document.createElement('iframe'), { title: title.textContent })
-              : Object.assign(document.createElement('img'), { alt: title.textContent });
-            dialog.showModal();
-            preview.src = link.href;
-            viewer.replaceChildren(preview);
-          });
         }
-        dialog.addEventListener('close', () => {
-          viewer.replaceChildren();
-          file.removeAttribute('href');
-          trigger?.focus();
-          trigger = null;
-        });
+        group.hidden = !found;
       }
-    </script>
-  </body>
-</html>
+      count.textContent = `${visible} kursus`;
+      empty.hidden = visible > 0;
+    };
+    filter.hidden = false;
+    search.addEventListener('input', update);
+    addEventListener('pageshow', update);
+    update();
+  }
+</script>
+
 <style>
-  :global(html) {
-    color-scheme: dark;
-    background: #0a1019;
-    color: #eef2fa;
-    font: 1em/1.55 system-ui, sans-serif;
-  }
-  main {
-    max-inline-size: 48rem;
-    margin-inline: auto;
-    padding: 2rem 0.8rem;
-  }
-  a {
-    color: #c3daf7;
-  }
+  .courses { padding-block: clamp(1.4rem, 5vw, 4rem) 4rem; }
+  .courses__heading { margin-block: clamp(1.35rem, 4vw, 2.5rem); }
   h1 {
-    font-size: clamp(1.8rem, 5vw, 2.7rem);
-  }
-  label {
-    display: block;
     margin-block-end: 0.4rem;
+    font-family: var(--font-name);
+    font-size: clamp(2.1rem, 6vw, 4.35rem);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
   }
+  em { color: var(--color-gold); font-family: var(--font-heading-accent); font-weight: 400; }
+  .courses__heading p, time, #jumlah-kursus { color: var(--color-soft); }
+  .courses__index { max-inline-size: 62rem; margin-block-start: clamp(2.2rem, 6vw, 4rem); }
+  .courses__search { margin-block-start: 0.8rem; }
+  .courses__search label { display: block; color: var(--color-soft); margin-block-end: 0.25rem; }
   input {
-    box-sizing: border-box;
-    inline-size: min(100%, 25rem);
+    inline-size: min(100%, 27rem);
     min-block-size: 44px;
-    border: 1px solid #72849c;
-    border-radius: 0.4rem;
-    padding-inline: 0.6rem;
+    padding: 0.63rem 0.72rem;
+    border: 1px solid #7a96bd;
+    border-radius: 0.54rem;
+    background: #121e2e;
+    color: var(--color-ink);
     font: inherit;
-    background: #101a29;
   }
-  ul {
-    margin-block: 1rem 0;
-    padding: 0;
-    list-style: none;
-  }
+  #jumlah-kursus { margin-block: 0.62rem 0.85rem; font-size: 0.87rem; }
+  #hasil-kosong { padding: 0.7rem 0; }
+  .courses__provider { margin-block-start: 1.6rem; }
+  h3 { font-size: 1.05rem; color: var(--color-gold); }
+  ul { margin: 0.55rem 0 0; padding: 0; list-style: none; }
   li {
-    padding-block: 0.8rem;
-    border-block-start: 1px solid #526179;
-    overflow-wrap: anywhere;
-  }
-  h2 {
-    margin: 0;
-    font-size: 1.15rem;
-  }
-  li p {
-    margin-block: 0.3rem;
-    color: #b6c4d6;
-  }
-  .thumbnail {
-    display: block;
-    max-inline-size: 100%;
-    object-fit: contain;
-    object-position: left center;
-  }
-  dialog {
-    box-sizing: border-box;
-    inline-size: min(44rem, calc(100% - 2rem));
-    max-block-size: calc(100% - 2rem);
-    padding: 1rem;
-    color: inherit;
-    border: 1px solid #72849c;
-    border-radius: 0.65rem;
-    background: #101a29;
-  }
-  dialog::backdrop {
-    background: #04070cd6;
-  }
-  header {
     display: flex;
-    align-items: start;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 1rem;
+    align-items: center;
+    gap: 0.6rem;
+    overflow-wrap: anywhere;
+    padding: 0.7rem 0;
+    border-block-start: 1px solid var(--color-line);
   }
-  button {
-    min-block-size: 44px;
-    padding: 0.3rem 0.8rem;
-    font: inherit;
-  }
-  #dokumen-bukti {
-    margin-block: 0.75rem;
-  }
-  #dokumen-bukti :global(iframe) {
-    display: block;
-    inline-size: 100%;
-    block-size: min(59vh, 39rem);
-    border: 0;
-  }
-  #dokumen-bukti :global(img) {
-    display: block;
-    max-inline-size: 100%;
-    max-block-size: 65vh;
-    margin-inline: auto;
-  }
+  li[hidden] { display: none; }
+  li > div { flex: 1 1 17rem; min-inline-size: 0; }
+  h4 { margin: 0; font-size: 0.98rem; line-height: 1.35; }
+  time { display: block; margin-block-start: 0.25rem; font-size: 0.84rem; }
+  li a { font-size: 0.81rem; }
 </style>

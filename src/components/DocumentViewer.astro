@@ -1,0 +1,63 @@
+---
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<dialog class="document" id={id} aria-labelledby={`${id}-title`} data-document-viewer>
+  <div class="document__panel">
+    <header>
+      <h2 id={`${id}-title`} data-document-title>Pratinjau dokumen</h2>
+      <form method="dialog">
+        <button type="submit" class="glass-control" aria-label="Tutup pratinjau" autofocus>×</button>
+      </form>
+    </header>
+    <figure data-document-body></figure>
+    <p class="document__error" data-document-error hidden>Pratinjau gagal dimuat. <a data-document-link href="#sampul">Buka berkas</a></p>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/document-viewer';
+</script>
+
+<style>
+  .document {
+    inline-size: fit-content;
+    min-inline-size: min(24rem, calc(100% - 1.5rem));
+    max-inline-size: min(55rem, calc(100% - 1.5rem));
+    max-block-size: 92dvh;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--color-ink);
+    overflow: auto;
+  }
+  .document::backdrop { background: #03060ce8; }
+  :global(html:has(dialog[data-document-viewer][open])) { overflow: hidden; scrollbar-gutter: stable; }
+  .document__panel {
+    display: grid;
+    gap: 0.65rem;
+    padding: clamp(0.65rem, 2vw, 1.15rem);
+    border: 1px solid #9bb8e274;
+    border-radius: 0.95rem;
+    background: var(--glass), #0d1625;
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+  h2 { font-size: clamp(1rem, 2.2vw, 1.4rem); line-height: 1.23; }
+  button { inline-size: 44px; padding: 0; font-size: 1.4rem; color: var(--color-ink); cursor: pointer; }
+  figure { display: grid; place-items: center; min-inline-size: 0; }
+  figure :global(img) {
+    display: block;
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: 100%;
+    max-block-size: min(74dvh, 49rem);
+    border-radius: 0.35rem;
+    object-fit: contain;
+    transform-origin: top left;
+  }
+  figure :global(iframe) { inline-size: min(78vw, 43rem); block-size: 65dvh; border: 0; }
+  .document__error { color: var(--color-soft); }
+</style>

@@ -1,29 +1,80 @@
 [
   {
-    "id": "pkl-hafiz-jaya",
-    "title": "Praktik Kerja Lapangan",
-    "provider": "PT Hafiz Jaya Infotama",
-    "date": "2023-07",
-    "endDate": "2023-12",
-    "description": "Mendampingi teknisi lapangan dalam pekerjaan fiber optik dan mempelajari konfigurasi dasar MikroTik."
+    "id": "proyek-2026",
+    "title": "Pengembangan SILAR",
+    "date": "2026",
+    "description": "Bersama tim, saya mengembangkan aplikasi pelaporan insiden dengan bantuan AI.",
+    "image": "/proyek/silar.webp",
+    "imageAlt": "Tangkapan layar halaman SILAR"
+  },
+  {
+    "id": "pengembangan-delta",
+    "title": "Pengembangan DELTA",
+    "date": "2026",
+    "description": "Kami menghitung kendaraan dari rekaman CCTV untuk menentukan durasi lampu hijau.",
+    "image": "/proyek/delta.webp",
+    "imageAlt": "Tangkapan layar halaman DELTA"
+  },
+  {
+    "id": "koordinasi-publikasi-iot",
+    "title": "Koordinator Publikasi dan Dokumentasi Cabang IoT",
+    "provider": "Innovation 4Force",
+    "date": "2026",
+    "description": "Mengoordinasikan publikasi dan dokumentasi kegiatan lomba IoT."
   },
   {
     "id": "ketua-medinfo-hima-tri",
     "title": "Ketua Divisi Media Informasi",
     "provider": "Himpunan Mahasiswa Prodi Teknologi Rekayasa Internet",
     "date": "2025",
-    "endDate": "2026"
+    "endDate": "2026",
+    "description": "Memimpin tim Medinfo dalam menyiapkan publikasi kegiatan himpunan.",
+    "image": "/rekam-jejak/medinfo.webp",
+    "imageAlt": "Contoh desain publikasi Media Informasi"
   },
   {
-    "id": "pemateri-dasar-pemrograman",
-    "title": "Sosialisasi Dasar-Dasar Pemrograman",
-    "provider": "SMA Negeri 14 Bandar Lampung",
-    "date": "2025-07-24"
+    "id": "smart-plant",
+    "title": "Smart Plant Monitoring & Watering System",
+    "date": "2025-12",
+    "description": "Berkolaborasi mengembangkan prototipe pemantauan tanaman dan penyiraman otomatis dengan ESP8266, MQTT, Node-RED, dan Telegram Bot.",
+    "image": "/rekam-jejak/smart-plant.webp",
+    "imageAlt": "Diagram sensor, ESP8266, relai, dan pompa Smart Plant",
+    "url": "https://www.youtube.com/watch?v=zfSyRoGuH6I"
   },
   {
     "id": "sosialisasi-internet-sehat",
     "title": "Bijak Berselancar dan Pembentukan Kebiasaan Internet Sehat",
     "provider": "SMA Negeri 2 Kalianda",
-    "date": "2025"
+    "date": "2025-12",
+    "description": "Bersama tim, saya menyampaikan materi tentang etika dan kebiasaan sehat saat menggunakan internet.",
+    "image": "/rekam-jejak/etika-profesi.webp",
+    "imageAlt": "Dokumentasi sosialisasi etika profesi di SMA Negeri 2 Kalianda"
+  },
+  {
+    "id": "observasi-tambak",
+    "title": "Observasi Tambak Udang di Lampung Selatan",
+    "date": "2025",
+    "description": "Bersama tim, saya mengobservasi tambak udang di Lampung Selatan. Hasil observasi itu menjadi dasar pengembangan sistem IoT untuk memantau kualitas air dan lingkungan tambak yang kami ikutsertakan dalam KREANOVA Bang Radin 2025.",
+    "image": "/rekam-jejak/observasi-tambak.webp",
+    "imageAlt": "Tim bersama pendamping di lokasi tambak udang"
+  },
+  {
+    "id": "pemateri-dasar-pemrograman",
+    "title": "Sosialisasi Dasar-Dasar Pemrograman",
+    "provider": "SMA Negeri 14 Bandar Lampung",
+    "date": "2025-07-24",
+    "description": "Sebagai pemateri bersama tim, saya memperkenalkan dasar-dasar pemrograman kepada siswa.",
+    "image": "/rekam-jejak/dasar-pemrograman.webp",
+    "imageAlt": "Dokumentasi sosialisasi dasar pemrograman di SMA Negeri 14 Bandar Lampung"
+  },
+  {
+    "id": "pkl-hafiz-jaya",
+    "title": "Praktik Kerja Lapangan",
+    "provider": "PT Hafiz Jaya Infotama",
+    "date": "2023-07",
+    "endDate": "2023-12",
+    "description": "Saat menempuh jurusan TKJ di SMK, saya mendampingi teknisi lapangan dalam pekerjaan serat optik dan mempelajari dasar MikroTik.",
+    "image": "/rekam-jejak/pkl-hafiz.webp",
+    "imageAlt": "Dokumentasi bersama tim saat PKL di PT Hafiz Jaya Infotama"
   }
 ]

@@ -4,6 +4,40 @@
     "title": "Juara Harapan 3",
     "provider": "KREANOVA Bang Radin",
     "date": "2025",
-    "description": "Proyek IoT pemantauan pH air tambak udang."
+    "description": "Sistem Pemantauan Kualitas Air dan Lingkungan Tambak Berbasis Internet of Things Menggunakan ESP32 dan Antarmuka Telegram Bot.",
+    "image": "/prestasi/kreanova-tim.webp",
+    "imageAlt": "Tim KREANOVA memegang piagam dan trofi Juara Harapan 3",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/prestasi/kreanova.webp"
+    }
+  },
+  {
+    "id": "ti-expo-2026",
+    "title": "Juara 3",
+    "provider": "TI Expo",
+    "date": "2026",
+    "description": "Penghargaan kategori Expo pada International Innovation 4Force 2026.",
+    "image": "/bukti/prestasi/ti-expo-thumb.webp",
+    "imageAlt": "Cuplikan sertifikat juara kategori Expo",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/prestasi/ti-expo.webp",
+      "thumbnail": "/bukti/prestasi/ti-expo-thumb.webp"
+    }
+  },
+  {
+    "id": "hak-cipta-silar",
+    "title": "Hak Cipta SILAR",
+    "provider": "Direktorat Jenderal Kekayaan Intelektual",
+    "date": "2026",
+    "description": "Salah satu pencipta program komputer SILAR · Nomor pencatatan 001419432.",
+    "image": "/bukti/prestasi/hak-cipta-silar-thumb.webp",
+    "imageAlt": "Cuplikan Surat Pencatatan Ciptaan SILAR",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/prestasi/hak-cipta-silar.webp",
+      "thumbnail": "/bukti/prestasi/hak-cipta-silar-thumb.webp"
+    }
   }
 ]

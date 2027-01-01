@@ -1,0 +1,13 @@
+# Verifikasi S03
+
+Basis pengerjaan adalah `master` pada `22c3bc410dea767190817fea757103d859130452` (merge PR #25). Nomor kartu tahap ini adalah #12 sampai #16.
+
+| Kartu | Data dan keputusan penayangan | Pemeriksaan |
+| --- | --- | --- |
+| S03-T01 | Sembilan pengalaman dalam kelompok 2026, 2025, dan 2023. Screenshot SILAR dan DELTA berasal dari aset S02. Medinfo, Smart Plant, dua sosialisasi, observasi tambak, dan PKL memakai dokumentasi pemilik. Bukti kepanitiaan umum belum menguraikan peran koordinator publikasi dan dokumentasi cabang IoT, sehingga entri tersebut memakai teks. | Gulir 2026–2023 dan balik arah. Pada desktop, visual mengikuti entri aktif. Pada HP, dokumentasi mengikuti teks masing-masing. Tautan demo Smart Plant membuka video dengan ID `zfSyRoGuH6I`. |
+| S03-T02 | Tekstur planet dan siluet Bima Sakti berasal dari wireframe yang disetujui. Pencahayaan memakai lapisan terpisah dari tekstur. | Rotasi otomatis, seret mendatar, tombol panah, gulir vertikal dari planet di HP, preferensi pengurangan gerak, dan jeda di luar layar. |
+| S03-T03 | MTCNA diterbitkan MikroTik pada 7 Juli 2026. Salinan publik mempertahankan rasio potret dan menyamarkan nomor sertifikat. | Bukti dimuat saat dibuka. Escape, tombol tutup, dan klik latar memulihkan fokus serta posisi gulir. |
+| S03-T04 | Rekap terbaru berisi 42 baris, dengan 31 berjenis kursus dan modul. Kesebelas baris lain termasuk capaian, kepanitiaan, dan webinar. Sertifikat Getting Started with Cisco Packet Tracer sudah dihitung sebagai satu entri dalam sumber. Wireframe berisi 10 salinan kursus yang dapat ditampilkan. Katalog memuat semua 31 entri dan tombol bukti hanya untuk 10 salinan itu. | Geser dengan mouse dan sentuhan, balik arah saat menyeret, panah, pencarian judul dan penerbit, hasil kosong, kursus tanpa tombol bukti, dan pemulihan kueri setelah dialog ditutup. Berkas penuh tidak diminta saat katalog pertama dimuat. |
+| S03-T05 | Foto tim KREANOVA diambil dari wireframe. Piagam mengonfirmasi Juara Harapan 3 dan judul proyek. CamScanner memuat “3rd Winner” untuk kategori Expo. Bukti Hak Cipta menampilkan judul, jenis ciptaan, dan nomor pencatatan, dengan biodata pada surat asli di luar cuplikan. | Ketiga kartu membuka bukti yang sesuai. Foto kunjungan tambak berada di Rekam Jejak dan dokumentasi penghargaan berada di Prestasi. |
+
+Perintah verifikasi `npm ci`, `npm run check`, dan `npm run build` dijalankan dengan Node.js 24. Build menghasilkan `/` dan `/kursus/`. Pengujian Chromium dilakukan di lebar 1440, 390, dan 320 px, termasuk pengurangan gerak, input sentuhan, dan mode tanpa JavaScript.

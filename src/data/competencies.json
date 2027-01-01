@@ -3,7 +3,11 @@
     "id": "mikrotik-mtcna",
     "title": "MikroTik Certified Network Associate",
     "provider": "MikroTik",
-    "date": null,
-    "certificate": null
+    "date": "2026-07-07",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kompetensi/mtcna.webp",
+      "thumbnail": "/bukti/kompetensi/mtcna-thumb.webp"
+    }
   }
 ]
