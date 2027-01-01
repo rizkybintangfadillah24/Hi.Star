@@ -1,0 +1,162 @@
+html:has(.viewer[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  scroll-behavior: auto;
+}
+.viewer {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  padding: 12px 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.viewer[open] {
+  display: flex;
+}
+.viewer::backdrop {
+  background: #02060ccc;
+  backdrop-filter: blur(5px);
+  animation: dim 0.33s both;
+}
+.viewer.closing-doc::backdrop {
+  animation: undim 0.32s both;
+}
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes undim {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.viewer .lift {
+  position: relative;
+  isolation: isolate;
+  margin: auto;
+  max-width: 92vw;
+  min-width: min(220px, 90vw);
+  width: min(80vw, 640px);
+  text-align: center;
+}
+.viewer.loading .lift {
+  opacity: 0.6;
+}
+.viewer.loading .face {
+  visibility: hidden;
+}
+.viewer .face {
+  margin: auto;
+  border-radius: 7px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 17px 53px #0007;
+  transition: transform 0.16s ease-out;
+  background: #152236;
+}
+.viewer .face img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.viewer .doc-tools {
+  display: flex;
+  gap: 9px;
+  justify-content: flex-end;
+  padding-bottom: 10px;
+}
+.viewer .docNav {
+  position: static;
+  transform: none;
+  width: fit-content;
+  max-width: min(90vw, 660px);
+  margin: 12px auto 0;
+  min-height: 44px;
+  border-radius: 25px;
+  padding: 5px;
+}
+.viewer .docLabel {
+  min-width: 0;
+  padding: 0 10px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.viewer .glass {
+  background-color: #0c1829e0;
+  flex: none;
+}
+.viewer .glass:is(:hover, :focus-visible) {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.viewer .description {
+  margin: 10px auto 0;
+  font: 14px/1.42 var(--sans);
+  color: var(--ink);
+  text-wrap: balance;
+}
+.viewer .error a {
+  text-decoration: underline;
+}
+.viewer .sheet-window {
+  touch-action: pan-y;
+}
+.viewer.zoomed .lift {
+  width: 94vw !important;
+}
+.viewer.zoomed .sheet-window {
+  max-height: calc(100dvh - 200px);
+  overflow: auto;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+}
+.viewer.zoomed .face {
+  width: max(133%, 1100px);
+}
+.viewer.zoomed .doc-tools {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+@media (max-height: 510px) {
+  .viewer .doc-tools {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .viewer .lift {
+    min-width: 0;
+  }
+  .viewer .docLabel {
+    font-size: 12px;
+  }
+  .viewer .docNav {
+    gap: 0;
+  }
+  .viewer .description {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .viewer .face {
+    transition: none;
+  }
+  .viewer::backdrop {
+    animation: none !important;
+  }
+}

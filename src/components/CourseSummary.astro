@@ -1,30 +1,14 @@
 ---
-import catalog from '../data/courses.json';
-import SectionHeading from './SectionHeading.astro';
-
-const proofs = catalog.filter(({ certificate }) => certificate).length;
+import courses from '../data/courses.json';
+import CourseGallery from './CourseGallery.astro';
+import Icon from './Icon.astro';
+const covers = courses.flatMap(c=>c.certificate ? [c.certificate.thumbnail] : []);
 ---
-
-<section id="kursus-pelatihan" class="content-width" aria-labelledby="judul-kursus-pelatihan" data-reveal-group>
-  <SectionHeading reveal id="judul-kursus-pelatihan" primary="Kursus" accent="& pelatihan online" />
-  <div class="course-summary" data-scroll-reveal="item">
-    <p><strong>{catalog.length} kursus dan modul</strong><span>{proofs} sertifikat dapat dibuka</span></p>
-    <a href="/kursus/" class="glass-control">Buka katalog kursus <span class="external-arrow" aria-hidden="true"></span></a>
-  </div>
-</section>
-
-<style>
-  .course-summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: clamp(1rem, 2.9vw, 1.8rem);
-    border: 1px solid var(--color-line);
-    border-radius: 1rem;
-    background: var(--glass), #101a2a;
-  }
-  p { display: grid; gap: 0.2rem; color: var(--color-soft); }
-  strong { color: var(--color-ink); font-size: clamp(1.06rem, 2.55vw, 1.45rem); }
-</style>
+<div id="kursus-pelatihan">
+  <button class="feature courses" type="button" disabled aria-expanded="true" aria-controls="lessons" data-scroll-reveal="item">
+    <span class="fan" aria-hidden="true">{[covers[2],covers[3] ?? covers[1],covers[0]].filter(Boolean).map(src=><img src={src} alt="" loading="lazy" draggable="false"/>)}</span>
+    <span class="coursewords"><b>Kursus &amp; pelatihan online</b><small>{covers.length === courses.length ? `${covers.length} sertifikat` : `${courses.length} kursus · ${covers.length} sertifikat`}</small></span>
+    <span class="action"><span>Buka galeri</span><Icon name="right"/></span>
+  </button>
+  <CourseGallery/>
+</div>

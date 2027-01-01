@@ -5,7 +5,8 @@
     "date": "2026",
     "description": "Bersama tim, saya mengembangkan aplikasi pelaporan insiden dengan bantuan AI.",
     "image": "/proyek/silar.webp",
-    "imageAlt": "Tangkapan layar halaman SILAR"
+    "imageAlt": "Tangkapan layar halaman SILAR",
+    "caption": "SILAR"
   },
   {
     "id": "pengembangan-delta",
@@ -13,14 +14,18 @@
     "date": "2026",
     "description": "Kami menghitung kendaraan dari rekaman CCTV untuk menentukan durasi lampu hijau.",
     "image": "/proyek/delta.webp",
-    "imageAlt": "Tangkapan layar halaman DELTA"
+    "imageAlt": "Tangkapan layar halaman DELTA",
+    "caption": "DELTA"
   },
   {
     "id": "koordinasi-publikasi-iot",
     "title": "Koordinator Publikasi dan Dokumentasi Cabang IoT",
     "provider": "Innovation 4Force",
     "date": "2026",
-    "description": "Mengoordinasikan publikasi dan dokumentasi kegiatan lomba IoT."
+    "description": "Mengoordinasikan publikasi dan dokumentasi kegiatan lomba IoT.",
+    "image": "/rekam-jejak/innovation-4force.webp",
+    "imageAlt": "Sertifikat kepanitiaan Innovation 4Force 2026",
+    "caption": "Innovation 4Force"
   },
   {
     "id": "ketua-medinfo-hima-tri",
@@ -30,7 +35,8 @@
     "endDate": "2026",
     "description": "Memimpin tim Medinfo dalam menyiapkan publikasi kegiatan himpunan.",
     "image": "/rekam-jejak/medinfo.webp",
-    "imageAlt": "Contoh desain publikasi Media Informasi"
+    "imageAlt": "Contoh desain publikasi Media Informasi",
+    "caption": "Medinfo"
   },
   {
     "id": "smart-plant",
@@ -38,8 +44,9 @@
     "date": "2025-12",
     "description": "Berkolaborasi mengembangkan prototipe pemantauan tanaman dan penyiraman otomatis dengan ESP8266, MQTT, Node-RED, dan Telegram Bot.",
     "image": "/rekam-jejak/smart-plant.webp",
-    "imageAlt": "Diagram sensor, ESP8266, relai, dan pompa Smart Plant",
-    "url": "https://www.youtube.com/watch?v=zfSyRoGuH6I"
+    "imageAlt": "Sensor kelembapan, DHT11, NodeMCU ESP8266, relai, dan pompa air Smart Plant",
+    "url": "https://www.youtube.com/watch?v=zfSyRoGuH6I",
+    "caption": "Smart Plant"
   },
   {
     "id": "sosialisasi-internet-sehat",
@@ -48,7 +55,8 @@
     "date": "2025-12",
     "description": "Bersama tim, saya menyampaikan materi tentang etika dan kebiasaan sehat saat menggunakan internet.",
     "image": "/rekam-jejak/etika-profesi.webp",
-    "imageAlt": "Dokumentasi sosialisasi etika profesi di SMA Negeri 2 Kalianda"
+    "imageAlt": "Dokumentasi sosialisasi etika profesi di SMA Negeri 2 Kalianda",
+    "caption": "Etika profesi"
   },
   {
     "id": "observasi-tambak",
@@ -56,7 +64,8 @@
     "date": "2025",
     "description": "Bersama tim, saya mengobservasi tambak udang di Lampung Selatan. Hasil observasi itu menjadi dasar pengembangan sistem IoT untuk memantau kualitas air dan lingkungan tambak yang kami ikutsertakan dalam KREANOVA Bang Radin 2025.",
     "image": "/rekam-jejak/observasi-tambak.webp",
-    "imageAlt": "Tim bersama pendamping di lokasi tambak udang"
+    "imageAlt": "Tim bersama pendamping di lokasi tambak udang",
+    "caption": "Observasi tambak"
   },
   {
     "id": "pemateri-dasar-pemrograman",
@@ -65,7 +74,8 @@
     "date": "2025-07-24",
     "description": "Sebagai pemateri bersama tim, saya memperkenalkan dasar-dasar pemrograman kepada siswa.",
     "image": "/rekam-jejak/dasar-pemrograman.webp",
-    "imageAlt": "Dokumentasi sosialisasi dasar pemrograman di SMA Negeri 14 Bandar Lampung"
+    "imageAlt": "Dokumentasi sosialisasi dasar pemrograman di SMA Negeri 14 Bandar Lampung",
+    "caption": "Dasar pemrograman"
   },
   {
     "id": "pkl-hafiz-jaya",
@@ -75,6 +85,7 @@
     "endDate": "2023-12",
     "description": "Saat menempuh jurusan TKJ di SMK, saya mendampingi teknisi lapangan dalam pekerjaan serat optik dan mempelajari dasar MikroTik.",
     "image": "/rekam-jejak/pkl-hafiz.webp",
-    "imageAlt": "Dokumentasi bersama tim saat PKL di PT Hafiz Jaya Infotama"
+    "imageAlt": "Dokumentasi bersama tim saat PKL di PT Hafiz Jaya Infotama",
+    "caption": "PKL · PT Hafiz Jaya Infotama"
   }
 ]

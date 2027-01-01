@@ -7,7 +7,7 @@ if (items.length && 'IntersectionObserver' in window && typeof Element.prototype
   const running = new Map<HTMLElement, Set<Animation>>();
   const headingTime = new WeakMap<Element, number>();
   const stagger = 75;
-  const easing = 'cubic-bezier(.22, .61, .36, 1)';
+  const easing = 'cubic-bezier(.21, .74, .24, 1)';
 
   function animate(item: HTMLElement, part: HTMLElement, frames: Keyframe[], duration: number, delay = 0) {
     const animation = part.animate(frames, { duration, delay, easing, fill: 'backwards' });
@@ -45,10 +45,10 @@ if (items.length && 'IntersectionObserver' in window && typeof Element.prototype
         const title = target.querySelector<HTMLElement>('h2');
         const line = target.querySelector<HTMLElement>('[data-reveal-rule]');
         if (title) animate(target, title, [
-          { opacity: 0.42, translate: '0 12px' },
+          { opacity: 0.25, translate: "0 13px" },
           { opacity: 1, translate: '0 0' },
-        ], 430);
-        if (line) animate(target, line, [{ scale: '0.08 1' }, { scale: '1 1' }], 450, stagger);
+        ], 610);
+        if (line) animate(target, line, [{ scale: '0.08 1' }, { scale: '1 1' }], 820, stagger);
         headingTime.set(group, now);
         continue;
       }
@@ -57,9 +57,9 @@ if (items.length && 'IntersectionObserver' in window && typeof Element.prototype
       groupPositions.set(group, position + 1);
       const headingGap = Math.max(0, 140 - (now - (headingTime.get(group) ?? -Infinity)));
       animate(target, target, [
-        { opacity: 0.2, translate: '0 14px' },
+        { opacity: 0.42, translate: '0 14px' },
         { opacity: 1, translate: '0 0' },
-      ], 490, headingGap + position * stagger);
+      ], 630, headingGap + Math.min(position, 2) * 49);
     }
   }, { rootMargin: '0px 0px -6px 0px' });
 
@@ -82,7 +82,18 @@ if (items.length && 'IntersectionObserver' in window && typeof Element.prototype
   }
 
   exposeHash(window.location.hash);
-  for (const entry of pending) observer.observe(entry);
+  function observeItems() {
+    for (const entry of pending) observer.observe(entry);
+  }
+  // Jangan mulai animasi proyek ketika intro masih menutupi halaman.
+  if (document.documentElement.classList.contains('incursion')) {
+    const intro = new MutationObserver(() => {
+      if (document.documentElement.classList.contains('incursion')) return;
+      intro.disconnect();
+      observeItems();
+    });
+    intro.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  } else observeItems();
 
   window.addEventListener('hashchange', () => exposeHash(window.location.hash));
   document.addEventListener('click', (event) => {

@@ -1,0 +1,414 @@
+.orbit-stage {
+  container: incsky / inline-size;
+  margin-inline: auto;
+  width: 100%;
+}
+.orbit-frame {
+  --gold: #c6ad80;
+  --ink: #eef2fa;
+  --axis: 50%;
+  --depth: 50%;
+  --paper: 1;
+  --ink1: 1;
+  --ink2: 1;
+  --profile: 1;
+  --indication: 1;
+  --greeting: 1;
+  --typeon: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+  background: #03050a;
+  position: relative;
+  aspect-ratio: 1024/564;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  font:
+    15px/1.44 'DM Sans',
+    Arial,
+    sans-serif;
+  text-align: left;
+  color-scheme: dark;
+}
+.orbit-frame * {
+  box-sizing: border-box;
+}
+.orbit-frame > :not(.top, .social, .skip-intro) {
+  pointer-events: none;
+}
+.orbit-frame :where(img, canvas) {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.orbit-frame :where(p, h1, em) {
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  letter-spacing: normal;
+}
+.orbit-frame canvas,
+.orbit-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.orbit-bg {
+  background:
+    radial-gradient(ellipse 23% 42% at 73.6% 39%, #455c7b54, transparent),
+    radial-gradient(ellipse 55% 84% at 74% 39%, #22324ca1, transparent),
+    radial-gradient(ellipse 51% 69% at 28% 42%, #1b293b55, transparent), #070a10;
+  opacity: var(--paper);
+}
+.orbit-light {
+  position: absolute;
+  left: 73.64%;
+  top: 42%;
+  width: 100%;
+  height: 145%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 20% 24% at center, #b5d0ee57, transparent),
+    radial-gradient(ellipse 33% 39% at center, #6998cf77, transparent),
+    radial-gradient(ellipse closest-side, #365a937b, transparent);
+}
+.orbit-frame:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 70%, #070a104f 79%, #070a10db 94%, #070a10);
+  pointer-events: none;
+  z-index: 2;
+  opacity: var(--paper);
+}
+.photo {
+  position: absolute;
+  top: 8.3%;
+  left: 55.9%;
+  width: 35.36%;
+  opacity: var(--profile);
+  transform: translateY(calc((1 - var(--profile)) * 6%));
+  will-change: transform, opacity;
+}
+.photo img {
+  width: 100%;
+  height: auto;
+}
+:is(.top, .type, .social) {
+  position: absolute;
+  z-index: 3;
+  text-shadow: var(--shade, 0 4px 10px #01081873);
+}
+.top {
+  inset: 4% 6.4% auto 6.8%;
+  height: 4.45cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font:
+    clamp(11.5px, 1.63cqw, 17px)/1 'DM Sans',
+    Arial,
+    sans-serif;
+  color: #f6faff;
+  opacity: var(--indication);
+  transform: translateY(calc((var(--indication) - 1) * 25%));
+}
+.mark {
+  font:
+    clamp(16px, 2.3cqw, 24px)/1 Headline,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.mark span {
+  font: 0.72em Georgia;
+  color: var(--gold);
+  margin-left: 0.19em;
+}
+.glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 1px solid #bdd8f34f;
+  background:
+    radial-gradient(ellipse 37% 75% at var(--gloss, 42%) 0, #badaff55, transparent),
+    linear-gradient(135deg, #dfeeff20, #8fb0df0e);
+  box-shadow:
+    inset 1px 1px #ecffff20,
+    0 5px 17px #050c170d;
+  border-radius: 100px;
+}
+.glass:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(var(--sweep, -115%));
+  background: linear-gradient(
+    112deg,
+    transparent 30%,
+    #d8eafa0d 40%,
+    #fffbea69 49%,
+    #d8eaff24 55%,
+    transparent 65%
+  );
+}
+.links {
+  position: absolute;
+  left: 49.75%;
+  transform: translateX(-50%);
+  width: 29.5cqw;
+  height: 100%;
+  justify-content: space-evenly;
+  gap: 0;
+}
+.cv {
+  width: 12.7cqw;
+  height: 93%;
+  font-family: Headline, sans-serif;
+}
+.type {
+  left: 7.32%;
+  top: 22.9%;
+  color: #eef1f6;
+}
+.orbit-frame .hi {
+  font:
+    2.16cqw/1.27 incLight,
+    sans-serif;
+  opacity: var(--greeting);
+  transform: translateY(calc((1 - var(--greeting)) * 30%));
+}
+.type h1 {
+  font:
+    6.95cqw/1.075 incMan,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.042em;
+  margin: 0.97cqw 0 0 -0.34cqw;
+  white-space: nowrap;
+}
+.type h1 em {
+  display: block;
+  font:
+    6.64cqw/1.11 incPlay,
+    Georgia,
+    serif;
+  letter-spacing: -0.014em;
+  color: #bea372;
+  margin: 0.18cqw 0 0 0.18cqw;
+}
+.name {
+  display: inline-block;
+  opacity: var(--ink1);
+}
+.name i {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+.type em .name {
+  opacity: var(--ink2);
+}
+.orbit-frame .study {
+  width: 46cqw;
+  margin: 2.15cqw 0 0;
+  font:
+    1.74cqw/1.47 incLight,
+    sans-serif;
+  letter-spacing: -0.014em;
+  color: #d6dfea;
+  opacity: var(--typeon);
+  transform: translateY(calc((1 - var(--typeon)) * 9%));
+  text-wrap: balance;
+}
+.study span {
+  color: #c1ccdc;
+}
+.social {
+  top: 81.7%;
+  left: 7.32%;
+  display: flex;
+  align-items: center;
+  font:
+    clamp(11.5px, 1.65cqw, 17px)/1.12 'DM Sans',
+    Arial,
+    sans-serif;
+  opacity: var(--indication);
+  transform: translateY(calc((1 - var(--indication)) * 60%));
+}
+.social a + a {
+  border-left: 1px solid #b8d0f240;
+  margin-left: 2.8cqw;
+  padding-left: 2.8cqw;
+}
+.tail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  opacity: 0;
+  height: 1.6px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #fff3d7, #b5d6ff55, transparent);
+}
+.tail:after {
+  content: '✦';
+  font: 17px/1 Georgia;
+  position: absolute;
+  left: -7px;
+  top: -8px;
+  color: #ffe7b7;
+  text-shadow:
+    0 0 9px #94ccff,
+    0 0 16px #87b9ff;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .orbit-frame.guided,
+  .orbit-frame.guided a,
+  .orbit-frame.guided button {
+    cursor: none;
+  }
+}
+@container incsky (max-width:615px) {
+  .orbit-frame {
+    aspect-ratio: 430/748;
+  }
+  .orbit-bg {
+    background:
+      radial-gradient(ellipse 43% 31% at 50% 62%, #465e7b55, transparent),
+      radial-gradient(ellipse 78% 50% at 50% 62%, #22344ea6, transparent), #070a10;
+  }
+  .orbit-frame:after {
+    background: linear-gradient(transparent 78%, #070a1038 83%, #070a10 94%);
+  }
+  .orbit-light {
+    left: 50%;
+    top: 63%;
+    width: 152%;
+    height: 82%;
+  }
+  .photo {
+    width: 64.9%;
+    left: 17.5%;
+    top: 41.3%;
+  }
+  .top {
+    inset: 1.83% 3.65% auto 4.62%;
+    height: 9cqw;
+    font-size: 3.46cqw;
+  }
+  .mark {
+    font-size: 3.96cqw;
+  }
+  .links {
+    left: 47.55%;
+    width: 43.5cqw;
+  }
+  .cv {
+    width: 24cqw;
+  }
+  .type {
+    top: 10.45%;
+    inset-inline: 0;
+    text-align: center;
+  }
+  .orbit-frame .hi {
+    font-size: 4.42cqw;
+  }
+  .type h1 {
+    font-size: 12.54cqw;
+    margin: 1.2cqw 0 0;
+  }
+  .type h1 em {
+    font-size: 11.42cqw;
+    margin-top: 1.32cqw;
+  }
+  .orbit-frame .study {
+    margin: 3.35cqw auto 0;
+    width: 90%;
+    font-size: 3.71cqw;
+    line-height: 1.45;
+  }
+  .social {
+    inset: 92.7% 0 auto;
+    justify-content: center;
+    font-size: 3.73cqw;
+  }
+  .social a + a {
+    margin-left: 5.7cqw;
+    padding-left: 5.7cqw;
+  }
+}
+
+.top.no-cv .links {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.orbit-frame .links a {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  height: 100%;
+}
+.orbit-frame .links a:focus-visible {
+  outline-offset: -3px;
+  border-radius: 20px;
+}
+.orbit-frame .top a:hover,
+.orbit-frame .social a:hover {
+  color: var(--gold);
+}
+.orbit-frame .skip-intro {
+  position: absolute;
+  z-index: 5;
+  right: 4%;
+  bottom: 5%;
+  min-height: 44px;
+  padding: 0 17px;
+  color: #fff;
+  background: #07101f99;
+  font: 14px var(--sans);
+}
+/* Biarkan langit memenuhi area yang tersisa selama pertemuan planet. */
+html.incursion .flow {
+  visibility: hidden;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.incursion) .flow {
+    transition: opacity 0.5s;
+  }
+}
+html.incursion .orbit-frame {
+  --paper: 0;
+  --profile: 0;
+  --ink1: 0;
+  --ink2: 0;
+  --indication: 0;
+  --greeting: 0;
+  --typeon: 0;
+}
+html.incursion .orbit-frame:not([data-phase='portrait']) :is(.top, .social) {
+  visibility: hidden;
+}
+@media (pointer: coarse) {
+  .orbit-frame .social a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

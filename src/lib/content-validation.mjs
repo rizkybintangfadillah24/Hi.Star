@@ -36,6 +36,7 @@ export function validateContent(root) {
   const errors = [];
   const ids = new Map();
   const assets = new Set();
+  const courseDocuments = new Set();
 
   /** @param {unknown} value @param {string} label @param {boolean} thumbnail */
   function checkProof(value, label, thumbnail) {
@@ -105,13 +106,20 @@ export function validateContent(root) {
       }
       if (url !== undefined && !isPublicUrl(url)) errors.push(entry + '.url harus berupa URL HTTP(S) publik yang valid.');
       if (proofCollections.has(collection) || certificate !== undefined) {
-        if (certificate === null) continue;
+        if (certificate === null) {
+          if (collection === 'ic2ie') errors.push(entry + '.certificate wajib tersedia untuk galeri.');
+          continue;
+        }
         if (!isObject(certificate) || certificate.status !== 'public') {
-          errors.push(entry + '.certificate harus null atau berstatus public.');
+          errors.push(entry + '.certificate harus menggunakan bukti berstatus public.');
           continue;
         }
         checkProof(certificate.document, entry + '.certificate.document', false);
-        if (certificate.thumbnail !== undefined) {
+        if (collection === 'courses') {
+          if (courseDocuments.has(certificate.document)) errors.push(entry + '.certificate.document sudah digunakan kursus lain.');
+          courseDocuments.add(certificate.document);
+        }
+        if (proofCollections.has(collection) || certificate.thumbnail !== undefined) {
           checkProof(certificate.thumbnail, entry + '.certificate.thumbnail', true);
         }
       }

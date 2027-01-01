@@ -1,92 +1,23 @@
 ---
 import competencies from '../data/competencies.json';
-import { dateLabel } from '../lib/date-label';
-import DocumentViewer from './DocumentViewer.astro';
+import {dateLabel} from '../lib/date-label';
+import Icon from './Icon.astro';
 import SectionHeading from './SectionHeading.astro';
-
-const mtcna = competencies.find(({ id }) => id === 'mikrotik-mtcna');
+const mt=competencies[0];
 ---
-
-<section id="sertifikasi" class="content-width" aria-labelledby="judul-sertifikasi" data-reveal-group>
-  <SectionHeading reveal id="judul-sertifikasi" primary="Sertifikasi" accent="kompetensi" />
-  {mtcna?.certificate && (
-    <article class="competency" id="mtcna" data-scroll-reveal="item">
-      <a class="competency__card" href={mtcna.certificate.document} data-open-document="bukti-kompetensi"
-        data-proof-title={mtcna.title} data-proof-tilt aria-labelledby="mtcna-title" aria-haspopup="dialog">
-        <span class="competency__poster" data-proof-poster>
-          <img src={mtcna.certificate.thumbnail} alt="" width="324" height="458" loading="lazy" decoding="async" />
-        </span>
-        <span class="competency__copy">
-          <span class="competency__provider">{mtcna.provider} · <time datetime={mtcna.date}>{dateLabel(mtcna.date)}</time></span>
-          <strong id="mtcna-title">{mtcna.title}</strong>
-          <span class="competency__action">Lihat sertifikat <span class="external-arrow" aria-hidden="true"></span></span>
-        </span>
-      </a>
-    </article>
+<section id="sertifikasi" class="credentials" aria-labelledby="judul-sertifikasi" data-reveal-group>
+  <SectionHeading id="judul-sertifikasi" primary="Sertifikasi" accent="kompetensi" />
+  {mt && (mt.certificate ? <a id="mtcna" class="feature primary" href={mt.certificate.document} data-open-document data-proof-title="MTCNA" aria-haspopup="dialog" data-scroll-reveal="item">
+    <span class="qual">
+      <span class="issuer">{mt.provider} &nbsp; · &nbsp; {mt.date && <time datetime={mt.date}>{dateLabel(mt.date)}</time>}</span>
+      <b>MTCNA</b><span>{mt.title}</span>
+      <span class="glass view"><Icon name="expand"/> Lihat sertifikat</span>
+    </span>
+    <span class="sheet"><img src={mt.certificate.thumbnail} alt="Sertifikat MTCNA" loading="lazy" draggable="false"/></span>
+  </a> :
+    <div class="feature primary" id="mtcna" data-scroll-reveal="item">
+      <span class="qual"><span class="issuer">{mt.provider}</span><b>MTCNA</b><span>{mt.title}</span></span>
+    </div>
   )}
-  <DocumentViewer id="bukti-kompetensi" />
+  <slot />
 </section>
-
-<script>
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  for (const card of document.querySelectorAll<HTMLElement>('[data-proof-tilt]')) {
-    card.addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse' || reduced.matches) return;
-      const { left, top, width, height } = card.getBoundingClientRect();
-      const x = (event.clientX - left) / width;
-      const y = (event.clientY - top) / height;
-      card.style.setProperty('--glint-x', `${x * 100}%`);
-      card.style.setProperty('--glint-y', `${y * 100}%`);
-      card.style.setProperty('--tilt-y', `${(x - 0.5) * 11}deg`);
-      card.style.setProperty('--tilt-x', `${(0.5 - y) * 9}deg`);
-    });
-    card.addEventListener('pointerleave', () => {
-      card.style.removeProperty('--tilt-y');
-      card.style.removeProperty('--tilt-x');
-    });
-  }
-</script>
-
-<style>
-  .competency { max-inline-size: 52rem; }
-  .competency__card {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(5rem, 0.55fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(0.8rem, 3vw, 2.3rem);
-    overflow: hidden;
-    padding: clamp(0.72rem, 2.65vw, 1.7rem);
-    color: var(--color-ink);
-    border: 1px solid #a0bde56c;
-    border-radius: 1.07rem;
-    background: var(--glass), #111b2a;
-    text-decoration: none;
-  }
-  .competency__card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at var(--glint-x, 50%) var(--glint-y, 50%), #a9c5fa50, transparent 61%);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 180ms ease;
-  }
-  .competency__card:hover::after { opacity: 1; }
-  .competency__poster {
-    display: grid;
-    place-items: center;
-    inline-size: min(100%, 11rem);
-    justify-self: center;
-    transform: perspective(560px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-    transition: transform 140ms ease-out;
-  }
-  img { display: block; inline-size: 100%; block-size: auto; border-radius: 0.5rem; }
-  .competency__copy { display: grid; gap: 0.5rem; min-inline-size: 0; }
-  .competency__copy strong { color: var(--color-ink); font-size: clamp(1.03rem, 3.1vw, 1.85rem); line-height: 1.2; }
-  .competency__provider { color: var(--color-gold); font-size: 0.82rem; }
-  .competency__action { color: var(--color-soft); font-size: 0.88rem; }
-  @media (prefers-reduced-motion: reduce) {
-    .competency__poster, .competency__card::after { transition: none; transform: none; }
-  }
-</style>

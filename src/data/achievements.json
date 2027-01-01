@@ -1,5 +1,28 @@
 [
   {
+    "id": "ic2ie-2026",
+    "title": "Best Paper & Best Presenter",
+    "provider": "IC2IE",
+    "date": "2026",
+    "description": "Best Paper untuk tim penulis dan Best Presenter untuk presentasi saya.",
+    "image": "/prestasi/ic2ie.webp",
+    "imageAlt": "Foto bersama setelah presentasi dan pengumuman penghargaan IC2IE 2026"
+  },
+  {
+    "id": "ti-expo-2026",
+    "title": "Juara 3 Umum",
+    "provider": "TI Expo",
+    "date": "2026",
+    "description": "Penghargaan kategori Expo pada International Innovation 4Force 2026.",
+    "image": "/prestasi/ti-expo.webp",
+    "imageAlt": "Tim penerima penghargaan TI Expo 2026",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/prestasi/ti-expo.webp",
+      "thumbnail": "/bukti/prestasi/ti-expo-thumb.webp"
+    }
+  },
+  {
     "id": "kreanova-bang-radin-2025",
     "title": "Juara Harapan 3",
     "provider": "KREANOVA Bang Radin",
@@ -10,20 +33,6 @@
     "certificate": {
       "status": "public",
       "document": "/bukti/prestasi/kreanova.webp"
-    }
-  },
-  {
-    "id": "ti-expo-2026",
-    "title": "Juara 3",
-    "provider": "TI Expo",
-    "date": "2026",
-    "description": "Penghargaan kategori Expo pada International Innovation 4Force 2026.",
-    "image": "/bukti/prestasi/ti-expo-thumb.webp",
-    "imageAlt": "Cuplikan sertifikat juara kategori Expo",
-    "certificate": {
-      "status": "public",
-      "document": "/bukti/prestasi/ti-expo.webp",
-      "thumbnail": "/bukti/prestasi/ti-expo-thumb.webp"
     }
   },
   {

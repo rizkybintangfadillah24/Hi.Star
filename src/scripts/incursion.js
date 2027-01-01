@@ -1,953 +1,1240 @@
-const cover = document.querySelector('[data-incursion]');
-if (cover instanceof HTMLElement) mountIncursion(cover);
-
-function mountIncursion(cover) {
-  const field = cover.querySelector('[data-incursion-canvas]');
-  const skip = cover.querySelector('[data-incursion-skip]');
-  if (!(field instanceof HTMLCanvasElement) || !(skip instanceof HTMLButtonElement)) return;
-  const paint = field.getContext('2d');
-  const heading = cover.querySelector('h1');
-  const lines = [...cover.querySelectorAll('[data-name-line]')];
-  if (!paint || !heading || lines.length !== 2) return;
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  const compact = matchMedia('(max-width: 42rem)');
-  const surface = new Image();
-
-  const tau = 2 * Math.PI;
-  const impact = 1010;
-  const shockStart = impact + 56;
-  const erosionStart = impact + 285;
-  const waveDuration = 1180;
-  const nameComplete = 3340;
-  const photoStart = nameComplete + 150;
-  const end = 4460;
-  const ice = '#c6dcf7';
-  const brass = '#edd0a1';
-  const pointer = { x: 0, y: 0, lightX: 0, lightY: 0, target: 0, heat: 0 };
-  const cap = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
-  const mix = (a, b, t) => a + (b - a) * t;
-  const smooth = (a, b, t) => {
-    const u = cap((t - a) / (b - a));
-    return u * u * (3 - 2 * u);
-  };
-  let world;
-  let atlas;
-  let projected;
-  let shockTexture;
-  let started = null;
-  let queuedFrame = 0;
-  let lastFrame = 0;
-  let lastCoverTime = -1;
-  let nameInk = [1, 1];
-
-  let playRevision = 0;
-  let visible = true;
-  let pending = false;
-  let startupTimer = 0;
-  let touchTimer = 0;
+(() => {
+  'use strict';
+  const root = document.querySelector('.orbit-stage');
+  if (!root) return;
+  const $ = (s) => root.querySelector(s),
+    all = (s) => Array.from(root.querySelectorAll(s));
+  const stage = $('.orbit-frame'),
+    back = $('.back'),
+    sky = back.getContext('2d', { willReadFrequently: true }),
+    globe = $('.planets'),
+    field = $('.debris'),
+    ctx = field.getContext('2d', { willReadFrequently: true }),
+    portrait = $('.photo'),
+    light = $('.orbit-light'),
+    tail = $('.tail'),
+    glass = all('.top .glass'),
+    names = all('.name');
+  const skip = $('[data-incursion-skip]'),
+    reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const introRoot = document.documentElement;
+  const shouldPlay = () =>
+    introRoot.classList.contains('incursion') && !location.hash && !reduced.matches;
   const sessionKey = 'histar-incursion-seen';
-
-  function rng(seed) {
+  const TAU = Math.PI * 2,
+    imp = 2.65,
+    peel = imp + 0.265,
+    life = 1.84,
+    end = 6.4,
+    clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
+    mix = (a, b, t) => a + (b - a) * t,
+    ease = (t) => t * t * (3 - 2 * t),
+    smooth = (a, b, t) => ease(clamp((t - a) / (b - a))),
+    off = (a, b, t) => 1 - smooth(a, b, t),
+    sq = (x) => x * x;
+  function seed(s) {
     return () => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return seed / 4294967296;
+      s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+      return s / 4294967296;
     };
   }
-
-  function canvas(width, height = width) {
-    const target = document.createElement('canvas');
-    target.width = width;
-    target.height = height;
-    return target;
+  function surface(w, h = w) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c;
   }
-
-  function buildDisk(map, turn) {
-    const size = 640;
-    const bitmap = canvas(size);
-    const ctx = bitmap.getContext('2d');
-    const photo = ctx.createImageData(size, size);
-    const radius = size * 0.373;
-    const lx = -0.784,
-      ly = -0.62075;
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const nx = (x + 0.5 - size / 2) / radius;
-        const ny = (y + 0.5 - size / 2) / radius;
-        const limb = Math.hypot(nx, ny);
-        if (limb > 1.304) continue;
-        const phase = lx * nx + ly * ny;
-        const d = limb - 1;
-        const day = cap(phase / Math.max(limb, 0.001)) ** 3.4;
-        const rim = 0.42 * Math.exp(-Math.abs(d) * 62) + 0.538 * Math.exp(-((d * 255) ** 2));
-        const flare = Math.exp(-(((nx - lx) / 0.136) ** 2) - ((ny - ly) / 0.142) ** 2);
-        const air = cap(
-          (0.06 + day) * rim + 0.305 * Math.exp(-Math.abs(d) * 15.5) * day + 0.215 * flare
-        );
-        const coverage = cap(0.5 - d * radius);
-        const r = 121 + 121 * flare,
-          g = 177 + 44 * flare,
-          b = 240 - 53 * flare;
-        const p = (y * size + x) * 4;
-        if (!coverage) {
-          photo.data[p] = r;
-          photo.data[p + 1] = g;
-          photo.data[p + 2] = b;
-          photo.data[p + 3] = 255 * air * cap((1.304 - limb) * 14);
-          continue;
-        }
-        const nz = Math.sqrt(Math.max(0, 1 - limb * limb));
-        const tint = cap((phase - nz * 0.533 + 0.059) * 0.95) ** 0.88 * (1 - air);
-        const tiltedX = nx * 0.98558 + ny * 0.1692;
-        const tiltedY = ny * 0.98558 - nx * 0.1692;
-        const u = ((1.5 + turn + Math.atan2(tiltedX, nz) / tau) % 1) * 672;
-        const row = Math.floor(cap(0.5 + Math.asin(cap(tiltedY, -1, 1)) / Math.PI) * 335) * 672;
-        const column = Math.floor(u);
-        const terrain = map
-          ? mix(map[(row + column) * 4], map[(row + ((column + 1) % 672)) * 4], u - column) / 255
-          : 0.46;
-        const reflect = Math.exp(-(((nx - lx * 0.877) / 0.155) ** 2) - ((ny - ly * 0.877) / 0.173) ** 2);
-        const matte = tint * terrain;
-        const spec = tint >= 0.001 ? reflect * (1 - air) * (1 - terrain) ** 2 : 0;
-        photo.data[p] = 6.4 + 12 * tint + air * (r - 6.4) + 100 * matte + 63 * spec;
-        photo.data[p + 1] = 10.5 + 24 * tint + air * (g - 10.5) + 125 * matte + 56 * spec;
-        photo.data[p + 2] = 18.4 + 44 * tint + air * (b - 18.4) + 144 * matte + 38 * spec;
-        photo.data[p + 3] = 255 * (coverage + air * (1 - coverage));
-      }
-    }
-    ctx.putImageData(photo, 0, 0);
-    return bitmap;
+  const warm = '#f4c589',
+    cold = '#b7dafa',
+    white = '#fff3cd';
+  const terrain = new Image();
+  let lastStill = 0,
+    W = 0,
+    H = 0,
+    S = 0,
+    CX = 0,
+    CY = 0,
+    A = 0,
+    B = 0,
+    D = 1,
+    small = false,
+    ready = false,
+    visible = true,
+    t = shouldPlay() ? 0 : end,
+    playing = shouldPlay(),
+    previous = 0,
+    raf = 0,
+    lastSize = 0,
+    stellarTime = 0,
+    fin = 0,
+    force = 0,
+    wind = 0,
+    touchOff = 0;
+  let stars = [],
+    targets = [],
+    grains = [],
+    sparks = [],
+    far = [],
+    skyMap,
+    streak,
+    lum,
+    renderBodies;
+  const cursor = { x: 0, y: 0, u: 0, v: 0, alpha: 0, over: false, down: false, px: 0, py: 0, pulse: 0 };
+  const gfx = (c, w, h) => {
+    c.width = Math.ceil(w * D);
+    c.height = Math.ceil(h * D);
+    c.getContext('2d', { willReadFrequently: true }).setTransform(D, 0, 0, D, 0, 0);
+  };
+  function basePoint(side) {
+    const radius = (side < 0 ? 0.788 : 0.718) * (small ? 1.07 : 1) * S;
+    return { radius, side, cx: CX + side * radius * A, cy: CY + side * radius * B };
   }
-
-  function waveTime(x, y, side, axis) {
-    const distance = Math.hypot(x + side * axis.x, y + side * axis.y);
-    const along = cap(-side * (x * axis.x + y * axis.y), -1, 1);
-    const surfaceArc = Math.acos(along) / Math.PI;
-    const advance = surfaceArc * 0.77 + Math.min(1, distance * 0.5) * 0.23;
-    const texture =
-      Math.sin(x * 19 + y * 11) * Math.sin(y * 17 - x * 9) * 23 +
-      Math.sin(x * 51 - y * 29) * Math.sin(y * 55 + x * 31) * 13;
-    return cap(advance * waveDuration + texture * smooth(0.04, 0.3, distance), 0, waveDuration);
+  function travel(k) {
+    const p = clamp(t / imp),
+      rem = 1 - (0.28 * p + 0.72 * p * p * p);
+    const pull = (small ? 0.54 : 0.515) * rem - 0.026 * smooth(imp, imp + 0.24, t);
+    const arc = rem * (0.045 + wind * 0.17);
+    return { x: k.cx + k.side * S * (pull * A - arc * B), y: k.cy + k.side * S * (pull * B + arc * A) };
   }
-
-  function prepareWave(bitmap, side) {
-    const width = 256;
-    const mask = canvas(width);
-    const masks = mask.getContext('2d');
-    const pixels = masks.createImageData(width, width);
-    const offsets = new Float32Array(width * width);
-    const light = canvas(width);
-    const lights = light.getContext('2d', { willReadFrequently: true });
-    lights.drawImage(bitmap, 0, 0, width, width);
-    const emission = lights.getImageData(0, 0, width, width);
-    const grain = rng(936 + side * 57);
-    for (let j = 0; j < offsets.length; j++) {
-      const x = (((j % width) + 0.5) / width - 0.5) / 0.373;
-      const y = ((Math.floor(j / width) + 0.5) / width - 0.5) / 0.373;
-      offsets[j] = waveTime(x, y, side, world.axis) + (grain() - 0.5) * 28;
-      const p = j * 4;
-      const tone = emission.data[p + 2] / 255;
-      emission.data[p] = 68 + 67 * tone;
-      emission.data[p + 1] = 107 + 76 * tone;
-      emission.data[p + 2] = 170 + 70 * tone;
-    }
-    const layer = canvas(bitmap.width);
-    return {
-      bitmap,
-      width,
-      layer,
-      brush: layer.getContext('2d'),
-      mask,
-      masks,
-      pixels,
-      offsets,
-      light,
-      lights,
-      emission,
-    };
-  }
-
-  function dissolveSurface(surface, age) {
-    const { bitmap, layer, brush, mask, masks, pixels, offsets, light, lights, emission } = surface;
-    const flare = smooth(0, 175, age) * (1 - smooth(waveDuration - 75, waveDuration + 30, age));
-    for (let j = 0; j < offsets.length; j++) {
-      const lead = offsets[j] - age;
-      const a = cap((lead + 46) / 111);
-      const edge = cap(1 - Math.abs((lead - 48) / 118));
-      pixels.data[j * 4 + 3] = 255 * a * a * (3 - 2 * a);
-      emission.data[j * 4 + 3] = edge * edge * flare * 105;
-    }
-    masks.putImageData(pixels, 0, 0);
-    lights.putImageData(emission, 0, 0);
-    brush.clearRect(0, 0, layer.width, layer.height);
-    brush.drawImage(bitmap, 0, 0);
-    brush.globalCompositeOperation = 'source-atop';
-    brush.drawImage(light, 0, 0, layer.width, layer.height);
-    brush.globalCompositeOperation = 'destination-in';
-    brush.drawImage(mask, 0, 0, layer.width, layer.height);
-    brush.globalCompositeOperation = 'source-over';
-    return layer;
-  }
-
-  function buildAtlas() {
-    const map = canvas(672, 336);
-    const ctx = map.getContext('2d', { willReadFrequently: true });
-    let pixels;
-    if (surface.complete && surface.naturalWidth) {
-      ctx.drawImage(surface, 0, 0, map.width, map.height);
-      pixels = ctx.getImageData(0, 0, map.width, map.height).data;
-    }
-    return [0, 0.173].map((angle) => buildDisk(pixels, angle));
-  }
-
-  function orientPlanets() {
-    const lightAngle = Math.atan2(-0.62075, -0.784);
-    projected = atlas.map((source, i) => {
-      const bitmap = canvas(source.width);
-      const ctx = bitmap.getContext('2d');
-      const middle = source.width * 0.5;
-      ctx.translate(middle, middle);
-      ctx.rotate(world.direction - lightAngle + (i === 0 ? -0.17 : Math.PI + 0.18));
-      ctx.drawImage(source, -middle, -middle);
-      return prepareWave(bitmap, world.planets[i].side);
+  // Proyeksikan peta elevasi ke bola. Usia erosi diukur dari sisi yang bersentuhan.
+  // Rumus yang sama dipakai pada jalur Canvas dan saat melepas partikel.
+  const shader = `
+precision highp float;
+varying vec2 screen;
+uniform sampler2D map;
+uniform vec2 size,axis,c1,c2,steer;
+uniform float age,clock,scale,boost,mobile;
+float sat(float n){return clamp(n,0.,1.);}
+float power(float n){return n*n;}
+float ht(vec2 co){return texture2D(map,fract(co)).r;}
+float noise(vec2 p){p=fract(p*vec2(43.83,51.378));p+=dot(p,p+26.17);return fract(p.x*p.y);}
+void main(){
+ vec2 p=screen*size;
+ float side=dot(p-.5*size,axis)<0.?-1.:1.;
+ float r=scale*(side<0.?.788:.718)*(1.+mobile*.07);
+ vec2 q=(p-(side<0.?c1:c2))/r;
+ float d0=length(q);
+ if(d0>1.26) discard;
+ vec2 f=-side*axis;
+ vec2 n=vec2(dot(q,f),dot(q,vec2(-f.y,f.x)));
+ float wave=clock-2.695;
+ if(wave>0.&&wave<.91){
+   vec2 v=p-size*.5;
+   float rim=(length(v)/scale-.92*(1.-pow(max(0.,1.-wave/.91),1.64)))*48.;
+   q+=v/(scale*.75)*rim*exp(-rim*rim)*.055;
+ }
+ float rad=length(q);
+ float z=sqrt(max(0.,1.-rad*rad));
+ float edge=rad-1.;
+ float cover=1.-smoothstep(-.0018,.0018,edge);
+ float tilt=side<0.?-.26:.38;
+ vec2 v=vec2(q.x*cos(tilt)-q.y*sin(tilt),q.x*sin(tilt)+q.y*cos(tilt));
+ float spin=side<0.?.11+.021*clock:.67-.016*clock;
+ vec2 uv=vec2(.5+atan(v.x,max(.00001,z))*.159155+spin,.5+asin(clamp(v.y,-1.,1.))*.31831);
+ float a=ht(uv),b=ht(uv*2.82+vec2(.19,.32)),c=ht(uv*8.75+vec2(.05,-.02)),grain=noise(floor(p*1.5));
+ float land=sat(a*.78+b*.21+c*.12-.08);
+ float slope=clamp((a-ht(uv+vec2(.00152,-.0025)))*1.98+(b-ht(uv*2.82+vec2(.1916,.317)))*.49,-.82,.85);
+ float ls=(side<0.?-.26:-.36)+steer.x*.28+steer.y*side*.21;
+ float dotp=n.x*cos(ls)+n.y*sin(ls);
+ float sun=pow(sat(dotp-z*.68+.083),.93);
+ float ray=pow(sat((dotp+.03)/max(.1,rad)),3.);
+ float glint=exp(-power((n.y-sin(ls))/.185)-power((n.x-cos(ls))/.166));
+ vec3 dust=side<0.?vec3(.43,.63,.9):vec3(.81,.675,.49);
+ vec3 rim=side<0.?vec3(.28,.59,1.):vec3(1.,.704,.429);
+ vec3 base=vec3(.011,.022,.049)+vec3(.026,.039,.064)*land*max(.0,dotp);
+ float relief=max(.12,1.+slope*.52);
+ vec3 landColor=mix(vec3(.038,.081,.164),dust*1.3,pow(land,1.42))*relief;
+ landColor+=smoothstep(.55,.86,land)*vec3(.31,.30,.25);
+ float spec=pow(1.-land,4.)*pow(sat(dotp-.07),11.)*4.;
+ vec3 col=base+(landColor*(sun*.88)+vec3(.95,.83,.63)*spec)*(.88+.29*boost);
+ col+=sun*vec3(.06,.11,.19)*(1.-z);
+ float air=(.05+ray)*(.39*exp(-abs(edge)*60.)+.67*exp(-abs(edge)*222.)+.126*exp(-abs(edge)*15.));
+ float haze=(.26*glint+.1*ray)*exp(-abs(edge)*12.);
+ float lum=air+haze;
+ float alpha=cover+(1.-cover)*sat(lum*1.31);
+ col=col*cover+rim*lum+vec3(1.,.92,.76)*glint*lum*.9;
+ float touch=smoothstep(1.6,2.65,clock)*(1.-smoothstep(2.69,3.18,clock));
+ col+=vec3(1.,.62,.21)*touch*exp(-abs(edge)*9.-n.y*n.y*25.)*(.26+.35*land+.38*lum);
+ if(age>=0.){
+   float path=sat(.49*(1.-n.x)+.28*n.y*n.y);
+   float rough=((a-.5)*.078+(b-.5)*.066+(c-.5)*.052+(grain-.5)*.053)*smoothstep(.005,.13,path);
+   float until=path+rough-age;
+   float solid=smoothstep(-.021,.014,until);
+   float molten=exp(-abs(until)*47.)*smoothstep(.0,.07,age)*(.4+.6*c+grain*.42);
+   float sparkle=pow(grain,5.)*exp(-abs(until)*21.);
+   col+=cover*smoothstep(.0,.03,age)*(vec3(1.,.58,.18)*(molten+.8*sparkle)+vec3(.3,.6,1.)*sparkle*.73);
+   col*=solid;alpha*=solid;
+ }
+ gl_FragColor=vec4(clamp(col,0.,1.),alpha);
+}`;
+  function gpu(c) {
+    const g = c.getContext('webgl', {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+      depth: false,
+      preserveDrawingBuffer: true,
+      powerPreference: 'low-power',
+      failIfMajorPerformanceCaveat: true,
     });
-  }
-
-  function measureName(bounds) {
-    const bitmap = canvas(Math.ceil(bounds.width), Math.ceil(bounds.height));
-    const brush = bitmap.getContext('2d', { willReadFrequently: true });
-    const points = [];
-    lines.forEach((line, index) => {
-      const text = line.firstChild;
-      const range = document.createRange();
-      const anchor = line.querySelector('.name-baseline');
-      if (!anchor || !(text instanceof Text)) return;
-      range.selectNode(text);
-      const rect = range.getBoundingClientRect();
-      const baseline = anchor.getBoundingClientRect().top - bounds.top;
-      const style = getComputedStyle(line);
-      const x = rect.left - bounds.left;
-      const y = Math.max(0, rect.top - bounds.top - 5);
-      const width = Math.min(bitmap.width - Math.floor(x), Math.ceil(rect.width + 9));
-      const height = Math.min(bitmap.height - Math.floor(y), Math.ceil(rect.height + 10));
-      if (width <= 0 || height <= 0 || x < 0) return;
-      brush.clearRect(0, 0, bitmap.width, bitmap.height);
-      brush.fillStyle = '#fff';
-      brush.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
-      brush.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
-      brush.fillText(text.textContent, x, baseline);
-      const glyphs = brush.getImageData(Math.floor(x), Math.floor(y), width, height).data;
-      const nearest = [];
-      const gap = Math.max(2.4, bounds.width * 0.00335);
-      const random = rng(216 + index);
-      for (let b = 0; b < height - 1; b += gap)
-        for (let a = 0; a < width - 1; a += gap) {
-          const dx = Math.floor(a + random() * gap * 0.62),
-            dy = Math.floor(b + random() * gap * 0.62);
-          if (dx >= width || dy >= height || glyphs[(dy * width + dx) * 4 + 3] < 185) continue;
-          nearest.push({
-            x: Math.floor(x) + dx + 0.5,
-            y: Math.floor(y) + dy + 0.5,
-            order: (dx / width) * 0.6 + random() * 0.4,
-            line: index,
-          });
-        }
-      points.push(...nearest);
-    });
-    return points;
-  }
-
-  function makeWorld() {
-    const bounds = cover.getBoundingClientRect();
-    const w = bounds.width,
-      h = bounds.height;
-    if (w < 1 || h < 1) return;
-    const mobile = compact.matches;
-    const dpr = Math.min(devicePixelRatio || 1, 1.7);
-    field.width = Math.round(w * dpr);
-    field.height = Math.round(h * dpr);
-    const cx = w * 0.5;
-    const cy = h * 0.49;
-    const span = Math.min(w, h);
-    const rand = rng(1785);
-    const driftX = w * 0.488;
-    const driftY = -h * 0.494;
-    const direction = Math.atan2(driftY, driftX);
-    const axis = { x: Math.cos(direction), y: Math.sin(direction) };
-    const planets = [
-      { radius: mobile ? h * 0.531 : w * 0.446, fromX: cx - driftX, fromY: cy - driftY, side: -1 },
-      { radius: mobile ? h * 0.476 : w * 0.412, fromX: cx + driftX, fromY: cy + driftY, side: 1 },
-    ];
-    const stars = [];
-    const copies = mobile ? 63 : 100;
-    const nameBounds = heading.getBoundingClientRect();
-    function addStar(x, y, bright = false) {
-      stars.push({
-        x,
-        y,
-        dx: 0,
-        dy: 0,
-        r: bright ? 1.48 + rand() * 0.4 : 0.58 + rand() * 0.72,
-        alpha: bright ? 0.82 + rand() * 0.15 : 0.36 + rand() * 0.35,
-        gold: rand() < 0.26,
-        bright,
-        angle: rand() * tau,
-        delay: rand() * 153,
-      });
-    }
-    for (let i = 0; i < copies; i++) {
-      const x = w * (0.037 + rand() * 0.926),
-        y = h * (0.065 + rand() * 0.84);
+    if (!g) return null;
+    try {
+      const dbg = g.getExtension('WEBGL_debug_renderer_info');
       if (
-        y + bounds.top > nameBounds.top - 12 &&
-        y + bounds.top < nameBounds.bottom + 12 &&
-        x + bounds.left > nameBounds.left - 12 &&
-        x + bounds.left < nameBounds.right + 12
-      ) {
-        if (i % 4) continue;
-      }
-      addStar(x, y);
+        dbg &&
+        /swiftshader|llvmpipe|software rasterizer/i.test(g.getParameter(dbg.UNMASKED_RENDERER_WEBGL))
+      )
+        return null;
+    } catch {}
+    const pr = g.createProgram();
+    function compile(type, code) {
+      const s = g.createShader(type);
+      g.shaderSource(s, code);
+      g.compileShader(s);
+      if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(s));
+      g.attachShader(pr, s);
+      g.deleteShader(s);
     }
-    const anchors = mobile
-      ? [
-          [0.12, 0.41],
-          [0.86, 0.34],
-          [0.22, 0.53],
-          [0.84, 0.69],
-          [0.13, 0.74],
-          [0.9, 0.8],
-        ]
-      : [
-          [0.042, 0.53],
-          [0.32, 0.164],
-          [0.48, 0.76],
-          [0.57, 0.371],
-          [0.87, 0.254],
-          [0.94, 0.61],
-          [0.15, 0.169],
-        ];
-    for (const [x, y] of anchors) addStar(x * w, y * h, true);
-    const type = ((pending || started !== null) && atlas ? measureName(bounds) : []).map((point) => ({
-      ...point,
-      glow: 0.61 + rand() * 0.36,
-      delay: rand() * 170,
-    }));
-    const oldDirection = world?.direction;
-    world = { w, h, cx, cy, mobile, planets, stars, type, span, axis, direction };
-    if (atlas && (!projected || Math.abs(direction - oldDirection) > 0.02)) orientPlanets();
-    if (projected && type.length) prepareParticles();
-  }
-
-  function prepareParticles() {
-    const { cx, cy, axis, planets, w, h, span, type, stars } = world;
-    const random = rng(2784);
-    const sources = planets.flatMap(({ radius, side }, i) => {
-      const reference = canvas(280);
-      const brush = reference.getContext('2d', { willReadFrequently: true });
-      brush.drawImage(projected[i].bitmap, 0, 0, 280, 280);
-      const pixels = brush.getImageData(0, 0, 280, 280).data;
-      const centerX = cx + side * radius * axis.x,
-        centerY = cy + side * radius * axis.y;
-      const cells = [];
-      const n = world.mobile ? 38 : 47;
-      for (let j = 0; j < n; j++)
-        for (let k = 0; k < n; k++) {
-          const x = ((k + random()) / n - 0.5) * 2,
-            y = ((j + random()) / n - 0.5) * 2;
-          const screenX = centerX + radius * x,
-            screenY = centerY + radius * y;
-          if (Math.hypot(x, y) > 0.994 || screenX < 0 || screenX > w || screenY < 0 || screenY > h)
-            continue;
-          const sampleX = Math.round((0.5 + x * 0.373) * 279),
-            sampleY = Math.round((0.5 + y * 0.373) * 279);
-          const sample = (sampleY * 280 + sampleX) * 4;
-          const brightness = pixels[sample + 2];
-          const along = Math.hypot(screenX - cx, screenY - cy);
-          const boost = 1 - smooth(0, 0.76 * span, along);
-          const speed = 0.38 + random() * 0.62;
-          const outwardX = x + side * axis.x,
-            outwardY = y + side * axis.y;
-          const outwardLength = Math.hypot(outwardX, outwardY) || 1;
-          const tangent = cap((x * axis.y - y * axis.x) * side, -1, 1);
-          const projection = projected[i];
-          const mx = cap(Math.floor((0.5 + x * 0.373) * projection.width), 0, projection.width - 1);
-          const my = cap(Math.floor((0.5 + y * 0.373) * projection.width), 0, projection.width - 1);
-          const delay = projection.offsets[my * projection.width + mx];
-          cells.push({
-            x: screenX,
-            y: screenY,
-            delay,
-            vx:
-              ((outwardX / outwardLength) * 0.29 - tangent * outwardY * 0.25 + (random() - 0.5) * 0.27) *
-              span *
-              speed,
-            vy:
-              ((outwardY / outwardLength) * 0.29 + tangent * outwardX * 0.25 + (random() - 0.5) * 0.27) *
-              span *
-              speed,
-            size: cap(span * 0.00177, 0.54, 1.03) * (0.44 + random() * 0.78 + boost * 0.61),
-            alpha: cap(0.13 + brightness / 403 + boost * 0.23 + random() * 0.15),
-            color: boost > 0.56 && random() > 0.63 ? '#efd0a1' : brightness > 96 ? '#adcdf4' : '#7f9fc8',
-            trail: random() > 0.91,
-            lifetime: 640 + random() * 485,
-          });
-        }
-      return cells;
-    });
-
-    if (!sources.length) return;
-
-    function assign(point, origin, land) {
-      point.origin = origin;
-      point.leave = erosionStart + origin.delay + 24 + point.delay * 0.24;
-      point.land = Math.max(land, point.leave + 490);
-    }
-    const distance = (point, x, y) => (point.x - x) ** 2 + (point.y - y) ** 2;
-
-    for (let line = 0; line < 2; line++) {
-      const onLine = type.filter((point) => point.line === line).sort((a, b) => a.x - b.x);
-      const groups = line === 0 ? 6 : 4;
-      for (let j = 0; j < groups; j++) {
-        const group = onLine.slice(
-          Math.floor((j * onLine.length) / groups),
-          Math.floor(((j + 1) * onLine.length) / groups)
-        );
-        if (!group.length) continue;
-        const target = group[Math.floor(group.length * 0.5)];
-        const sourceX = mix(cx, target.x, 0.38);
-        const sourceY = mix(cy, target.y, 0.43) + (random() - 0.5) * span * 0.27;
-        const cluster = sources
-          .slice()
-          .sort((a, b) => distance(a, sourceX, sourceY) - distance(b, sourceX, sourceY))
-          .slice(0, 28);
-        for (const point of group) {
-          const origin = cluster[Math.floor(random() * cluster.length)];
-          assign(point, origin, 2555 + line * 229 + j * 41 + point.order * 157 + point.delay * 0.45);
-        }
-      }
-    }
-
-    for (const star of stars) {
-      const x = mix(cx, star.x, 0.67) + (random() - 0.5) * span * 0.09;
-      const y = mix(cy, star.y, 0.69) + (random() - 0.5) * span * 0.09;
-      let closest = Infinity,
-        origin = sources[0];
-      for (const source of sources) {
-        const error = distance(source, x, y);
-        if (error < closest) {
-          closest = error;
-          origin = source;
-        }
-      }
-      assign(star, origin, 2500 + star.delay * 3.75);
-    }
-
-    world.dust = sources.filter((origin, i) => i % 4 !== 1 || origin.alpha > 0.56);
-  }
-
-  function glow(x, y, r, stops, strength, yScale = 1) {
-    if (strength < 0.006 || r <= 0) return;
-    paint.save();
-    paint.translate(x, y);
-    paint.scale(1, yScale);
-    const breath = paint.createRadialGradient(0, 0, 0, 0, 0, r);
-    for (const [stop, color] of stops) breath.addColorStop(stop, color);
-    paint.fillStyle = breath;
-    paint.globalAlpha = strength;
-    paint.fillRect(-r, -r, 2 * r, 2 * r);
-    paint.restore();
-  }
-
-  const bloom = [
-    [0, '#d7e9ffbc'],
-    [0.21, '#9ecaff70'],
-    [0.57, '#45669728'],
-    [1, '#263e6200'],
-  ];
-  const flashCore = [
-    [0, '#fff8e8'],
-    [0.22, '#fff4dd'],
-    [0.48, '#f5ce8bea'],
-    [1, '#ffc07900'],
-  ];
-  const flashAir = [
-    [0, '#ffe4bdff'],
-    [0.24, '#efbe85ad'],
-    [0.46, '#aec6ec6b'],
-    [0.72, '#6887b12e'],
-    [1, '#4e709d00'],
-  ];
-  function drawDust(time) {
-    const { dust = [] } = world;
-    for (const grain of dust) {
-      const age = time - erosionStart - grain.delay - 12;
-      const t = age / grain.lifetime;
-      if (t <= 0 || t >= 1) continue;
-      const energy = smooth(0, 155, age) * (1 - smooth(0.51, 1, t)) * grain.alpha;
-      const flight = t * t * (2.4 - 1.4 * t);
-      const curl = Math.sin(Math.PI * t) * t * 0.12;
-      const x = grain.x + grain.vx * flight * 0.57 - grain.vy * curl;
-      const y = grain.y + grain.vy * flight * 0.57 + grain.vx * curl + t * t * 11;
-      if (grain.trail && energy > 0.22) {
-        sparkTail(x, y, grain.vx, grain.vy, 10 * (1 - t) + 2, energy * 0.62, grain.color);
-      }
-      dot(x, y, grain.size * (1 - 0.64 * t), energy, grain.color);
-    }
-  }
-
-  function shockwaveAt(time, span) {
-    const age = time - shockStart;
-    const strength = smooth(0, 83, age) * (1 - smooth(392, 655, age));
-    const travel = 1 - (1 - cap(age / 660)) ** 1.39;
-    return { strength, radius: span * mix(0.031, 1.07, travel) };
-  }
-
-  function buildShockTexture() {
-    const size = 512;
-    const ring = canvas(size);
-    const ink = ring.getContext('2d');
-    const pixels = ink.createImageData(size, size);
-    const base = size * 0.425;
-    for (let row = 0; row < size; row++)
-      for (let column = 0; column < size; column++) {
-        const x = (column + 0.5 - size / 2) / base,
-          y = (row + 0.5 - size / 2) / base;
-        const r = Math.hypot(x, y);
-        if (r < 0.77 || r > 1.12) continue;
-        const angle = Math.atan2(y, x);
-        const bend =
-          0.01 * Math.sin(angle * 4 + 0.7) +
-          0.006 * Math.sin(angle * 9 - 1.34) +
-          0.003 * Math.sin(angle * 19);
-        const offset = r - 1 - bend;
-        const rim = Math.exp(-((offset / 0.012) ** 2));
-        const blur = Math.exp(-(((offset + 0.013) / 0.029) ** 2));
-        const air = Math.exp(-(((offset + 0.061) / 0.056) ** 2));
-        const amplitude = 0.68 + 0.19 * Math.cos(angle + 0.74) + 0.13 * Math.cos(angle * 3 + 1.24);
-        const fleck = 0.79 + 0.21 * Math.cos(angle * 17 + 0.39) * Math.cos(angle * 10 + 1.3);
-        const j = (row * size + column) * 4;
-        pixels.data[j] = 176 + 62 * rim;
-        pixels.data[j + 1] = 205 + 38 * rim;
-        pixels.data[j + 2] = 250 + 5 * rim;
-        pixels.data[j + 3] = 220 * amplitude * (0.65 * rim * fleck + 0.32 * blur + 0.17 * air);
-      }
-    ink.putImageData(pixels, 0, 0);
-    return ring;
-  }
-
-  function drawShockwave(time) {
-    const { cx, cy, direction, span } = world;
-    const { strength, radius } = shockwaveAt(time, span);
-    if (strength < 0.008) return;
-    shockTexture ||= buildShockTexture();
-    const bearing = radius / 0.85;
-    paint.save();
-    paint.translate(cx, cy);
-    paint.rotate(direction * 0.41);
-    paint.scale(1, 0.79);
-    paint.globalCompositeOperation = 'screen';
-    paint.globalAlpha = strength;
-    paint.drawImage(shockTexture, -bearing, -bearing, bearing * 2, bearing * 2);
-    paint.restore();
-  }
-
-  function drawPlanets(time) {
-    const { cx, cy, span, planets, axis } = world;
-    const p = cap((time - 55) / (impact - 55));
-    const approach = p ** 1.38;
-    planets.forEach(({ radius, fromX, fromY, side }, index) => {
-      const disk = projected[index];
-      const targetX = cx + side * radius * axis.x;
-      const targetY = cy + side * radius * axis.y;
-      const x = mix(fromX, targetX, approach);
-      const y = mix(fromY, targetY, approach);
-      const scale = mix(0.98, 1, smooth(60, impact, time));
-      const alpha = smooth(55 + index * 26, 315 + index * 24, time);
-      const extent = (radius * scale) / 0.373;
-      if (time < erosionStart + waveDuration + 45) {
-        const surface = time < erosionStart ? disk.bitmap : dissolveSurface(disk, time - erosionStart);
-        paint.globalAlpha = alpha;
-        paint.drawImage(surface, x - extent * 0.5, y - extent * 0.5, extent, extent);
-      }
-    });
-
-    const strike = smooth(impact, impact + 29, time) * (1 - smooth(impact + 54, impact + 192, time));
-    glow(cx, cy, span * 0.091, flashAir, strike * 0.94, 0.81);
-    glow(cx, cy, span * 0.046, flashCore, strike, 0.79);
-
-    drawShockwave(time);
-    const afterlight =
-      smooth(impact + 162, impact + 347, time) * (1 - smooth(impact + 427, impact + 755, time));
-    glow(cx, cy, span * 0.47, flashAir, afterlight * 0.39, 0.76);
-    if (time >= erosionStart) drawDust(time);
-  }
-
-  function dot(x, y, size, alpha, color, cross = false) {
-    paint.globalAlpha = cap(alpha);
-    paint.fillStyle = color;
-    if (cross) {
-      paint.beginPath();
-      paint.moveTo(x, y - size * 2.2);
-      paint.quadraticCurveTo(x + 0.39, y - 0.38, x + size * 1.64, y);
-      paint.quadraticCurveTo(x + 0.39, y + 0.38, x, y + size * 2.2);
-      paint.quadraticCurveTo(x - 0.39, y + 0.38, x - size * 1.64, y);
-      paint.quadraticCurveTo(x - 0.39, y - 0.38, x, y - size * 2.2);
-      paint.fill();
-    } else {
-      paint.beginPath();
-      paint.arc(x, y, size, 0, tau);
-      paint.fill();
-    }
-  }
-
-  function particlePose(point, time) {
-    if (!point.origin) return { x: point.x, y: point.y, alpha: time >= nameComplete ? 1 : 0, t: 1 };
-    const raw = cap((time - point.leave) / (point.land - point.leave));
-    const t = raw * raw * (3 - 2 * raw);
-    const origin = point.origin;
-    // The grain peels along the curved surface before its momentum bends toward the destination.
-    const peel = smooth(0, 0.29, raw) * (1 - smooth(0.16, 0.91, raw));
+    compile(
+      g.VERTEX_SHADER,
+      'attribute vec2 pos;varying vec2 screen;void main(){screen=vec2(pos.x,-pos.y)*.5+.5;gl_Position=vec4(pos,0.,1.);}',
+    );
+    compile(g.FRAGMENT_SHADER, shader);
+    g.linkProgram(pr);
+    if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(pr));
+    g.useProgram(pr);
+    const buf = g.createBuffer(),
+      attr = g.getAttribLocation(pr, 'pos');
+    g.bindBuffer(g.ARRAY_BUFFER, buf);
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    g.enableVertexAttribArray(attr);
+    g.vertexAttribPointer(attr, 2, g.FLOAT, false, 0, 0);
+    g.bindTexture(g.TEXTURE_2D, g.createTexture());
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+    for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T])
+      g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, terrain);
+    const un = {};
+    for (const k of 'size scale axis c1 c2 clock age steer boost mobile'.split(' '))
+      un[k] = g.getUniformLocation(pr, k);
+    const sampling = 1.5;
     return {
-      x: mix(origin.x, point.x, t) + origin.vx * 0.18 * peel - origin.vy * 0.064 * peel,
-      y: mix(origin.y, point.y, t) + origin.vy * 0.18 * peel + origin.vx * 0.064 * peel,
-      alpha: smooth(point.leave, point.leave + 138, time),
-      t,
+      resize() {
+        const q = Math.min(D, sampling, 1300 / Math.max(W, H));
+        c.width = Math.round(W * q);
+        c.height = Math.round(H * q);
+        g.viewport(0, 0, c.width, c.height);
+        g.uniform2f(un.size, W, H);
+        g.uniform1f(un.scale, S);
+        g.uniform2f(un.axis, A, B);
+        g.uniform1f(un.mobile, small ? 1 : 0);
+      },
+      draw(a, b, age, px, py, lit) {
+        g.uniform2f(un.c1, a.x, a.y);
+        g.uniform2f(un.c2, b.x, b.y);
+        g.uniform1f(un.clock, t);
+        g.uniform1f(un.age, age);
+        g.uniform2f(un.steer, px, py);
+        g.uniform1f(un.boost, lit);
+        g.clearColor(0, 0, 0, 0);
+        g.clear(g.COLOR_BUFFER_BIT);
+        g.drawArrays(g.TRIANGLES, 0, 3);
+      },
     };
   }
 
-  function sparkTail(x, y, dx, dy, length, opacity, color) {
-    const distance = Math.hypot(dx, dy);
-    if (distance < 2) return;
-    const tipX = x - (dx / distance) * length,
-      tipY = y - (dy / distance) * length;
-    const line = paint.createLinearGradient(tipX, tipY, x, y);
-    line.addColorStop(0, color + '00');
-    line.addColorStop(1, color);
-    paint.globalAlpha = opacity;
-    paint.strokeStyle = line;
-    paint.lineWidth = 0.94;
-    paint.beginPath();
-    paint.moveTo(x, y);
-    paint.lineTo(tipX, tipY);
-    paint.stroke();
+  // Simpan koordinat tekstur dan pencahayaan agar tidak memproyeksikan ulang setiap bingkai.
+  function software() {
+    const host = surface(672, 336),
+      q = host.getContext('2d', { willReadFrequently: true });
+    q.drawImage(terrain, 0, 0);
+    const data = q.getImageData(0, 0, 672, 336).data,
+      raw = new Float32Array(672 * 336);
+    for (let j = 0; j < raw.length; j++) raw[j] = data[j * 4] / 255;
+    const out = surface(1),
+      o = out.getContext('2d', { willReadFrequently: true });
+    out.className = 'planets';
+    out.setAttribute('aria-hidden', 'true');
+    globe.before(out);
+    globe.hidden = true;
+    let layers = [];
+    function project(side) {
+      const n = Math.min(680, Math.max(406, Math.round(S * 1.23))),
+        c = surface(n),
+        p = c.getContext('2d', { willReadFrequently: true }),
+        img = p.createImageData(n, n),
+        size = n * n;
+      const uv = new Float32Array(size),
+        rw = new Int32Array(size),
+        mask = new Float32Array(size),
+        mat = new Float32Array(size),
+        light = new Float32Array(size),
+        edge = new Float32Array(size),
+        heat = new Float32Array(size),
+        id = new Int32Array(size),
+        alpha = new Uint8Array(size);
+      const rand = seed(side + 555),
+        angle = side < 0 ? -0.26 : 0.38,
+        k = side < 0 ? -0.26 : -0.36,
+        X = Math.cos(angle),
+        Y = Math.sin(angle);
+      let count = 0;
+      const start = new Uint32Array(n + 1);
+      for (let y = 0; y < n; y++)
+        for (let x = 0; x < n; x++) {
+          if (!x) start[y] = count;
+          const a = (x + 0.5 - n * 0.5) / (0.407 * n),
+            b = (y + 0.5 - n * 0.5) / (0.407 * n),
+            r = Math.sqrt(a * a + b * b);
+          if (r > 1.226) continue;
+          const z = Math.sqrt(Math.max(0, 1 - r * r)),
+            u = -side * (A * a + B * b),
+            v = -side * (A * b - B * a);
+          const h = u * Math.cos(k) + v * Math.sin(k),
+            sun = clamp(h - z * 0.68 + 0.082),
+            ray = clamp(h / Math.max(0.1, r)) ** 3,
+            dist = Math.abs(r - 1);
+          const rim =
+            (0.043 + ray) *
+              (0.37 * Math.exp(-dist * 62) +
+                0.65 * Math.exp(-dist * 210) +
+                0.17 * Math.exp(-dist * 16)) +
+            0.27 * Math.exp(-sq((u - Math.cos(k)) / 0.16) - sq((v - Math.sin(k)) / 0.19));
+          if (r > 1 && rim < 0.002) continue;
+          const i = count++;
+          id[i] = 4 * (x + y * n);
+          uv[i] = 672 * (0.5 + Math.atan2(X * a - Y * b, z) / TAU);
+          rw[i] = 672 * Math.floor(335 * (0.5 + Math.asin(clamp(X * b + Y * a, -1, 1)) / Math.PI));
+          const rough = clamp(0.49 * (1 - u) + 0.28 * v * v);
+          mask[i] = rough + (rand() - 0.5) * 0.065 * smooth(0, 0.09, rough);
+          mat[i] = r <= 1 ? sun : 0;
+          light[i] = rim;
+          edge[i] = r <= 1 ? 1 : 0;
+          heat[i] = Math.exp(-dist * 12 - v * v * 27);
+          alpha[i] = r <= 1 ? 255 : Math.floor(255 * clamp(rim * 1.35));
+        }
+      start[n] = count;
+      return (pt, age, px, py, lit) => {
+        const pix = img.data,
+          spin = 672 * (side < 0 ? 0.11 + 0.021 * t : 0.67 - 0.016 * t),
+          hit = smooth(1.6, imp, t) * off(2.69, 3.18, t),
+          bias = 0.92 + 0.28 * lit + side * (px * 0.19 + py * 0.075);
+        const l = side < 0,
+          red = l ? 98 : 254,
+          green = l ? 156 : 185,
+          blue = l ? 255 : 125;
+        const sz = basePoint(side).radius / 0.407,
+          dx = pt.x - sz / 2,
+          dy = pt.y - sz / 2,
+          ratio = n / sz;
+        const top = clamp(Math.floor(-dy * ratio) - 2, 0, n),
+          bot = clamp(Math.ceil((H - dy) * ratio) + 2, 0, n);
+        const lo = clamp(Math.floor(-dx * ratio) - 2, 0, n),
+          hi = clamp(Math.ceil((W - dx) * ratio) + 2, 0, n);
+        for (let line = top; line < bot; line++) {
+          const a0 = start[line],
+            b0 = start[line + 1];
+          if (a0 === b0) continue;
+          const firstX = id[a0] / 4 - line * n,
+            left = a0 + Math.max(0, lo - firstX),
+            right = Math.min(b0, a0 + hi - firstX);
+          for (let j = left; j < right; j++) {
+            const at = id[j],
+              dif = mask[j] - age;
+            if (dif < -0.08) {
+              pix[at + 3] = 0;
+              continue;
+            }
+            let u = uv[j] + spin;
+            if (u >= 672) u -= 672;
+            const i = u | 0,
+              row = rw[j],
+              h = raw[row + i],
+              h2 = raw[row + (i === 671 ? 0 : i + 1)],
+              v = h + (h2 - h) * (u - i);
+            const lum = light[j],
+              a = mat[j] * bias,
+              k = edge[j],
+              surf = (0.09 + v * v * 0.66 + v * 0.32 + clamp(h - h2, -0.19, 0.19) * 0.53) * a;
+            const wait = dif + (v - 0.5) * 0.072,
+              litEdge = age < 0 ? 0 : clamp(1 - Math.abs(wait) * 20);
+            const flash = heat[j] * hit * (0.23 + v * 0.33) + litEdge * litEdge * k;
+            pix[at] = (3 + v * 5) * k + surf * (l ? 136 : 235) + lum * red + flash * 255;
+            pix[at + 1] = (6 + v * 9) * k + surf * (l ? 183 : 192) + lum * green + flash * 147;
+            pix[at + 2] = (12 + v * 17) * k + surf * (l ? 255 : 155) + lum * blue + flash * 71;
+            pix[at + 3] = alpha[j] * clamp((wait + 0.02) * 26);
+          }
+        }
+        p.putImageData(img, 0, 0, lo, top, hi - lo, bot - top);
+        o.drawImage(c, dx, dy, sz, sz);
+      };
+    }
+    return {
+      node: out,
+      resize() {
+        gfx(out, W, H);
+        layers = [project(-1), project(1)];
+      },
+      draw(a, b, age, px, py, lit) {
+        o.clearRect(0, 0, W, H);
+        layers[0](a, age, px, py, lit);
+        layers[1](b, age, px, py, lit);
+      },
+    };
   }
-
-  function drawStars(time, dt) {
-    const { w, stars } = world;
-    let moving = false;
-    const readyToReact = started === null ? 1 : smooth(2880, nameComplete, time);
-    const reach = Math.min(145, w * 0.23);
-    const ease = 1 - Math.exp(-dt / 145);
-    for (const s of stars) {
-      const rx = s.x - pointer.x,
-        ry = s.y - pointer.y;
-      const dist = Math.hypot(rx, ry);
-      const force = preference.matches ? 0 : (1 - smooth(0, reach, dist)) * pointer.heat * readyToReact;
-      const tx = (dist > 0.5 ? rx / dist : Math.cos(s.angle)) * reach * 0.34 * force;
-      const ty = (dist > 0.5 ? ry / dist : Math.sin(s.angle)) * reach * 0.34 * force;
-      s.dx += (tx - s.dx) * ease;
-      s.dy += (ty - s.dy) * ease;
-      moving ||= Math.abs(s.dx - tx) + Math.abs(s.dy - ty) > 0.035;
-      const pose = particlePose(s, time);
-      if (pose.alpha <= 0) continue;
-      const x = pose.x + s.dx,
-        y = pose.y + s.dy;
-      const color = s.gold ? brass : ice;
-      const spark = pose.alpha * (1 - smooth(0.5, 0.94, pose.t));
-      if (spark > 0.035 && s.delay < 84) {
-        const prior = particlePose(s, time - 24);
-        sparkTail(x, y, pose.x - prior.x, pose.y - prior.y, 20 * spark + 3, spark * 0.73, color);
+  function setupRenderer() {
+    try {
+      renderBodies = gpu(globe);
+    } catch {
+      renderBodies = null;
+    }
+    if (!renderBodies) renderBodies = software();
+    globe.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      if (renderBodies && !renderBodies.node) {
+        renderBodies = software();
+        renderBodies.resize();
+        request();
       }
-      dot(
+    });
+  }
+  function haze(g, x, y, r, color, intensity, ratio = 1) {
+    if (intensity < 0.002 || r <= 0) return;
+    g.save();
+    g.globalAlpha = clamp(intensity);
+    g.translate(x, y);
+    g.scale(1, ratio);
+    const m = g.createRadialGradient(0, 0, 0, 0, 0, r);
+    m.addColorStop(0, color);
+    m.addColorStop(0.16, color + 'ba');
+    m.addColorStop(0.44, color + '52');
+    m.addColorStop(0.8, color + '0f');
+    m.addColorStop(1, color + '00');
+    g.fillStyle = m;
+    g.fillRect(-r, -r, r * 2, 2 * r);
+    g.restore();
+  }
+  function star(g, x, y, size, color, a, big) {
+    if (a < 0.009) return;
+    if (big) {
+      haze(g, x, y, size * 3.1, color, a * 0.34);
+      g.fillStyle = color;
+      g.globalAlpha = clamp(a);
+      g.beginPath();
+      g.moveTo(x, y - size);
+      g.quadraticCurveTo(x + size * 0.11, y - size * 0.1, x + size * 0.87, y);
+      g.quadraticCurveTo(x + size * 0.11, y + size * 0.1, x, y + size);
+      g.quadraticCurveTo(x - size * 0.11, y + size * 0.1, x - size * 0.87, y);
+      g.quadraticCurveTo(x - size * 0.11, y - size * 0.1, x, y - size);
+      g.fill();
+    } else {
+      g.globalAlpha = clamp(a);
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(x, y, size, 0, TAU);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  function createSky() {
+    const rand = seed(2001);
+    skyMap = surface(Math.round(W * D), Math.round(H * D));
+    const g = skyMap.getContext('2d', { willReadFrequently: true });
+    g.scale(D, D);
+    haze(g, 0.41 * W, 0.62 * H, S * 0.84, '#274876', 0.2, 0.69);
+    haze(g, 0.8 * W, 0.19 * H, S * 0.52, '#5d462e', 0.13);
+    for (let i = 0; i < Math.min(1420, Math.round(W * H * 0.0022)); i++) {
+      const x = rand() * W,
+        y = rand() * H,
+        s = rand() ** 4,
+        bright = rand();
+      star(
+        g,
         x,
         y,
-        s.r * (0.95 + spark * 0.54),
-        s.alpha * pose.alpha + spark * 0.33,
-        color,
-        s.bright && pose.t > 0.94
+        0.25 + s * 0.57,
+        rand() < 0.18 ? warm : cold,
+        0.11 + bright * (0.22 + s * 0.3),
+        false,
       );
     }
-    return moving;
+    for (let i = 0; i < 11; i++)
+      star(
+        g,
+        rand() * W,
+        rand() * H,
+        1.3 + rand() * 1.7,
+        i % 3 ? cold : warm,
+        0.28 + rand() * 0.33,
+        true,
+      );
+    far = [];
+    for (let j = 0; j < 64; j++) far.push({ x: rand() * W, y: rand() * H, z: rand(), a: rand() * TAU });
+    stars = [];
+    const roll = seed(316);
+    for (let i = 0; i < (small ? 72 : 139); i++) {
+      const a = roll(),
+        b = roll(),
+        z = roll();
+      if (
+        b < 0.12 ||
+        b > 0.91 ||
+        (small ? b < 0.423 && a > 0.08 && a < 0.92 : a < 0.525 && a > 0.048 && b > 0.225 && b < 0.87)
+      )
+        continue;
+      stars.push({
+        x: a * W,
+        y: b * H,
+        z,
+        r: 0.43 + z * 0.68,
+        p: roll() * 0.37 + 0.34,
+        warm: roll() < 0.2,
+        dx: 0,
+        dy: 0,
+      });
+    }
+    const marks = small
+      ? [
+          [0.19, 0.128],
+          [0.86, 0.28],
+          [0.11, 0.58],
+          [0.87, 0.54],
+          [0.85, 0.8],
+          [0.086, 0.77],
+        ]
+      : [
+          [0.3, 0.18],
+          [0.044, 0.58],
+          [0.866, 0.255],
+          [0.937, 0.64],
+          [0.57, 0.385],
+          [0.47, 0.796],
+          [0.155, 0.18],
+        ];
+    marks.forEach(([x, y], j) =>
+      stars.push({
+        x: x * W,
+        y: y * H,
+        z: 1,
+        r: j % 2 ? 3.4 : 4.1,
+        p: 0.96,
+        warm: j % 3 !== 1,
+        big: true,
+        dx: 0,
+        dy: 0,
+      }),
+    );
   }
-
-  function drawName(time, ink) {
-    if (time < impact || time > nameComplete) return;
-    const { w, type } = world;
-    for (const p of type) {
-      const pose = particlePose(p, time);
-      const { x, y, t } = pose;
-      const opacity = pose.alpha * p.glow * (1 - ink[p.line] * 0.99);
-      if (opacity < 0.014) continue;
-      const radius = cap(w * 0.00129, 0.54, 1.17) * (0.88 + 0.24 * t);
-      const color = p.line === 1 || t < 0.76 ? brass : ice;
-      if (p.glow > 0.91 && t > 0.08 && t < 0.87) {
-        const prior = particlePose(p, time - 24);
-        const glow = Math.sin(Math.PI * t);
-        sparkTail(x, y, x - prior.x, y - prior.y, 19 * glow, opacity * 0.69 * glow, color);
+  // Sampel glif pada posisi dan garis dasar judul akhir, termasuk setelah rotasi layar.
+  function shape() {
+    const c = surface(Math.ceil(W * 2), Math.ceil(H * 2)),
+      p = c.getContext('2d', { willReadFrequently: true });
+    const out = [],
+      bb = stage.getBoundingClientRect(),
+      rnd = seed(71267);
+    p.scale(2, 2);
+    names.forEach((el, index) => {
+      const rc = el.getBoundingClientRect(),
+        base = el.querySelector('i').getBoundingClientRect(),
+        font = getComputedStyle(el);
+      p.clearRect(0, 0, W, H);
+      p.font = font.fontWeight + ' ' + font.fontSize + ' ' + font.fontFamily;
+      p.fillStyle = 'white';
+      p.letterSpacing = font.letterSpacing;
+      const x = rc.left - bb.left,
+        y = base.top - bb.top,
+        copy = el.textContent;
+      const wid = p.measureText(copy).width;
+      p.save();
+      p.translate(x, y);
+      p.scale(rc.width / wid, 1);
+      p.fillText(copy, 0, 0);
+      p.restore();
+      const a = p.getImageData(0, 0, c.width, c.height).data,
+        step = clamp(W * (small ? 0.0041 : 0.00235), 1.48, 2.65);
+      for (let v = Math.max(0, rc.top - bb.top - 5); v < rc.bottom - bb.top + 6; v += step) {
+        for (let u = Math.max(0, x - 6); u < x + rc.width + 8; u += step) {
+          const tx = u + rnd() * step * 0.82,
+            ty = v + rnd() * step * 0.82;
+          if (a[4 * (Math.round(ty * 2) * c.width + Math.round(tx * 2)) + 3] > 108)
+            out.push({ x: tx, y: ty, kind: index, progress: clamp((tx - x) / rc.width) });
+        }
       }
-      dot(x, y, radius, opacity, color);
+    });
+    return out;
+  }
+  function releasePoint(random, visible, early) {
+    const side = random() < 0.5 ? -1 : 1,
+      q = basePoint(side);
+    let u, v, x, y;
+    for (let i = 0; i < 100; i++) {
+      const theta = (random() - 0.5) * Math.PI * (early ? 0.28 : 1.6),
+        r = early ? 1 - 0.26 * random() : Math.sqrt(random());
+      u = Math.cos(theta) * r;
+      v = Math.sin(theta) * r;
+      x = q.cx - side * S * 0.026 * A - q.radius * side * (A * u - B * v);
+      y = q.cy - side * S * 0.026 * B - q.radius * side * (B * u + A * v);
+      if (!visible || (x > 1 && x < W - 1 && y > 1 && y < H - 1)) break;
+    }
+    const at =
+      peel + life * clamp(0.49 * (1 - u) + 0.28 * v * v + (random() - 0.5) * 0.064, 0.001, 0.98);
+    return { x, y, at, u, v, side };
+  }
+  function buildParticles() {
+    const rnd = seed(47129),
+      dots = shape();
+    targets = [];
+    grains = [];
+    sparks = [];
+    const stream = [
+      ...dots,
+      ...stars.map((s, i) => ({ x: s.x, y: s.y, kind: 2, progress: rnd(), ref: i })),
+    ];
+    stream.forEach((z) => {
+      const e = releasePoint(rnd, true, rnd() < 0.21);
+      const dx = (e.x - CX) / S,
+        dy = (e.y - CY) / S;
+      const left = e.side < 0;
+      const arc = (left ? 1 : -1) * (0.076 + 0.24 * rnd()),
+        depth = 0.6 + rnd() * 0.54;
+      const time =
+        z.kind === 2 ? 4.57 + 0.98 * rnd() : 4.49 + 0.3 * z.progress + z.kind * 0.175 + 0.21 * rnd();
+      const at = e.at + (rnd() - 0.5) * 0.046;
+      const ex = e.x + S * (dx * 0.13 - B * arc + (rnd() - 0.5) * 0.19);
+      const ey = e.y + S * (dy * 0.11 + A * arc + (rnd() - 0.5) * 0.19);
+      const scale = small ? 0.93 : 1;
+      const gold = z.kind === 2 ? stars[z.ref].warm : z.kind === 1;
+      targets.push({
+        ...z,
+        sx: e.x,
+        sy: e.y,
+        at,
+        ex,
+        ey,
+        hx: z.x + S * ((left ? 0.26 : 0.13) + rnd() * 0.13),
+        hy: z.y + S * ((left ? 0.19 : -0.19) * scale + (rnd() - 0.5) * 0.078),
+        done: Math.max(at + 0.76, time),
+        sz: (0.58 + 0.55 * rnd()) * scale,
+        ink: gold ? warm : cold,
+        depth,
+        shade: rnd(),
+        star: z.kind === 2,
+      });
+    });
+    for (let i = 0; i < (small ? 3350 : 5800); i++) {
+      const e = releasePoint(rnd, true, false),
+        s = rnd(),
+        d = rnd(),
+        d0 = e.side < 0 ? 1 : -1;
+      const x = e.x - CX,
+        y = e.y - CY;
+      const vx = (x * 0.32 + S * ((rnd() - 0.5) * 0.28 - B * d0 * 0.16)) * (0.36 + d);
+      const vy = (y * 0.3 + S * ((rnd() - 0.5) * 0.28 + A * d0 * 0.16)) * (0.36 + d);
+      grains.push({
+        ...e,
+        vx,
+        vy,
+        r: (small ? 0.86 : 1) * (0.42 + s * s * 1.45),
+        duration: 0.47 + d * 0.66,
+        drift: (rnd() - 0.5) * 0.2,
+        shine: rnd(),
+      });
+    }
+    const dir = Math.atan2(A, -B);
+    for (let i = 0; i < (small ? 315 : 516); i++) {
+      const a = dir + Math.PI * (i % 2) + (rnd() - 0.5) * (i % 3 ? 1.05 : 6.28);
+      const s = 0.22 + 0.89 * rnd(),
+        p = rnd();
+      sparks.push({
+        x: Math.cos(a) * s * S,
+        y: Math.sin(a) * s * S,
+        a: imp + 0.033 + rnd() * 0.244,
+        life: 0.52 + rnd() * 0.87,
+        r: 0.31 + 0.72 * p,
+        gold: rnd() < 0.82,
+      });
     }
   }
 
-  function updateCover(time) {
-    if (lastCoverTime === time) return nameInk;
-    lastCoverTime = time;
-    const ink = [smooth(2790, 3115, time), smooth(2970, nameComplete, time)];
-    nameInk = ink;
-    const portrait = smooth(photoStart, photoStart + 675, time);
-    const support = smooth(photoStart + 322, photoStart + 721, time);
-    const nav = smooth(photoStart + 405, end, time);
-    const values = {
-      'sky-blend': smooth(erosionStart, 3050, time),
-      'first-name-on': ink[0],
-      'last-name-on': ink[1],
-      'portrait-on': portrait,
-      'portrait-drop': (1 - portrait) * 9 + 'px',
-      'portrait-light': mix(0.66, 1, portrait),
-      'greeting-on': smooth(photoStart + 152, photoStart + 470, time),
-      'support-on': support,
-      'support-drop': (1 - support) * 7 + 'px',
-      'nav-on': nav,
-      'nav-drop': (1 - nav) * 6 + 'px',
+  function makeShock() {
+    const n = small ? 520 : 800;
+    streak = surface(n);
+    const g = streak.getContext('2d', { willReadFrequently: true });
+    const i = g.createImageData(n, n),
+      p = i.data,
+      n2 = n / 2,
+      r = n * 0.415,
+      rnd = seed(6);
+    const sin = Math.sin,
+      exp = Math.exp;
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const dx = x - n2,
+          dy = y - n2,
+          dist = Math.sqrt(dx * dx + dy * dy) / r;
+        if (dist > 1.15 || dist < 0.54) continue;
+        const k = Math.atan2(dy, dx),
+          a = sin(k * 8 + dist * 7),
+          b = sin(k * 17 + a * 4),
+          c = sin(k * 37 + dist * 76 + b * 2),
+          d = sin(k * 96 + b * 9 + dist * 166),
+          e = sin(172 * k + dist * 334 + c * 3);
+        const f = 0.24 * a + 0.19 * b + 0.16 * c + 0.13 * d + 0.13 * e + 0.16 * (rnd() - 0.5);
+        const h = dist - 1 + 0.009 * f,
+          m = 0.57 + 0.41 * sin(k * 2 + 0.7) ** 2;
+        const core = exp(-sq(h * 297)) * 0.86 + exp(-Math.abs(h) * 76) * 0.45;
+        const layer =
+          exp(-sq((h + 0.021 + f * 0.017) * 97)) * 0.32 + exp(-sq((h + 0.042 + f * 0.04) * 63)) * 0.14;
+        const air = exp(-Math.abs(h) * 14) * (0.18 + 0.1 * f);
+        const spray = clamp(-h * 17) * exp(h * 11) * (f + 0.47) * 0.45;
+        const k0 = 4 * (x + n * y);
+        p[k0] = 134 + core * 134 + f * 32;
+        p[k0 + 1] = 184 + core * 89 + f * 8;
+        p[k0 + 2] = 240 + core * 44;
+        p[k0 + 3] = 255 * clamp((core + air + layer + spray) * m * (0.82 + f * 0.45));
+      }
+    g.putImageData(i, 0, 0);
+    lum = surface(600);
+    const v = lum.getContext('2d', { willReadFrequently: true });
+    v.translate(300, 300);
+    v.globalCompositeOperation = 'lighter';
+    for (let j = 0; j < 150; j++) {
+      const a = rnd() * TAU,
+        l = 39 + 238 * rnd() ** 3,
+        w = 0.18 + rnd() * 0.7;
+      v.save();
+      v.rotate(a);
+      const line = v.createLinearGradient(0, 0, l, 0);
+      line.addColorStop(0, '#fffffac8');
+      line.addColorStop(0.29, '#ffd9a162');
+      line.addColorStop(1, '#ffab4500');
+      v.fillStyle = line;
+      v.beginPath();
+      v.moveTo(0, -w * 0.3);
+      v.lineTo(l, w);
+      v.lineTo(l, -w);
+      v.closePath();
+      v.fill();
+      v.restore();
+    }
+  }
+  // Kilatan dan gelombang tidak dapat aktif sebelum dua tepi bersentuhan.
+  function impact() {
+    const age = t - imp;
+    if (age < 0 || age > 1.67) return;
+    const fade = smooth(0, 0.037, age),
+      hot = fade * off(0.068, 0.39, age),
+      dim = fade * off(0.18, 1.45, age);
+    ctx.save();
+    ctx.translate(CX, CY);
+    ctx.globalCompositeOperation = 'lighter';
+    if (age > 0.045 && age < 1.07) {
+      const p = clamp((age - 0.045) / 0.91),
+        r = S * 0.92 * (1 - (1 - p) ** 1.64);
+      ctx.globalAlpha = smooth(0, 0.08, p) * off(0.37, 1, p) * 0.9;
+      const size = r / 0.415;
+      ctx.drawImage(streak, -size / 2, -size / 2, size, size);
+      ctx.globalAlpha *= 0.32;
+      ctx.rotate(0.22);
+      ctx.drawImage(streak, -size * 0.451, -size * 0.451, size * 0.902, size * 0.902);
+      ctx.rotate(-0.22);
+    }
+    ctx.save();
+    ctx.rotate(Math.atan2(A, -B));
+    haze(ctx, 0, 0, S * (0.56 + age * 0.14), '#f49042', dim * 0.38, 0.26);
+    haze(ctx, 0, 0, S * (0.28 + 0.22 * age), '#ffc77c', dim * 0.65, 0.26);
+    haze(ctx, 0, 0, S * (0.46 + 0.3 * age), '#fee4b9', dim * 0.55, 0.046);
+    haze(ctx, 0, 0, S * (0.72 + 0.16 * age), '#fff4db', hot * 0.95, 0.009);
+    ctx.restore();
+    ctx.save();
+    ctx.rotate(-0.08);
+    haze(ctx, 0, 0, S * 0.73, '#729cee', hot * 0.4, 0.058);
+    haze(ctx, 0, 0, S * 0.93, '#ffedbb', hot * 0.6, 0.003);
+    ctx.restore();
+    const r = S * (0.21 + age * 0.92);
+    ctx.globalAlpha = dim * 0.7;
+    ctx.drawImage(lum, -r, -r, 2 * r, 2 * r);
+    haze(ctx, 0, 0, S * 0.9, '#e9b87f', 0.28 * hot);
+    haze(ctx, 0, 0, S * (0.23 + 0.19 * hot), '#ffb359', 0.61 * dim);
+    haze(ctx, 0, 0, S * (0.115 + 0.17 * hot), '#fff2cf', dim);
+    haze(ctx, 0, 0, S * (0.075 + 0.125 * hot), '#fffaf0', hot);
+    ctx.restore();
+  }
+  function flying() {
+    ctx.globalCompositeOperation = 'lighter';
+    if (t < 4.38) {
+      for (const s of sparks) {
+        const u = (t - s.a) / s.life;
+        if (u < 0 || u >= 1) continue;
+        const p = 1 - (1 - u) ** 2.27,
+          v = Math.max(0, p - 0.052 * (1 - u));
+        ctx.globalAlpha = 0.92 * off(0.03, 1, u);
+        ctx.strokeStyle = s.gold ? '#ffbd71' : cold;
+        ctx.lineWidth = s.r;
+        ctx.beginPath();
+        ctx.moveTo(CX + s.x * v, CY + s.y * v);
+        ctx.lineTo(CX + s.x * p, CY + s.y * p);
+        ctx.stroke();
+      }
+    }
+    if (t > peel - 0.1 && t < 5.63) {
+      let prev = '';
+      for (const s of grains) {
+        const u = (t - s.at) / s.duration;
+        if (u < -0.055 || u > 1) continue;
+        const v = Math.max(0, u),
+          j = v * (1.31 - 0.41 * v);
+        const x = s.x + s.vx * j + S * s.drift * j * j,
+          y = s.y + s.vy * j - S * s.drift * j * j * 0.9;
+        const r = s.r * (1 - 0.82 * v);
+        ctx.globalAlpha = clamp((u + 0.055) * 20) * (0.4 + 0.58 * s.shine) * off(0.12, 0.995, u);
+        const clr = s.shine < 0.27 ? '#93bffa' : s.shine < 0.74 ? '#ffaf58' : '#ffe6b0';
+        if (clr !== prev) ctx.fillStyle = prev = clr;
+        if (s.shine > 0.925 && s.r > 0.95) {
+          ctx.strokeStyle = clr;
+          ctx.lineWidth = r * 0.89;
+          ctx.beginPath();
+          ctx.moveTo(x - s.vx * 0.02, y - s.vy * 0.02);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        } else ctx.fillRect(x - r / 2, y - r / 2, r, r);
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (t > peel - 0.1 && t < 5.7)
+      for (const s of targets) {
+        if (t < s.at) continue;
+        const u = clamp((t - s.at) / (s.done - s.at)),
+          v = 1 - u;
+        const z = u * u * (3 - 2 * u),
+          l = 1 - z;
+        const x = l * (l * l * s.sx + 3 * l * z * s.ex + 3 * z * z * s.hx) + z * z * z * s.x;
+        const y = l * (l * l * s.sy + 3 * l * z * s.ey + 3 * z * z * s.hy) + z * z * z * s.y;
+        const race = (u * (1 - u) * 6 * (0.009 + 0.012 * s.shade)) / (s.done - s.at);
+        const vx = 3 * (l * l * (s.ex - s.sx) + 2 * l * z * (s.hx - s.ex) + z * z * (s.x - s.hx)) * race;
+        const vy = 3 * (l * l * (s.ey - s.sy) + 2 * l * z * (s.hy - s.ey) + z * z * (s.y - s.hy)) * race;
+        const spark = clamp(v * 2),
+          strength = s.star
+            ? off(s.done - 0.11, s.done + 0.1, t)
+            : off(4.78 + s.kind * 0.21 + s.progress * 0.18, 5.13 + s.kind * 0.19 + s.progress * 0.1, t);
+        if (strength < 0.004) continue;
+        const op = clamp((t - s.at) * 15) * strength;
+        const size = s.sz * (0.96 + spark * 0.39) * s.depth;
+        const tone = u < 0.36 ? (s.shade > 0.2 ? '#ffcb88' : cold) : s.ink;
+        if (u < 0.98 && s.shade < 0.67) {
+          ctx.strokeStyle = tone;
+          ctx.lineWidth = size * 0.77;
+          ctx.globalAlpha = op * (0.16 + 0.25 * s.depth);
+          ctx.beginPath();
+          ctx.moveTo(x - vx, y - vy);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        }
+        ctx.fillStyle = tone;
+        ctx.globalAlpha = op * (0.6 + 0.4 * s.shade);
+        const d = size * (1.46 + 0.25 * z);
+        ctx.fillRect(x - d / 2, y - d / 2, d, d);
+        if (s.shade > 0.927 && u < 0.98)
+          haze(ctx, x, y, size * 5.7, tone, 0.46 * op * off(0.87, 0.98, u));
+      }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function decorate(dt) {
+    sky.clearRect(0, 0, W, H);
+    const intro = off(2.82, 4.55, t),
+      px = (cursor.u - CX) / CX,
+      py = (cursor.v - CY) / CY;
+    if (intro > 0.001) {
+      sky.globalAlpha = intro * (0.5 + 0.5 * smooth(0, 0.55, t));
+      sky.drawImage(skyMap, 0, 0, W, H);
+      sky.globalAlpha = 1;
+      for (const s of far) {
+        const x = s.x + 9 * s.z * px * cursor.alpha,
+          y = s.y + 8 * s.z * py * cursor.alpha;
+        star(
+          sky,
+          x,
+          y,
+          0.54 + s.z * 0.52,
+          s.z > 0.33 ? cold : warm,
+          (0.41 + 0.22 * Math.sin(t * 2 + s.a)) * intro,
+          false,
+        );
+      }
+    }
+    const on = smooth(4.85, 5.98, t) * cursor.alpha,
+      follow = 1 - Math.exp(-dt * 10),
+      pulse = cursor.pulse;
+    if (t > 4.3) {
+      for (const s of stars) {
+        const dx = s.x - cursor.x,
+          dy = s.y - cursor.y,
+          d = Math.max(1, Math.hypot(dx, dy));
+        const q = (on * (small ? 29 : 49) * (1 + s.z) * clamp(1 - d / (small ? 96 : 158)) ** 1.83) / d;
+        const ex = s.x - cursor.px,
+          ey = s.y - cursor.py,
+          r = Math.max(1, Math.hypot(ex, ey));
+        const imp = (pulse * 46 * Math.exp(-sq((r - (1 - pulse) * (small ? 146 : 291)) / 46))) / r;
+        const xx = dx * q - px * (2 + s.z * 8) * on + ex * imp,
+          yy = dy * q - py * (2 + s.z * 6) * on + ey * imp;
+        s.dx += (xx - s.dx) * follow;
+        s.dy += (yy - s.dy) * follow;
+        const a = smooth(s.done - 0.1, s.done + 0.09, t),
+          k = s.big ? 0.89 + 0.11 * Math.sin(stellarTime * 1.44 + s.x) : 1;
+        star(
+          sky,
+          s.x + s.dx,
+          s.y + s.dy,
+          s.r * mix(0.35, 1, a),
+          s.warm ? '#e3c288' : '#dceeff',
+          s.p * (0.71 + 0.29 * on) * a * k,
+          s.big,
+        );
+      }
+    }
+    if (!reduced.matches && t > 5.78) {
+      const v = ((t - 5.78 + fin) % 19.6) / 1.57;
+      if (v < 1) {
+        const m = 1 - (1 - v) ** 1.46;
+        const x = W * (small ? 0.98 : 0.91) - m * W * 0.335,
+          y = H * (small ? 0.435 : 0.13) + m * W * 0.11,
+          op = smooth(0, 0.23, v) * off(0.54, 1, v);
+        sky.save();
+        sky.translate(x, y);
+        sky.rotate(-0.317);
+        haze(sky, 0, 0, 12, cold, op * 0.45);
+        const l = sky.createLinearGradient(0, 0, W * 0.13, 0);
+        l.addColorStop(0, '#fff6dc');
+        l.addColorStop(0.33, '#cfe4ffa1');
+        l.addColorStop(1, '#b7daf500');
+        sky.fillStyle = l;
+        sky.globalAlpha = op;
+        sky.fillRect(0, -0.6, W * 0.13, 1.2);
+        star(sky, 0, 0, 1.65, white, op, false);
+        sky.restore();
+      }
+    }
+  }
+  function reveal() {
+    const ink1 = smooth(4.835, 5.137, t),
+      ink2 = smooth(5.02, 5.345, t),
+      ph = smooth(5.44, 6.32, t),
+      gain = cursor.alpha;
+    const tx = cursor.u - cursor.x,
+      ty = cursor.v - cursor.y;
+    tail.style.width = Math.min(85, Math.hypot(tx, ty)) + 'px';
+    tail.style.opacity = 0.93 * gain;
+    tail.style.transform =
+      'translate(' + cursor.x + 'px,' + cursor.y + 'px) rotate(' + Math.atan2(ty, tx) + 'rad)';
+    if (t <= 3.8 && lastSize <= 3.8) return;
+    const px = clamp((cursor.u - CX) / CX, -1, 1) * gain,
+      py = clamp((cursor.v - CY) / CY, -1, 1) * gain;
+    const vars = {
+      '--paper': smooth(3.8, 5.51, t),
+      '--ink1': ink1,
+      '--ink2': ink2,
+      '--profile': ph,
+      '--greeting': smooth(5.35, 5.95, t),
+      '--typeon': smooth(5.61, 6.23, t),
+      '--indication': smooth(5.84, 6.4, t),
+      '--shade': px * 5 + 'px ' + (py * 4 + 2) + 'px 6px #0007146e',
     };
-    for (const [key, value] of Object.entries(values)) cover.style.setProperty('--' + key, value);
-    cover.dataset.phase =
-      time < impact
-        ? 'mendekat'
-        : time < shockStart
-          ? 'benturan'
-          : time < erosionStart
-            ? 'gelombang'
-            : time < erosionStart + waveDuration
-              ? 'terurai'
-              : time < nameComplete
-                ? 'merangkai'
-                : time < photoStart
-                  ? 'nama-utuh'
-                  : time < end
-                    ? 'potret'
-                    : 'akhir';
-    return ink;
-  }
-
-  function render(now) {
-    queuedFrame = 0;
-    if (!world || !cover.isConnected || pending) return;
-    const { w, h, span, cx, cy, mobile } = world;
-    const dt = lastFrame ? cap(now - lastFrame, 4, 45) : 16;
-    lastFrame = now;
-    const time = started === null ? end : cap(now - started, 0, end);
-    if (time >= end && started !== null) {
-      started = null;
-      skip.hidden = true;
+    for (const k in vars) stage.style.setProperty(k, vars[k]);
+    const arrival = smooth(4.75, 5.78, t) * off(5.98, 6.4, t);
+    light.style.opacity = clamp(arrival * 0.85 + gain * ph);
+    light.style.transform =
+      'translate(calc(-50% - ' +
+      px * W * (small ? 0.26 : 0.172) +
+      'px),calc(-50% - ' +
+      py * H * (small ? 0.09 : 0.15) +
+      'px))';
+    portrait.style.filter =
+      'drop-shadow(' +
+      -px * 4 +
+      'px -2px 11px rgba(137,182,241,' +
+      (0.15 + 0.24 * gain) +
+      ')) drop-shadow(' +
+      px * 10 +
+      'px 6px 9px #03091875)';
+    if (t > 4.46 && t < 5.62) {
+      const m = clamp((t - 4.46) / 1.16);
+      haze(
+        ctx,
+        (small ? 0.06 : 0.03) * W + m * W * (small ? 0.88 : 0.59),
+        H * (small ? 0.235 : 0.438),
+        S * 0.32,
+        '#8cbbfc',
+        0.18 * Math.sin(Math.PI * m),
+        0.73,
+      );
     }
-    const ink = updateCover(time);
-    const k = 1 - Math.exp(-dt / 120);
-    pointer.heat += (pointer.target - pointer.heat) * k;
-    pointer.lightX += (pointer.x - pointer.lightX) * k;
-    pointer.lightY += (pointer.y - pointer.lightY) * k;
-
-    paint.setTransform(field.width / w, 0, 0, field.height / h, 0, 0);
-    paint.clearRect(0, 0, w, h);
-    paint.globalAlpha = 1;
-    if (time < nameComplete && projected) drawPlanets(time);
-
-    const visual = pointer.heat * smooth(nameComplete, photoStart + 575, time);
-    const offsetX = pointer.lightX - w * 0.5,
-      offsetY = pointer.lightY - h * 0.5;
-    cover.style.setProperty(
-      '--light-x',
-      100 * (mobile ? 0.5 : 0.736) - (offsetX / w) * 35 * visual + '%'
-    );
-    cover.style.setProperty(
-      '--light-y',
-      100 * (mobile ? 0.617 : 0.39) - (offsetY / h) * 24 * visual + '%'
-    );
-    cover.style.setProperty('--wash-strength', String(visual * 0.84));
-
-    const lampX = w * (mobile ? 0.5 : 0.736);
-    const lampY = h * (mobile ? 0.617 : 0.39);
-    const relay = smooth(erosionStart + 110, photoStart + 70, time);
-    const halo =
-      smooth(erosionStart + 80, 2700, time) * (1 - smooth(photoStart + 175, photoStart + 615, time));
-    const lampRadius = span * (mobile ? 0.66 : 0.61);
-    glow(
-      mix(cx, lampX, relay) - (pointer.lightX - w * 0.5) * 0.17 * visual,
-      mix(cy, lampY, relay) - (pointer.lightY - h * 0.5) * 0.105 * visual,
-      lampRadius,
-      bloom,
-      halo * 0.34,
-      mobile ? 0.87 : 0.83
-    );
-    if (visual > 0.01) glow(pointer.x, pointer.y, span * 0.25, bloom, visual * 0.07);
-
-    const moving = drawStars(time, dt);
-    drawName(time, ink);
-    paint.globalAlpha = 1;
-
-    const lightMoving =
-      Math.abs(pointer.heat - pointer.target) > 0.003 ||
-      (pointer.target > 0 &&
-        Math.abs(pointer.lightX - pointer.x) + Math.abs(pointer.lightY - pointer.y) > 0.14);
-    if (visible && (started !== null || moving || lightMoving)) tick();
-    else lastFrame = 0;
+    for (const el of glass) {
+      const x = (cursor.x - el.anchorX) / el.sizeX,
+        hot = gain > 0.25 && x >= 0 && x <= 1 && cursor.y < H * (small ? 0.095 : 0.125);
+      if (hot && !el.hot) el.when = stellarTime;
+      el.hot = hot;
+      el.style.setProperty('--gloss', (hot ? x * 100 : 50 - 39 * px) + '%');
+      el.style.setProperty(
+        '--sweep',
+        230 * (el.when ? smooth(0, 0.62, stellarTime - el.when) : smooth(5.85, 6.4, t)) - 115 + '%',
+      );
+    }
   }
 
-  function tick() {
-    if (!queuedFrame) queuedFrame = requestAnimationFrame(render);
+  function display(dt) {
+    const g = cursor,
+      lag = 1 - Math.exp(-dt * (g.over ? 11 : 5.4));
+    g.u += (g.x - g.u) * lag;
+    g.v += (g.y - g.v) * lag;
+    g.alpha += ((g.over && !reduced.matches ? 1 : 0) - g.alpha) * lag;
+    g.pulse = clamp(g.pulse - dt / 0.67);
+    const px = ((g.u - CX) / CX) * g.alpha,
+      py = ((g.v - CY) / CY) * g.alpha;
+    wind += ((-B * px + A * py) * 0.66 - wind) * lag;
+    force += ((g.down ? 1 : 0.11 * g.alpha) - force) * lag;
+    decorate(dt);
+    ctx.clearRect(0, 0, W, H);
+    const age = (t - peel) / life,
+      displayPlanet = age < 1.1;
+    const planetCanvas = renderBodies?.node || globe;
+    planetCanvas.style.visibility = displayPlanet ? 'visible' : 'hidden';
+    if (displayPlanet && renderBodies)
+      renderBodies.draw(
+        travel(basePoint(-1)),
+        travel(basePoint(1)),
+        age,
+        px,
+        py,
+        g.alpha + 0.35 * force,
+      );
+    if (t > imp && t < 5.72) {
+      impact();
+      flying();
+    }
+    reveal();
+    lastSize = t;
+    const phase =
+      t < imp
+        ? 'approach'
+        : t < peel
+          ? 'impact'
+          : t < 4.27
+            ? 'release'
+            : t < 5.345
+              ? 'assemble'
+              : t < 5.44
+                ? 'signature'
+                : t < end
+                  ? 'portrait'
+                  : 'cover';
+    if (stage.dataset.phase !== phase) stage.dataset.phase = phase;
   }
-
   function finish() {
-    playRevision++;
-    clearTimeout(startupTimer);
-    started = null;
-    pending = false;
+    const returnFocus = skip === document.activeElement;
+    playing = false;
+    t = end;
+    fin = 0;
+    introRoot.classList.remove('incursion');
     skip.hidden = true;
-    cover.removeAttribute('data-intro-starting');
-    cover.style.removeProperty('--wash-strength');
-    pointer.target = 0;
-    pointer.heat = 0;
-    if (queuedFrame) cancelAnimationFrame(queuedFrame);
-    if (world) render(performance.now());
-  }
-
-  function rememberIntro() {
     try {
       sessionStorage.setItem(sessionKey, '1');
-    } catch {
-      /* Storage can be unavailable in private embeds. */
+    } catch {}
+    // Bebaskan buffer besar setelah intro sekali putar.
+    renderBodies = null;
+    streak = lum = null;
+    targets = [];
+    grains = [];
+    sparks = [];
+    for (const c of all('.planets')) {
+      c.hidden = true;
+      c.width = c.height = 1;
+    }
+    if (returnFocus) $('#nama').focus({ preventScroll: true });
+    if (ready) {
+      display(0);
+      request();
     }
   }
-
-  function returningVisitor() {
-    try {
-      return sessionStorage.getItem(sessionKey) === '1';
-    } catch {
-      return false;
-    }
+  function request() {
+    if (ready && visible && !document.hidden && !raf) raf = requestAnimationFrame(frame);
   }
-
-  async function play() {
-    const asset = cover.dataset.terrain;
-    if (!asset || preference.matches || returningVisitor() || location.hash || window.scrollY > 96)
+  function frame(tm) {
+    raf = 0;
+    if (!visible || document.hidden || !ready) return;
+    const dt = previous
+      ? clamp((tm - previous) * 0.001, 0, t > imp - 0.15 && t < imp + 0.29 ? 0.068 : 0.11)
+      : 0.016;
+    previous = tm;
+    if (
+      !playing &&
+      cursor.alpha < 0.002 &&
+      !cursor.over &&
+      !cursor.pulse &&
+      previous - lastStill < 48 &&
+      fin > 1.05
+    ) {
+      previous -= dt * 1000;
+      request();
       return;
-    const revision = ++playRevision;
-    pending = true;
-    cover.setAttribute('data-intro-starting', '');
-    skip.hidden = false;
-    startupTimer = window.setTimeout(finish, 1450);
-    try {
-      surface.src = asset;
-      await Promise.all([surface.decode(), document.fonts.ready]);
-      if (!cover.isConnected || revision !== playRevision) return;
-      atlas = buildAtlas();
-      shockTexture = buildShockTexture();
-      makeWorld();
-      if (!world) {
+    }
+    lastStill = tm;
+    stellarTime += dt;
+    if (playing) {
+      const speed = 1 + (force * 1.06 + cursor.alpha * 0.087) * off(1.94, imp, t);
+      t = Math.min(end, t + dt * speed);
+      if (t >= end || reduced.matches || location.hash) {
         finish();
         return;
       }
-    } catch {
-      finish();
-      return;
-    }
-    clearTimeout(startupTimer);
-    cover.removeAttribute('data-intro-starting');
-    pending = false;
-    rememberIntro();
-    if (queuedFrame) cancelAnimationFrame(queuedFrame);
-    started = performance.now();
-    render(started);
+    } else if (t === end) fin += dt;
+    display(dt);
+    const still =
+      cursor.pulse > 0 ||
+      (cursor.over
+        ? cursor.alpha < 0.998 || Math.hypot(cursor.x - cursor.u, cursor.y - cursor.v) > 0.05
+        : cursor.alpha > 0.003);
+    if (playing || still || (!reduced.matches && t === end)) request();
+    else previous = 0;
   }
-
-  function aim(event) {
-    if (preference.matches || !world) return;
-    if (event.pointerType === 'touch' && event.type === 'pointermove' && !event.buttons) return;
-    clearTimeout(touchTimer);
-    const box = cover.getBoundingClientRect();
-    pointer.x = cap(event.clientX - box.left, 0, box.width);
-    pointer.y = cap(event.clientY - box.top, 0, box.height);
-    if (pointer.heat < 0.015) {
-      pointer.lightX = pointer.x;
-      pointer.lightY = pointer.y;
+  function layout() {
+    const box = stage.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    W = box.width;
+    H = box.height;
+    small = W <= 615;
+    CX = W / 2;
+    CY = H / 2;
+    S = Math.min(W, H);
+    A = small ? 0.537 : 0.849;
+    B = -Math.sqrt(1 - A * A);
+    for (const el of glass) {
+      const b = el.getBoundingClientRect();
+      el.anchorX = b.left - box.left;
+      el.sizeX = b.width;
     }
-    pointer.target = 1;
-    tick();
+    D = clamp(devicePixelRatio || 1, 1, 2);
+    gfx(field, W, H);
+    gfx(back, W, H);
+    createSky();
+    if (playing) {
+      renderBodies.resize();
+      buildParticles();
+      for (const s of targets) if (s.star) stars[s.ref].done = s.done;
+    } else for (const s of stars) s.done = 5;
+
+    cursor.x = cursor.u = CX;
+    cursor.y = cursor.v = CY;
+    ready = true;
+    previous = 0;
+    display(0.016);
+    request();
   }
-
-  function release() {
-    clearTimeout(touchTimer);
-    touchTimer = 0;
-    pointer.target = 0;
-    if (visible) tick();
+  function move(e) {
+    if (reduced.matches || !ready) return;
+    const b = stage.getBoundingClientRect();
+    cursor.x = clamp(e.clientX - b.left, 0, W);
+    cursor.y = clamp(e.clientY - b.top, 0, H);
+    if (!cursor.over) {
+      cursor.u = cursor.x;
+      cursor.v = cursor.y;
+    }
+    cursor.over = true;
+    stage.classList.add('guided');
+    request();
   }
-
-  skip.addEventListener('click', () => {
-    rememberIntro();
-    finish();
-    cover.querySelector('#nama')?.focus({ preventScroll: true });
+  function leave() {
+    clearTimeout(touchOff);
+    cursor.over = false;
+    cursor.down = false;
+    stage.classList.remove('guided');
+    request();
+  }
+  stage.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button > 0 || reduced.matches || e.target.closest('a,button')) return;
+    clearTimeout(touchOff);
+    move(e);
+    cursor.down = true;
+    cursor.px = cursor.x;
+    cursor.py = cursor.y;
+    cursor.pulse = t > 4.6 ? 1 : 0;
+    if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
   });
-  cover.addEventListener('focusin', (event) => {
-    if (event.target !== skip && (pending || started !== null)) {
-      rememberIntro();
-      finish();
-    }
+  stage.addEventListener('pointermove', move);
+  stage.addEventListener('pointerup', (e) => {
+    cursor.down = false;
+    if (e.pointerType !== 'mouse') touchOff = setTimeout(leave, 900);
+    else if (
+      e.clientX < stage.getBoundingClientRect().left ||
+      e.clientX > stage.getBoundingClientRect().right
+    )
+      leave();
   });
-  cover.addEventListener('pointermove', aim, { passive: true });
-  cover.addEventListener('pointerdown', aim, { passive: true });
-  cover.addEventListener('pointerleave', (event) => {
-    if (event.pointerType !== 'touch' || !touchTimer) release();
+  stage.addEventListener('pointercancel', leave);
+  stage.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse' && !cursor.down) leave();
   });
-  cover.addEventListener('pointercancel', release);
-  cover.addEventListener('pointerup', (event) => {
-    if (event.pointerType !== 'touch' || preference.matches) return;
-    // A quick tap often ends before the next frame. Let its reaction fade out visibly.
-    pointer.target = 1;
-    clearTimeout(touchTimer);
-    touchTimer = window.setTimeout(release, 210);
-    tick();
-  });
-  window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && (pending || started !== null)) {
-      const hadFocus = document.activeElement === skip;
-      rememberIntro();
-      finish();
-      if (hadFocus) cover.querySelector('#nama')?.focus({ preventScroll: true });
-    }
+  window.addEventListener('blur', leave);
+  skip.hidden = !playing;
+  skip.onclick = finish;
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && playing) finish();
   });
   window.addEventListener('hashchange', () => {
-    if (pending || started !== null) finish();
+    if (playing) finish();
   });
-  preference.addEventListener('change', () => {
-    if (preference.matches) finish();
-  });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (playing && window.scrollY > stage.clientHeight * 0.42) finish();
+    },
+    { passive: true },
+  );
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && (pending || started !== null)) finish();
+    previous = 0;
+    if (!document.hidden) request();
   });
-  if ('IntersectionObserver' in window) {
+  if ('IntersectionObserver' in window)
     new IntersectionObserver(
       ([entry]) => {
-        visible = entry.isIntersecting && entry.intersectionRatio >= 0.12;
-        if (!visible) {
-          if (pending || started !== null) finish();
-          pointer.target = 0;
-        } else {
-          tick();
-        }
+        visible = entry.isIntersecting;
+        previous = 0;
+        if (!visible && playing) finish();
+        else if (visible) request();
       },
-      { threshold: [0, 0.12] }
-    ).observe(cover);
+      { threshold: 0 },
+    ).observe(stage);
+  reduced.addEventListener('change', () => {
+    leave();
+    if (reduced.matches) finish();
+  });
+  new ResizeObserver(() => {
+    if (!ready) return;
+    const r = stage.getBoundingClientRect();
+    if (Math.abs(r.width - W) > 0.15 || Math.abs(r.height - H) > 0.15) layout();
+  }).observe(stage);
+
+  async function init() {
+    const timeout = setTimeout(() => {
+      if (playing) finish();
+    }, 7200);
+    try {
+      if (playing) {
+        terrain.src = stage.dataset.terrain;
+        await Promise.all([terrain.decode(), document.fonts.ready, $('.photo img').decode()]);
+        if (playing && shouldPlay()) {
+          makeShock();
+          setupRenderer();
+        } else finish();
+      } else finish();
+      layout();
+    } catch {
+      finish();
+      if (!ready) layout();
+    } finally {
+      clearTimeout(timeout);
+    }
   }
-  if ('ResizeObserver' in window) {
-    new ResizeObserver(() => {
-      const bounds = cover.getBoundingClientRect();
-      if (world && Math.abs(bounds.width - world.w) < 0.5 && Math.abs(bounds.height - world.h) < 0.5)
-        return;
-      makeWorld();
-      if (visible) tick();
-    }).observe(cover);
-  }
-  makeWorld();
-  // Claim the first frame only on a fresh visit. The unanimated cover stays available as fallback.
-  if (!preference.matches && !returningVisitor() && !location.hash && window.scrollY <= 96) play();
-  else render(performance.now());
-}
+  init();
+})();
