@@ -87,6 +87,27 @@ a:hover {
   border-color: var(--color-gold);
 }
 
+.external-arrow {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: 0.57em;
+  block-size: 0.57em;
+  border-block-start: 1px solid currentColor;
+  border-inline-end: 1px solid currentColor;
+}
+
+.external-arrow::after {
+  content: '';
+  position: absolute;
+  inset: -1px -1px auto auto;
+  inline-size: 0.7em;
+  block-size: 1px;
+  background: currentColor;
+  transform: rotate(-45deg);
+  transform-origin: right center;
+}
+
 .skip-link {
   position: absolute;
   inset: 1rem auto auto 1rem;

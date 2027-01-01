@@ -1,0 +1,89 @@
+---
+import publications from '../data/publications.json';
+import SectionHeading from './SectionHeading.astro';
+
+const paper = publications.find(({ id }) => id === 'paper-prioritas-anomali');
+const book = publications.find(({ id }) => id === 'transformasi-digital-iot-bab-3');
+---
+
+<section id="riset" class="content-width" aria-labelledby="judul-riset" data-reveal-group>
+  <SectionHeading id="judul-riset" primary="Riset" accent="& publikasi" reveal />
+  {paper && (
+    <article class="publication publication--paper" data-scroll-reveal="item">
+      <p class="publication__meta">
+        {paper.conference} <span aria-hidden="true">·</span> <time datetime={paper.conferenceDate}>10 September 2026</time>
+      </p>
+      <h3>{paper.title}</h3>
+      {paper.url && <a class="glass-control" href={paper.url}>Baca di {paper.provider} <span class="external-arrow" aria-hidden="true"></span></a>}
+    </article>
+  )}
+  <slot />
+  {book && (
+    <article class="publication" data-scroll-reveal="item">
+      <p class="publication__meta">Bab buku <span aria-hidden="true">·</span> {book.date}</p>
+      <h3>{book.title}</h3>
+      <p class="publication__role">{book.role}</p>
+      <details class="publication__chapter">
+        <summary>Lihat rincian Bab 3</summary>
+        <p>{book.chapterTitle}</p>
+        <p class="publication__publisher">{book.provider} <span aria-hidden="true">·</span> ISBN {book.isbn}</p>
+      </details>
+    </article>
+  )}
+</section>
+
+<style>
+  .publication {
+    display: grid;
+    justify-items: start;
+    gap: 0.65rem;
+    padding: clamp(1.05rem, 3.25vw, 2.4rem);
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: linear-gradient(125deg, #162338, var(--color-surface) 70%);
+    color: var(--color-soft);
+  }
+
+  .publication + .publication {
+    margin-block-start: 1rem;
+  }
+
+  .publication--paper {
+    border-inline-start: 2px solid var(--color-gold);
+  }
+
+  .publication__meta,
+  .publication__role {
+    color: var(--color-gold);
+    font-size: 0.86rem;
+  }
+
+  .publication__chapter {
+    max-inline-size: 60ch;
+  }
+
+  summary {
+    min-block-size: 44px;
+    padding-block: 0.55rem;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  summary:hover {
+    color: var(--color-gold);
+  }
+
+  .publication__publisher {
+    margin-block-start: 0.45rem;
+    font-size: 0.84rem;
+    overflow-wrap: anywhere;
+  }
+
+  h3 {
+    max-inline-size: 34ch;
+    color: var(--color-ink);
+    font-size: clamp(1.3rem, 3.3vw, 2.45rem);
+    letter-spacing: -0.036em;
+    line-height: 1.19;
+  }
+</style>

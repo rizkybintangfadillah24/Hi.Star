@@ -1,57 +1,26 @@
 ---
+import Ic2ieGallery from '../components/Ic2ieGallery.astro';
+import PracticePlaylists from '../components/PracticePlaylists.astro';
+import ProjectShowcase from '../components/ProjectShowcase.astro';
+import ResearchShowcase from '../components/ResearchShowcase.astro';
 import SectionHeading from '../components/SectionHeading.astro';
+import SkillMarquee from '../components/SkillMarquee.astro';
 import StaticCover from '../components/StaticCover.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import publications from '../data/publications.json';
-import practice from '../data/practice.json';
-
-const research = publications.find((entry) => entry.id === 'paper-prioritas-anomali');
-const practiceLink = practice[0];
 ---
 
 <BaseLayout title="Hi.Star · Rizky Bintang Fadillah" description="Portofolio Rizky Bintang Fadillah.">
   <StaticCover />
 
-  <main id="konten-utama" class="content-width" tabindex="-1">
-    <section id="proyek" aria-labelledby="judul-proyek" data-reveal-group>
-      <SectionHeading id="judul-proyek" primary="Yang saya" accent="bangun" reveal />
-      <div class="project-grid">
-        <div class="project-reveal" data-scroll-reveal="item" id="silar" tabindex="-1">
-          <article class="project">
-            <h3>SILAR</h3>
-            <p>Sistem untuk membantu menyusun draf laporan insiden.</p>
-          </article>
-        </div>
-        <div class="project-reveal" data-scroll-reveal="item" id="delta" tabindex="-1">
-          <article class="project">
-            <h3>DELTA</h3>
-            <p>Sistem yang menentukan durasi lampu hijau dari kepadatan lalu lintas.</p>
-          </article>
-        </div>
-      </div>
-    </section>
+  <main id="konten-utama" tabindex="-1">
+    <ProjectShowcase />
+    <SkillMarquee />
 
-    {research?.url && (
-      <section id="riset" aria-labelledby="judul-riset" data-reveal-group>
-        <SectionHeading id="judul-riset" primary="Riset" accent="terpilih" reveal />
-        <div class="entry" data-scroll-reveal="item">
-          <p class="entry__tag">{research.provider}</p>
-          <h3><a href={research.url}>{research.title}</a></h3>
-        </div>
-      </section>
-    )}
+    <ResearchShowcase><Ic2ieGallery /></ResearchShowcase>
 
-    {practiceLink?.url && (
-      <section id="praktik" aria-labelledby="judul-praktik" data-reveal-group>
-        <SectionHeading id="judul-praktik" primary="Praktik" accent="kuliah" reveal />
-        <div class="entry" data-scroll-reveal="item">
-          <p class="entry__tag">{practiceLink.provider}</p>
-          <h3><a href={practiceLink.url}>Lihat praktik kuliah</a></h3>
-        </div>
-      </section>
-    )}
+    <PracticePlaylists />
 
-    <section id="rekam-jejak" aria-labelledby="judul-rekam-jejak" data-reveal-group>
+    <section id="rekam-jejak" class="content-width" aria-labelledby="judul-rekam-jejak" data-reveal-group>
       <SectionHeading reveal id="judul-rekam-jejak" primary="Rekam" accent="jejak">
         <a slot="action" class="glass-control" href="#proyek-2026">Lihat pengalaman <span aria-hidden="true">↓</span></a>
       </SectionHeading>
@@ -61,7 +30,7 @@ const practiceLink = practice[0];
       </div>
     </section>
 
-    <section id="sertifikasi" aria-labelledby="judul-sertifikasi" data-reveal-group>
+    <section id="sertifikasi" class="content-width" aria-labelledby="judul-sertifikasi" data-reveal-group>
       <SectionHeading reveal id="judul-sertifikasi" primary="Sertifikasi" accent="kompetensi">
         <a slot="action" class="glass-control" href="#mtcna">Lihat kompetensi <span aria-hidden="true">↓</span></a>
       </SectionHeading>
@@ -71,7 +40,7 @@ const practiceLink = practice[0];
       </div>
     </section>
 
-    <section id="prestasi" aria-labelledby="judul-prestasi" data-reveal-group>
+    <section id="prestasi" class="content-width" aria-labelledby="judul-prestasi" data-reveal-group>
       <SectionHeading reveal id="judul-prestasi" primary="Prestasi" accent="& hak cipta">
         <a slot="action" class="glass-control" href="#kreanova">Lihat prestasi <span aria-hidden="true">↓</span></a>
       </SectionHeading>
@@ -97,43 +66,8 @@ const practiceLink = practice[0];
 </script>
 
 <style>
-  main section {
+  main :global(section) {
     padding-block-start: var(--section-space);
-  }
-
-  .project-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(0.8rem, 2.4vw, 1.8rem);
-  }
-
-  .project-reveal {
-    display: grid;
-    min-inline-size: 0;
-  }
-
-  .project {
-    padding: clamp(1.15rem, 3.6vw, 2.25rem);
-    border: 1px solid var(--color-line);
-    border-radius: 1rem;
-    background: var(--glass), #101824;
-  }
-
-  .project h3 {
-    margin: 0;
-    font-size: clamp(1.6rem, 4vw, 2.5rem);
-    letter-spacing: -0.035em;
-  }
-
-  .project p {
-    margin-block-end: 0;
-    color: var(--color-soft);
-  }
-
-  @media (max-width: 40rem) {
-    .project-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 
   .entry {

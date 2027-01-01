@@ -15,11 +15,11 @@ const socialLinks = ['linkedin', 'github', 'youtube'].flatMap((id) =>
   <canvas class="cover__canvas" data-incursion-canvas aria-hidden="true"></canvas>
   <SiteHeader />
   <div class="cover__intro" data-intro-text>
-    <p class="cover__greeting" lang="en">Hi, I’m</p>
+    <p class="cover__greeting">Halo, saya</p>
     <h1 id="nama" tabindex="-1"><span data-name-line>Rizky Bintang<span class="name-baseline" aria-hidden="true"></span></span>{' '}<em><span data-name-line>Fadillah<span class="name-baseline" aria-hidden="true"></span></span></em></h1>
-    <p class="cover__study" lang="en">
-      Internet Engineering Technology student<br />
-      at <span lang="id">Politeknik Negeri Lampung</span>
+    <p class="cover__study">
+      Mahasiswa Teknologi Rekayasa Internet di Politeknik Negeri Lampung<br />
+      yang berfokus pada <span lang="en">Computer Networking</span>, <span lang="en">Cloud</span>, IoT, dan Python.
     </p>
   </div>
 
@@ -141,6 +141,7 @@ const socialLinks = ['linkedin', 'github', 'youtube'].flatMap((id) =>
   }
 
   .cover__study {
+    max-inline-size: min(48.5cqw, 44rem);
     opacity: var(--support-on, 1);
     translate: 0 var(--support-drop, 0px);
     font-size: clamp(0.94rem, 1.61cqw, 1.35rem);
@@ -234,7 +235,7 @@ const socialLinks = ['linkedin', 'github', 'youtube'].flatMap((id) =>
     .cover {
       --cover-x: 50%;
       --cover-y: 63%;
-      min-block-size: 35rem;
+      min-block-size: 44rem;
       aspect-ratio: 430 / 718;
     }
 
@@ -249,8 +250,13 @@ const socialLinks = ['linkedin', 'github', 'youtube'].flatMap((id) =>
       margin-block: 0.19em 0.39em;
     }
 
+    .cover__study {
+      max-inline-size: 34rem;
+      margin-inline: auto;
+    }
+
     .cover__portrait {
-      inset-block-start: max(39.7%, 15.4rem);
+      inset-block-start: max(43%, 21rem);
       inset-inline-start: 17.55%;
       inline-size: 64.9%;
     }
