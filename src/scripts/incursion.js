@@ -48,7 +48,8 @@
     cold = '#b7dafa',
     white = '#fff3cd';
   const terrain = new Image();
-  let lastStill = 0,
+  let lightRange = 0,
+    lastStill = 0,
     W = 0,
     H = 0,
     S = 0,
@@ -946,7 +947,7 @@ void main(){
     light.style.opacity = clamp(arrival * 0.85 + gain * ph);
     light.style.transform =
       'translate(calc(-50% - ' +
-      px * W * (small ? 0.26 : 0.172) +
+      px * lightRange +
       'px),calc(-50% - ' +
       py * H * (small ? 0.09 : 0.15) +
       'px))';
@@ -1104,6 +1105,7 @@ void main(){
     W = box.width;
     H = box.height;
     small = W <= 615;
+    lightRange = small ? W * 0.26 : $('.orbit-content').clientWidth * 0.172;
     CX = W / 2;
     CY = H / 2;
     S = Math.min(W, H);

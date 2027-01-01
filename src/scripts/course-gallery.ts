@@ -237,6 +237,7 @@ search.oninput = () => {
 function setOpen(open: boolean, animate = true) {
   const h = holder.getBoundingClientRect().height;
   openMotion?.cancel();
+  holder.toggleAttribute('data-resizing', animate && !reduce.matches);
   toggle.setAttribute('aria-expanded', String(open));
   get('.action span').textContent = open ? 'Tutup galeri' : 'Buka galeri';
   if (open) {
@@ -245,7 +246,12 @@ function setOpen(open: boolean, animate = true) {
   }
   const finish = () => {
     holder.hidden = !open;
+    openMotion?.cancel();
     openMotion = undefined;
+    // Biarkan tata letak akhir tercetak dulu sebelum peramban memilih jangkar gulir.
+    requestAnimationFrame(() => {
+      if (!openMotion) holder.removeAttribute('data-resizing');
+    });
   };
   if (!animate || reduce.matches) {
     finish();
@@ -256,9 +262,11 @@ function setOpen(open: boolean, animate = true) {
       { height: h + 'px', opacity: open ? 0.1 : 1 },
       { height: (open ? holder.scrollHeight : 0) + 'px', opacity: open ? 1 : 0.1 },
     ],
-    { duration: 495, easing: 'cubic-bezier(.21,.74,.24,1)' },
+    { duration: 495, easing: 'cubic-bezier(.21,.74,.24,1)', fill: 'both' },
   );
-  openMotion.onfinish = finish;
+  openMotion.onfinish = (event) => {
+    if (event.target === openMotion) finish();
+  };
 }
 toggle.onclick = () => setOpen(toggle.getAttribute('aria-expanded') !== 'true');
 get('[data-search-box]').hidden = false;

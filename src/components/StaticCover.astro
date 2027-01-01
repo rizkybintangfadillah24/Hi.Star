@@ -28,18 +28,20 @@ const socialLinks = ['linkedin', 'github', 'youtube'].flatMap((id) =>
     <canvas class="planets" aria-hidden="true"></canvas>
     <canvas class="debris" aria-hidden="true"></canvas>
     <button type="button" class="glass skip-intro" data-incursion-skip hidden>Lewati intro</button>
-    <div class="photo">
-      <img src={portrait.src} width={portrait.width} height={portrait.height} alt="Rizky Bintang Fadillah" fetchpriority="high" draggable="false" />
+    <div class="orbit-content">
+      <div class="photo">
+        <img src={portrait.src} width={portrait.width} height={portrait.height} alt="Rizky Bintang Fadillah" fetchpriority="high" draggable="false" />
+      </div>
+      <SiteHeader />
+      <div class="type">
+        <p class="hi">Halo, saya</p>
+        <h1 id="nama" tabindex="-1"><span class="name">Rizky Bintang<i></i></span>{' '}<em><span class="name">Fadillah<i></i></span></em></h1>
+        <p class="study">Mahasiswa Teknologi Rekayasa Internet di Politeknik Negeri Lampung <span>yang berfokus pada <span lang="en">Computer Networking, Cloud</span>, IoT, dan Python.</span></p>
+      </div>
+      <nav class="social" aria-label="Profil Rizky Bintang Fadillah">
+        {socialLinks.map(({title,url})=><a href={url} target="_blank" rel="noopener noreferrer">{title} ↗</a>)}
+      </nav>
     </div>
-    <SiteHeader />
-    <div class="type">
-      <p class="hi">Halo, saya</p>
-      <h1 id="nama" tabindex="-1"><span class="name">Rizky Bintang<i></i></span>{' '}<em><span class="name">Fadillah<i></i></span></em></h1>
-      <p class="study">Mahasiswa Teknologi Rekayasa Internet di Politeknik Negeri Lampung <span>yang berfokus pada <span lang="en">Computer Networking, Cloud</span>, IoT, dan Python.</span></p>
-    </div>
-    <nav class="social" aria-label="Profil Rizky Bintang Fadillah">
-      {socialLinks.map(({title,url})=><a href={url} target="_blank" rel="noopener noreferrer">{title} ↗</a>)}
-    </nav>
     <div class="tail" aria-hidden="true"></div>
   </section>
 </div>
