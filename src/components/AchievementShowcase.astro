@@ -7,7 +7,7 @@ import SectionHeading from './SectionHeading.astro';
   <div class="prizes">
     {items.map(item=>
       <a class="prize" href={item.id==='hak-cipta-silar'?item.certificate?.document:item.image}
-        data-open-document data-proof-title={item.title} data-description={item.description}
+        data-open-document data-verification={item.verification} data-proof-title={item.title} data-description={item.description}
         data-secondary={item.id==='hak-cipta-silar'?undefined:item.certificate?.document}
         data-scroll-reveal="item" aria-haspopup="dialog">
         <b>{item.title}</b>{item.id==='hak-cipta-silar'?'Salah satu pencipta ·':item.provider} {item.date}

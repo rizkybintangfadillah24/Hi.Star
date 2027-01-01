@@ -29,7 +29,9 @@ const skills = [
       {[false,true].map(duplicate=>
         <div class="skillSet" aria-hidden={duplicate||undefined}>
           {skills.map(skill=><span class={skill.id}>
-            <img src={`/keahlian/${skill.id}.webp`} alt="" loading="lazy" decoding="async" />
+            <i class="skill-icon" aria-hidden="true">
+              <img src={`/keahlian/${skill.id}.svg`} alt="" decoding="async" />
+            </i>
             {skill.label}
           </span>)}
         </div>)}

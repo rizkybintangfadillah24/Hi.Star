@@ -29,6 +29,11 @@ let drag: {
 } | null = null;
 let suppress = false,
   openMotion: Animation | undefined;
+// Gunakan jarak yang sama untuk menggambar, menyeret dan menggeser dengan trackpad.
+const page = root.closest('.rb-page')!;
+function pitch(compact = page.clientWidth <= 615) {
+  return rail.clientWidth * (compact ? 0.62 : 0.344);
+}
 function render() {
   if (!tiles.length) return;
   const m = mod(Math.round(value));
@@ -47,7 +52,10 @@ function render() {
         240,
       );
   }
-  const unit = rail.clientWidth * (root.closest('.rb-page')!.clientWidth <= 615 ? 0.72 : 0.519);
+  const compact = page.clientWidth <= 615;
+  const spacing = pitch(compact);
+  const unit = spacing / 0.86;
+  const shrink = compact ? 0.15 : 0.24;
   for (const [i, tile] of tiles.entries()) {
     // Jarak terpendek pada galeri melingkar, termasuk di batas 31 → 1.
     const delta = mod(i - value + tiles.length / 2) - tiles.length / 2,
@@ -67,11 +75,11 @@ function render() {
       center = 1 - edge,
       fx = glow ? lx - 0.5 : 0,
       fy = glow ? ly - 0.5 : 0;
-    const x = delta * unit * 0.86,
+    const x = delta * spacing,
       y = unit * (-Math.min(1.6, d) * 0.045 + Math.sin(delta * 1.35) * bend * 0.05);
     const ry = -delta * 22 + center * fx * 17 + 11 * bend,
       rx = center * fy * -15 - 4 * bend;
-    tile.style.transform = `translate(-50%,-50%) translate3d(${x}px,${y}px,${-edge * unit * 0.12}px) rotateY(${ry}deg) rotateX(${rx}deg) rotateZ(${bend * 5 + delta * 2}deg) scale(${1 - 0.15 * edge})`;
+    tile.style.transform = `translate(-50%,-50%) translate3d(${x}px,${y}px,${-edge * unit * 0.12}px) rotateY(${ry}deg) rotateX(${rx}deg) rotateZ(${bend * 5 + delta * 2}deg) scale(${1 - shrink * edge})`;
     tile.style.zIndex = String(Math.round(100 - d * 40));
     tile.style.opacity = String((1 - 0.47 * edge) * clamp((1.84 - d) * 3));
     tile.style.setProperty('--glint', String(center * (glow ? 0.93 : 0.22)));
@@ -139,12 +147,11 @@ rail.onpointermove = (e) => {
       suppress = true;
     }
     if (drag.moved) {
-      const pitch = rail.clientWidth * (root.closest('.rb-page')!.clientWidth <= 615 ? 0.62 : 0.445);
       const speed = (e.clientX - drag.prev) / Math.max(8, e.timeStamp - drag.time);
       drag.velocity = drag.velocity * 0.45 + speed * 0.55;
       drag.time = e.timeStamp;
       drag.prev = e.clientX;
-      goal = drag.value - dx / pitch;
+      goal = drag.value - dx / pitch();
     }
   }
   const rect = tiles[active].getBoundingClientRect();
@@ -202,7 +209,7 @@ rail.addEventListener(
   (e) => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !e.shiftKey) return;
     e.preventDefault();
-    goal += (e.deltaX || e.deltaY) / Math.max(160, rail.clientWidth * 0.46);
+    goal += (e.deltaX || e.deltaY) / Math.max(160, pitch());
     request();
     clearTimeout(wheelEnd);
     wheelEnd = window.setTimeout(() => {
@@ -215,8 +222,66 @@ rail.addEventListener(
 const index = get<HTMLDetailsElement>('.index'),
   search = get<HTMLInputElement>('#kata-kunci');
 const groups = Array.from(index.querySelectorAll<HTMLDetailsElement>('[data-course-provider]'));
+// Pertahankan <details> native untuk keyboard, tanpa JavaScript, dan gerak terbatas.
+// Selesaikan animasi induk sebelum isi berubah (pencarian atau membuka penerbit).
+let folding: { node: HTMLDetailsElement; opening: boolean; finish: () => void } | undefined;
+function animateDetails(node: HTMLDetailsElement) {
+  const summary = node.querySelector('summary')!;
+  summary.addEventListener('click', (e) => {
+    if (e.defaultPrevented || reduce.matches || !node.animate) return;
+    e.preventDefault();
+    openMotion?.finish();
+    const previous = folding?.node === node ? folding : undefined;
+    if (!previous) folding?.finish();
+    const start = node.getBoundingClientRect().height;
+    const opening = !(previous?.opening ?? node.open);
+    previous?.finish();
+    node.setAttribute('data-resizing', '');
+    node.open = true;
+    const end = (opening ? node : summary).getBoundingClientRect().height;
+    const duration = node === index ? 400 : 320;
+    const easing = 'cubic-bezier(.24,.73,.22,1)';
+    const height = node.animate(
+      [{ height: start + 'px' }, { height: end + 'px' }],
+      { duration, easing, fill: 'both' },
+    );
+    const rows = node === index
+      ? [get('[data-search-box]'), ...groups]
+      : Array.from(node.querySelectorAll<HTMLElement>('.entry:not([hidden])'));
+    const effects = rows.filter(row => !row.hidden).map((row, i) =>
+      row.animate(
+        opening && !previous
+          ? [{ opacity: 0, translate: '0 7px' }, { opacity: 1, translate: '0 0' }]
+          : [{ opacity: 1 }, { opacity: opening ? 1 : 0 }],
+        { duration: duration * 0.58, delay: opening ? Math.min(i, 6) * 19 : 0, easing, fill: 'both' },
+      ),
+    );
+    const finish = () => {
+      if (folding?.finish !== finish) return;
+      folding = undefined;
+      node.open = opening;
+      height.cancel();
+      effects.forEach(effect => effect.cancel());
+      node.removeAttribute('data-resizing');
+    };
+    folding = { node, opening, finish };
+    height.onfinish = finish;
+  });
+}
+[index, ...groups].forEach(animateDetails);
+reduce.addEventListener('change', () => {
+  if (reduce.matches) {
+    folding?.finish();
+    openMotion?.finish();
+    bend = 0;
+    goal = Math.round(goal);
+    glow = false;
+    request();
+  }
+});
 let saved: boolean[] | null = null;
 search.oninput = () => {
+  folding?.finish();
   const needle = search.value.toLocaleLowerCase('id').trim();
   if (needle && !saved) saved = groups.map((g) => g.open);
   let total = 0;
@@ -235,6 +300,7 @@ search.oninput = () => {
   get('#jumlah-kursus').textContent = total ? total + ' kursus' : 'Kursus tidak ditemukan.';
 };
 function setOpen(open: boolean, animate = true) {
+  folding?.finish();
   const h = holder.getBoundingClientRect().height;
   openMotion?.cancel();
   holder.toggleAttribute('data-resizing', animate && !reduce.matches);

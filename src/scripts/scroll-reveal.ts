@@ -6,7 +6,23 @@ if (items.length && 'IntersectionObserver' in window && typeof Element.prototype
   const pending = new Set(items);
   const running = new Map<HTMLElement, Set<Animation>>();
   const headingTime = new WeakMap<Element, number>();
-  const stagger = 75;
+  let lastY = window.scrollY;
+  let lastTime = performance.now();
+  let quickUntil = 0;
+  window.addEventListener('scroll', () => {
+    const now = performance.now();
+    const distance = Math.abs(window.scrollY - lastY);
+    if (distance > 0.35 * innerHeight || distance / Math.max(8, now - lastTime) > 1.6) {
+      quickUntil = now + 150;
+      for (const set of running.values()) {
+        for (const animation of set) {
+          if (animation.playbackRate === 1) animation.updatePlaybackRate(2.5);
+        }
+      }
+    }
+    lastTime = now;
+    lastY = window.scrollY;
+  }, { passive: true });
   const easing = 'cubic-bezier(.21, .74, .24, 1)';
 
   function animate(item: HTMLElement, part: HTMLElement, frames: Keyframe[], duration: number, delay = 0) {
@@ -35,6 +51,8 @@ if (items.length && 'IntersectionObserver' in window && typeof Element.prototype
       .sort((a, b) => (order.get(a.target) ?? 0) - (order.get(b.target) ?? 0));
 
     const now = performance.now();
+    // Saat menggulir cepat, hilangkan antrean agar konten segera terbaca.
+    const quick = now < quickUntil;
     const groupPositions = new Map<Element, number>();
     for (const { target } of visible) {
       pending.delete(target);
@@ -47,21 +65,25 @@ if (items.length && 'IntersectionObserver' in window && typeof Element.prototype
         if (title) animate(target, title, [
           { opacity: 0.25, translate: "0 13px" },
           { opacity: 1, translate: '0 0' },
-        ], 610);
-        if (line) animate(target, line, [{ scale: '0.08 1' }, { scale: '1 1' }], 820, stagger);
+        ], quick ? 300 : 850);
+        if (line) animate(target, line, [{ scale: '0.08 1' }, { scale: '1 1' }], quick ? 390 : 1100, quick ? 0 : 90);
         headingTime.set(group, now);
         continue;
       }
 
       const position = groupPositions.get(group) ?? 0;
       groupPositions.set(group, position + 1);
-      const headingGap = Math.max(0, 140 - (now - (headingTime.get(group) ?? -Infinity)));
+      const headingGap = Math.max(0, 160 - (now - (headingTime.get(group) ?? -Infinity)));
+      const project = target.matches('.project');
+      const duration = project ? 900 : target.matches('.feature, .icCard') ? 850
+        : target.matches('.event') ? 750 : 800;
+      const delay = headingGap + Math.min(position, 2) * (project ? 150 : 95);
       animate(target, target, [
         { opacity: 0.42, translate: '0 14px' },
         { opacity: 1, translate: '0 0' },
-      ], 630, headingGap + Math.min(position, 2) * 49);
+      ], quick ? 320 : duration, quick ? 0 : delay);
     }
-  }, { rootMargin: '0px 0px -6px 0px' });
+  }, { rootMargin: '0px 0px 36px 0px' });
 
   function exposeHash(hash: string) {
     if (!hash || hash === '#') return;
