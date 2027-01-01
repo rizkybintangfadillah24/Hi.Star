@@ -19,7 +19,12 @@ const year = new Date().getUTCFullYear();
     <a class="glass circle" href="#sampul" aria-label="Kembali ke atas"><Icon name="up"/></a>
   </SectionHeading>
   <div class="footerGrid" data-scroll-reveal="item">
-    <div class="footProfile"><b>Rizky Bintang Fadillah</b><span>Teknologi Rekayasa Internet</span><span>Politeknik Negeri Lampung</span></div>
+    <div class="footProfile">
+      <span class="mark" aria-hidden="true">RBF<span>✦</span></span>
+      <b>Rizky Bintang Fadillah</b>
+      <span>Teknologi Rekayasa Internet</span>
+      <span>Politeknik Negeri Lampung</span>
+    </div>
     <nav class="footMenu" aria-label="Jelajahi">
       <h3>Jelajahi</h3>{links.map(l=><a href={l.href}>{l.label}</a>)}
     </nav>
@@ -32,5 +37,5 @@ const year = new Date().getUTCFullYear();
       </div>
     </nav>}
   </div>
-  <div class="closing"><span class="mark" aria-hidden="true">RBF<span>✦</span></span><small>© {year} Rizky Bintang Fadillah</small></div>
+  <div class="closing"><small>© {year} Rizky Bintang Fadillah</small></div>
 </footer>

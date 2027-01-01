@@ -107,11 +107,6 @@
 .flow .story {
   padding-top: min(4.3cqw, 52px);
 }
-.story .track,
-.story .sectionHead {
-  max-width: 1056px;
-  margin-inline: auto;
-}
 .flow .awards {
   padding-bottom: 7cqw;
 }
@@ -162,7 +157,7 @@
 }
 .chapter {
   display: grid;
-  grid-template-columns: 20.5% minmax(0, 1fr);
+  grid-template-columns: min(20.5%, 128px) minmax(0, 1fr);
   gap: min(2.28cqw, 27px);
 }
 .chapter + .chapter {
@@ -260,7 +255,7 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: 36%;
+  width: min(36%, 380px);
   pointer-events: none;
   transition: opacity 0.27s;
 }
@@ -742,9 +737,7 @@
 .skillLine {
   animation: rbfDrift 52s linear infinite;
 }
-.skillRail:hover .skillLine {
-  animation-play-state: paused;
-}
+
 @keyframes rbfDrift {
   to {
     transform: translateX(-50%);
@@ -814,6 +807,115 @@
   .skillSet span:hover img {
     transform: translateY(-3px);
   }
+}
+/* Daftar lengkap memakai aset dan warna sorot yang sama dengan rel. */
+html:has(.skillDialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  scroll-behavior: auto;
+}
+.skillDialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(790px, 94vw);
+  max-width: none;
+  max-height: min(90vh, 840px);
+  max-height: min(90dvh, 840px);
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  border: 1px solid #b7d7ff40;
+  border-radius: clamp(18px, 2.5vw, 28px);
+  background:
+    radial-gradient(ellipse 70% 100% at 100% 0, #375b8752, transparent 80%),
+    linear-gradient(135deg, #142036f5, #0a101eeb 66%, #0e1829f2);
+  backdrop-filter: blur(22px);
+  box-shadow: inset 0 1px #d8eeff26, 0 32px 95px #0009;
+}
+.skillDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.skillDialog::backdrop {
+  background: #020610bd;
+  backdrop-filter: blur(5px);
+}
+.skillDialog .sectionHead {
+  flex: none;
+  margin: 0;
+  gap: clamp(12px, 2.6vw, 26px);
+  padding: clamp(15px, 3.5vw, 28px) clamp(18px, 4vw, 34px) 0;
+}
+.skillDialog .sectionHead h2 {
+  font-size: clamp(25px, 4.5vw, 35px);
+}
+.skillDialog .circle {
+  flex: none;
+}
+.skillDialog .circle:is(:hover, :focus-visible) {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.skillGrid {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 10px clamp(10px, 2.5vw, 28px) clamp(18px, 3vw, 32px);
+}
+.skillGrid .skillSet {
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.skillGrid .skillSet > span {
+  width: 20%;
+  padding: 22px 0 16px;
+  font-size: 15px;
+  gap: 13px;
+}
+.skillGrid .skill-icon {
+  --size: clamp(38px, 6vw, 50px);
+}
+@media (max-width: 615px) {
+  .skillGrid {
+    padding-inline: 6px;
+  }
+  .skillGrid .skillSet > span {
+    width: calc(100% / 3);
+    padding: 14px 0 12px;
+    font-size: clamp(12px, 3.4vw, 14px);
+    gap: 10px;
+  }
+  .skillGrid .skill-icon {
+    --size: clamp(34px, 9.6vw, 44px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skillDialog[open] {
+    animation: skills-in 330ms cubic-bezier(.18,.77,.26,1);
+  }
+  .skillDialog[open]::backdrop {
+    animation: dim 260ms both;
+  }
+  .skillDialog[open] .skillSet > span {
+    animation: skills-item 340ms cubic-bezier(.21,.74,.24,1) calc(75ms + var(--order) * 28ms) backwards;
+  }
+  .skillDialog[open][data-closing] {
+    animation: skills-out 185ms ease-in both;
+  }
+  .skillDialog[data-closing]::backdrop {
+    animation: undim 185ms both;
+  }
+}
+@keyframes skills-in {
+  from { opacity: 0; transform: translateY(12px) scale(.965); }
+}
+@keyframes skills-item {
+  from { opacity: 0; transform: translateY(9px); }
+}
+@keyframes skills-out {
+  to { opacity: 0; transform: translateY(6px) scale(.98); }
 }
 .publication {
   display: flex;
@@ -1086,8 +1188,14 @@ html:has(.chapterBook[data-resizing], #lessons[data-resizing], #lessons [data-re
   color: var(--ink);
   margin-bottom: 12px;
 }
-.footProfile span {
+.footProfile > span {
   display: block;
+}
+.footProfile .mark {
+  width: fit-content;
+  margin-bottom: 12px;
+  color: var(--ink);
+  font: clamp(24px, 2.2cqw, 28px)/1 var(--bold);
 }
 .footerGrid h3 {
   font: clamp(15px, 1.9cqw, 19px)/1.3 var(--bold);
@@ -1117,9 +1225,6 @@ html:has(.chapterBook[data-resizing], #lessons[data-resizing], #lessons [data-re
   margin-top: 3.8cqw;
   border-top: 1px solid var(--rim);
   padding-top: 2.6cqw;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
 }
 .closing small {
   color: var(--soft);
@@ -1608,14 +1713,23 @@ summary:hover {
 .toolsBand .skillLine {
   animation-play-state: paused;
 }
-.toolsBand[data-animated][data-visible]:not([data-paused]) .skillRail:not(:hover) .skillLine {
+.toolsBand[data-animated][data-visible] .skillLine {
   animation-play-state: running;
+}
+.toolsBand:has(.skillDialog[open]) .skillLine,
+.toolsBand .skillRail[data-held] .skillLine {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  .toolsBand[data-animated][data-visible] .skillRail:hover .skillLine {
+    animation-play-state: paused;
+  }
 }
 .toolsBand:not([data-animated]) .skillRail {
   mask-image: none;
 }
 .toolsBand:not([data-animated]) .skillLine,
-.toolsBand:not([data-animated]) .skillSet {
+.toolsBand:not([data-animated]) .skillRail .skillSet {
   width: 100%;
   flex-wrap: wrap;
   justify-content: center;
@@ -1803,17 +1917,6 @@ button.courses:disabled .action {
 }
 .footerGrid:not(:has(.contacts)) {
   grid-template-columns: 1.5fr 1fr;
-}
-.closing {
-  gap: 12px;
-}
-.closing small {
-  text-align: right;
-}
-@media (hover: none) {
-  .toolsBand[data-animated][data-visible]:not([data-paused]) .skillRail .skillLine {
-    animation-play-state: running;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .rb-page * {

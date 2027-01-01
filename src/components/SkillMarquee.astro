@@ -1,66 +1,101 @@
 ---
+import Icon from './Icon.astro';
 import SectionHeading from './SectionHeading.astro';
-
-const skills = [
-  { id: 'python', label: 'Python' },
-  { id: 'mikrotik', label: 'MikroTik' },
-  { id: 'cisco', label: 'Cisco' },
-  { id: 'vue', label: 'Vue.js' },
-  { id: 'n8n', label: 'n8n' },
-  { id: 'git', label: 'Git' },
-  { id: 'github', label: 'GitHub' },
-  { id: 'docker', label: 'Docker' },
-  { id: 'postgresql', label: 'PostgreSQL' },
-  { id: 'aws', label: 'AWS' },
-  { id: 'django', label: 'Django + DRF' },
-  { id: 'html', label: 'HTML' },
-  { id: 'css', label: 'CSS' },
-  { id: 'javascript', label: 'JavaScript' },
-];
+import SkillSet from './SkillSet.astro';
 ---
-
 
 <section id="keahlian" class="toolsBand" aria-labelledby="judul-keahlian" data-reveal-group data-skill-marquee>
   <SectionHeading id="judul-keahlian" primary="Keahlian" accent="teknis">
-    <button class="glass demo" type="button" data-skill-toggle hidden>Jeda animasi</button>
+    <button class="glass demo" type="button" data-all-skills aria-label="Lihat semua keahlian teknis"
+      aria-haspopup="dialog" aria-controls="semua-keahlian" hidden>
+      Lihat semua <Icon name="out" />
+    </button>
   </SectionHeading>
   <div class="skillRail" data-scroll-reveal="item">
     <div class="skillLine">
-      {[false,true].map(duplicate=>
-        <div class="skillSet" aria-hidden={duplicate||undefined}>
-          {skills.map(skill=><span class={skill.id}>
-            <i class="skill-icon" aria-hidden="true">
-              <img src={`/keahlian/${skill.id}.svg`} alt="" decoding="async" />
-            </i>
-            {skill.label}
-          </span>)}
-        </div>)}
+      <SkillSet />
+      <SkillSet duplicate />
     </div>
   </div>
+  <dialog id="semua-keahlian" class="skillDialog" aria-labelledby="judul-semua-keahlian">
+    <div class="sectionHead">
+      <h2 id="judul-semua-keahlian">Keahlian <em>teknis</em></h2>
+      <span class="rule" aria-hidden="true"></span>
+      <button class="glass circle" type="button" aria-label="Tutup daftar keahlian" autofocus>
+        <Icon name="close" />
+      </button>
+    </div>
+    <div class="skillGrid">
+      <SkillSet grid />
+    </div>
+  </dialog>
 </section>
 
 <script>
-  const marquee = document.querySelector<HTMLElement>('[data-skill-marquee]');
-  const toggle = marquee?.querySelector<HTMLButtonElement>('[data-skill-toggle]');
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const band = document.querySelector<HTMLElement>('[data-skill-marquee]')!;
+  const rail = band.querySelector<HTMLElement>('.skillRail')!;
+  const trigger = band.querySelector<HTMLButtonElement>('[data-all-skills]')!;
+  const dialog = band.querySelector<HTMLDialogElement>('.skillDialog')!;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (marquee && toggle && 'IntersectionObserver' in window) {
-    let paused = false;
-    const observer = new IntersectionObserver(([entry]) => {
-      marquee.toggleAttribute('data-visible', entry.isIntersecting);
+  // Tanpa dukungan dialog atau JavaScript, semua logo tetap terlihat di halaman.
+  if (typeof dialog.showModal === 'function') {
+    trigger.hidden = false;
+    if ('IntersectionObserver' in window) {
+      const syncMotion = () => band.toggleAttribute('data-animated', !motion.matches);
+      syncMotion();
+      motion.addEventListener('change', syncMotion);
+      new IntersectionObserver(([entry]) => {
+        band.toggleAttribute('data-visible', entry.isIntersecting);
+      }).observe(rail);
+    }
+
+    // Tahan untuk membaca satu logo. Gulir vertikal tetap ditangani browser.
+    rail.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' || !e.isPrimary) return;
+      rail.setPointerCapture(e.pointerId);
+      rail.setAttribute('data-held', '');
     });
-    const syncMotion = () => {
-      marquee.toggleAttribute('data-animated', !motion.matches);
-      toggle.hidden = motion.matches;
-    };
-    toggle.addEventListener('click', () => {
-      paused = !paused;
-      marquee.toggleAttribute('data-paused', paused);
-      toggle.textContent = paused ? 'Putar animasi' : 'Jeda animasi';
+    rail.addEventListener('lostpointercapture', e => {
+      if (e.isPrimary) rail.removeAttribute('data-held');
     });
-    syncMotion();
-    motion.addEventListener('change', syncMotion);
-    const viewport = marquee.querySelector('.skillRail');
-    if (viewport) observer.observe(viewport);
+
+    trigger.addEventListener('click', () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      dialog.querySelector('.skillGrid')!.scrollTop = 0;
+    });
+
+    function dismiss() {
+      if (!dialog.open || dialog.hasAttribute('data-closing')) return;
+      dialog.setAttribute('data-closing', '');
+      const exit = dialog.getAnimations().find(a => a instanceof CSSAnimation && a.animationName === 'skills-out');
+      if (exit) exit.finished.then(() => dialog.close(), () => dialog.close());
+      else dialog.close();
+    }
+    dialog.querySelector('button')!.addEventListener('click', dismiss);
+    dialog.addEventListener('cancel', e => {
+      e.preventDefault();
+      dismiss();
+    });
+    dialog.addEventListener('close', () => {
+      dialog.removeAttribute('data-closing');
+      trigger.focus({ preventScroll: true });
+    });
+
+    // Lepas setelah menyeret dari isi dialog tidak dianggap sebagai klik di latar.
+    function outside(e: PointerEvent) {
+      const b = dialog.getBoundingClientRect();
+      return e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom;
+    }
+    let press: number | undefined;
+    dialog.addEventListener('pointerdown', e => {
+      press = e.button === 0 && outside(e) ? e.pointerId : undefined;
+    });
+    dialog.addEventListener('pointercancel', () => { press = undefined; });
+    dialog.addEventListener('pointerup', e => {
+      if (e.pointerId === press && outside(e)) dismiss();
+      press = undefined;
+    });
   }
 </script>
