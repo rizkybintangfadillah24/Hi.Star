@@ -1,0 +1,54 @@
+---
+import achievements from '../data/achievements.json';
+import DocumentViewer from './DocumentViewer.astro';
+import SectionHeading from './SectionHeading.astro';
+---
+
+<section id="prestasi" class="content-width" aria-labelledby="judul-prestasi" data-reveal-group>
+  <SectionHeading reveal id="judul-prestasi" primary="Prestasi" accent="& hak cipta" />
+  <div class="achievements">
+    {achievements.map((item) => (
+      <article id={item.id === 'kreanova-bang-radin-2025' ? 'kreanova' : item.id} class="achievement"
+        data-scroll-reveal="item" tabindex="-1">
+        <figure data-proof-poster><img src={item.image} alt={item.imageAlt} loading="lazy" decoding="async" /></figure>
+        <div class="achievement__body">
+          <p class="achievement__event">{item.provider} · {item.date}</p>
+          <h3>{item.title}</h3>
+          <p>{item.description}</p>
+          {item.certificate && <a class="glass-control" href={item.certificate.document}
+            data-open-document="bukti-prestasi" data-proof-title={`${item.title} · ${item.provider}`}
+            aria-label={`Lihat bukti ${item.title} ${item.provider}`} aria-haspopup="dialog">Lihat bukti</a>}
+        </div>
+      </article>
+    ))}
+  </div>
+  <DocumentViewer id="bukti-prestasi" />
+</section>
+
+<style>
+  .achievements { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.8rem, 2.4vw, 1.4rem); }
+  .achievement {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow: hidden;
+    border: 1px solid #97b4db5c;
+    border-radius: 1rem;
+    background: var(--glass), var(--color-surface);
+  }
+  figure {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    margin: 0.58rem 0.58rem 0;
+    overflow: hidden;
+    border-radius: 0.55rem;
+    background: #080f1a;
+  }
+  figure img { display: block; inline-size: 100%; block-size: 100%; min-block-size: 0; object-fit: contain; }
+  .achievement__body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 0.52rem; padding: 0.92rem 1rem 1.05rem; color: var(--color-soft); }
+  .achievement__event { color: var(--color-gold); font-size: 0.81rem; }
+  h3 { color: var(--color-ink); font-size: clamp(1.22rem, 2.5vw, 1.75rem); line-height: 1.16; }
+  .achievement__body a { margin-block-start: auto; }
+  @media (max-width: 47rem) { .achievements { grid-template-columns: minmax(0, 1fr); } }
+</style>

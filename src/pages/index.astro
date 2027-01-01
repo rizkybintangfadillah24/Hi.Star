@@ -1,4 +1,5 @@
 ---
+import AchievementShowcase from '../components/AchievementShowcase.astro';
 import CourseSummary from '../components/CourseSummary.astro';
 import CompetencyShowcase from '../components/CompetencyShowcase.astro';
 import ExperienceTimeline from '../components/ExperienceTimeline.astro';
@@ -28,15 +29,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <CompetencyShowcase />
     <CourseSummary />
 
-    <section id="prestasi" class="content-width" aria-labelledby="judul-prestasi" data-reveal-group>
-      <SectionHeading reveal id="judul-prestasi" primary="Prestasi" accent="& hak cipta">
-        <a slot="action" class="glass-control" href="#kreanova">Lihat prestasi <span aria-hidden="true">↓</span></a>
-      </SectionHeading>
-      <div id="kreanova" class="entry" data-scroll-reveal="item" tabindex="-1">
-        <p class="entry__tag">KREANOVA Bang Radin 2025</p>
-        <h3>Juara Harapan 3</h3>
-      </div>
-    </section>
+    <AchievementShowcase />
   </main>
 
   <footer class="footer content-width" data-reveal-group>
@@ -56,23 +49,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <style>
   main > :global(section) {
     padding-block-start: var(--section-space);
-  }
-
-  .entry {
-    padding: 0.75rem clamp(0.85rem, 2vw, 1.5rem);
-    border-inline-start: 1px solid var(--color-line);
-  }
-
-  .entry__tag {
-    color: var(--color-gold);
-    font-size: 0.8rem;
-  }
-
-  .entry h3 {
-    margin-block-start: 0.3rem;
-    color: var(--color-ink);
-    font-size: clamp(1.06rem, 2vw, 1.4rem);
-    line-height: 1.35;
   }
 
   .footer {

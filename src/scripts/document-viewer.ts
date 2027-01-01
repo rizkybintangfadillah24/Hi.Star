@@ -20,7 +20,10 @@ for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-documen
   let preview: HTMLImageElement | HTMLIFrameElement | null = null;
   let closing = false;
   let flight: Animation | null = null;
-  const source = () => trigger?.querySelector<HTMLElement>('[data-proof-poster]') ?? trigger;
+  let position: { x: number; y: number; track: HTMLElement | null; left: number } | null = null;
+  const source = () => trigger?.querySelector<HTMLElement>('[data-proof-poster]')
+    ?? trigger?.closest('article')?.querySelector<HTMLElement>('[data-proof-poster]')
+    ?? trigger;
 
   const close = () => {
     if (closing || !dialog.open) return;
@@ -40,6 +43,8 @@ for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-documen
 
   const open = (link: HTMLAnchorElement) => {
     trigger = link;
+    const track = link.closest<HTMLElement>('[data-gallery-track]');
+    position = { x: scrollX, y: scrollY, track, left: track?.scrollLeft ?? 0 };
     const name = link.dataset.proofTitle ?? 'Dokumen';
     title.textContent = name;
     error.hidden = true;
@@ -93,6 +98,15 @@ for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-documen
     preview = null;
     closing = false;
     trigger?.focus({ preventScroll: true });
+    if (position) {
+      if (position.track && position.track.scrollLeft !== position.left) {
+        position.track.scrollTo({ left: position.left, behavior: 'instant' });
+      }
+      if (scrollX !== position.x || scrollY !== position.y) {
+        window.scrollTo({ left: position.x, top: position.y, behavior: 'instant' });
+      }
+    }
+    position = null;
     trigger = null;
   });
 }
