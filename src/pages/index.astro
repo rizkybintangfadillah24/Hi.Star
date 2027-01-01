@@ -1,4 +1,5 @@
 ---
+import ExperienceTimeline from '../components/ExperienceTimeline.astro';
 import Ic2ieGallery from '../components/Ic2ieGallery.astro';
 import PracticePlaylists from '../components/PracticePlaylists.astro';
 import ProjectShowcase from '../components/ProjectShowcase.astro';
@@ -20,15 +21,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <PracticePlaylists />
 
-    <section id="rekam-jejak" class="content-width" aria-labelledby="judul-rekam-jejak" data-reveal-group>
-      <SectionHeading reveal id="judul-rekam-jejak" primary="Rekam" accent="jejak">
-        <a slot="action" class="glass-control" href="#proyek-2026">Lihat pengalaman <span aria-hidden="true">↓</span></a>
-      </SectionHeading>
-      <div id="proyek-2026" class="entry" data-scroll-reveal="item" tabindex="-1">
-        <p class="entry__tag">2026</p>
-        <h3>Pengembangan SILAR dan DELTA</h3>
-      </div>
-    </section>
+    <ExperienceTimeline />
 
     <section id="sertifikasi" class="content-width" aria-labelledby="judul-sertifikasi" data-reveal-group>
       <SectionHeading reveal id="judul-sertifikasi" primary="Sertifikasi" accent="kompetensi">
@@ -66,7 +59,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </script>
 
 <style>
-  main :global(section) {
+  main > :global(section) {
     padding-block-start: var(--section-space);
   }
 
