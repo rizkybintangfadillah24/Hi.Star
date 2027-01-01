@@ -1,0 +1,116 @@
+---
+import catalog from '../data/courses.json';
+import { dateLabel } from '../lib/date-label';
+
+interface Props { viewer: string }
+const { viewer } = Astro.props;
+const proofs = catalog.filter(({ certificate }) => certificate !== null);
+---
+
+{proofs.length > 0 && (
+  <section class="gallery" aria-labelledby="judul-galeri-kursus" data-course-gallery>
+    <header>
+      <h2 id="judul-galeri-kursus">Galeri sertifikat</h2>
+      <div class="gallery__steps" data-gallery-controls hidden>
+        <button class="glass-control" type="button" data-gallery-step="-1" aria-label="Sertifikat galeri sebelumnya">←</button>
+        <span data-gallery-index>1 / {proofs.length}</span>
+        <button class="glass-control" type="button" data-gallery-step="1" aria-label="Sertifikat galeri berikutnya">→</button>
+      </div>
+    </header>
+    <div class="gallery__track" data-gallery-track tabindex="0" aria-label="Geser galeri sertifikat">
+      {proofs.map(({ title, provider, date, certificate }) => certificate && (
+        <a class="gallery__card" href={certificate.document} data-gallery-card data-open-document={viewer}
+          data-proof-title={title} aria-haspopup="dialog" draggable="false">
+          <span class="gallery__surface">
+            <span class="gallery__image" data-proof-poster>
+              <img src={certificate.thumbnail} alt="" width="440" height="311" loading="lazy" decoding="async" draggable="false" />
+            </span>
+            <span class="gallery__caption"><strong>{title}</strong><small>{provider}{date && <> · {dateLabel(date)}</>}</small></span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+
+<script>
+  import '../scripts/course-gallery';
+</script>
+
+<style>
+  .gallery {
+    min-inline-size: 0;
+    margin-block-start: 1.8rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1.1rem;
+    background: radial-gradient(ellipse at 50% 0%, #283c5e69, transparent 75%), #0c1320;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding: 0.95rem clamp(0.8rem, 3vw, 1.6rem) 0.6rem;
+  }
+  h2 { font-size: clamp(1.15rem, 3vw, 1.65rem); }
+  .gallery__steps { display: flex; gap: 0.4rem; align-items: center; color: var(--color-soft); font-size: 0.83rem; }
+  .gallery__steps[hidden] { display: none; }
+  button { inline-size: 44px; padding: 0; cursor: pointer; color: var(--color-ink); font-size: 1.1rem; }
+  button:disabled { opacity: 0.43; cursor: default; }
+  .gallery__track {
+    --card-width: min(78%, 24rem);
+    display: flex;
+    align-items: stretch;
+    gap: clamp(0.8rem, 3vw, 1.5rem);
+    padding: 0.65rem calc((100% - var(--card-width)) / 2) 1.25rem;
+    min-inline-size: 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: #5b759b #101a29;
+    perspective: 800px;
+    position: relative;
+  }
+  .gallery__track[data-dragging] { scroll-snap-type: none; cursor: grabbing; }
+  .gallery__card {
+    display: flex;
+    flex: 0 0 min(80vw, 24rem);
+    max-inline-size: min(76vw, 24rem);
+    min-inline-size: 0;
+    scroll-snap-align: center;
+    color: var(--color-ink);
+    text-decoration: none;
+    user-select: none;
+  }
+  .gallery__surface {
+    display: grid;
+    align-content: start;
+    width: 100%;
+    gap: 0.62rem;
+    overflow: hidden;
+    padding: 0.56rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.82rem;
+    background: var(--glass), #121d31;
+    transform: perspective(780px) rotateY(var(--bend, 0deg)) translateY(var(--lift, 0px));
+    transition: border-color 240ms ease;
+  }
+  .gallery__card[data-current] .gallery__surface,
+  .gallery__card:hover .gallery__surface { border-color: #c6ad80a9; }
+  .gallery__card:hover .gallery__surface {
+    background: radial-gradient(ellipse at var(--glint-x, 50%) var(--glint-y, 50%), #c9dcff58, transparent 67%), #142036;
+  }
+  .gallery__image { overflow: hidden; border-radius: 0.5rem; }
+  img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 440 / 311; object-fit: contain; background: #090f1c; }
+  .gallery__caption { display: grid; gap: 0.2rem; min-inline-size: 0; padding: 0.08rem 0.2rem 0.22rem; line-height: 1.22; }
+  .gallery__caption strong { font-size: clamp(0.92rem, 2.4vw, 1.12rem); }
+  .gallery__caption small { color: var(--color-soft); font-size: 0.82rem; }
+  @media (max-width: 36rem) {
+    .gallery__track { padding-inline: 0.8rem; scroll-padding-inline: 0.8rem; }
+    .gallery__card { flex-basis: 80%; scroll-snap-align: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery__surface { transform: none; transition: none; }
+  }
+</style>

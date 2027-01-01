@@ -1,16 +1,87 @@
 [
   {
+    "id": "kursus-network-fundamental",
+    "title": "Network Fundamental",
+    "provider": "Aguna Course",
+    "date": "2024-10-07",
+    "certificate": null
+  },
+  {
+    "id": "kursus-virtual-machine-fundamental",
+    "title": "Virtual Machine Fundamental",
+    "provider": "Aguna Course",
+    "date": "2024-09-30",
+    "certificate": null
+  },
+  {
+    "id": "kursus-aws-academy-graduate-cloud-foundations",
+    "title": "AWS Academy Graduate – Cloud Foundations",
+    "provider": "AWS Academy",
+    "date": "2026-11-16",
+    "certificate": null
+  },
+  {
+    "id": "kursus-ccna-introduction-to-networks",
+    "title": "CCNA: Introduction to Networks",
+    "provider": "Cisco Networking Academy",
+    "date": "2025-07-30",
+    "certificate": null
+  },
+  {
+    "id": "kursus-ccna-switching-routing-and-wireless-essentials",
+    "title": "CCNA: Switching, Routing, and Wireless Essentials",
+    "provider": "Cisco Networking Academy",
+    "date": "2026-01-19",
+    "certificate": null
+  },
+  {
+    "id": "kursus-digital-awareness",
+    "title": "Digital Awareness",
+    "provider": "Cisco Networking Academy",
+    "date": "2026-12-20",
+    "certificate": null
+  },
+  {
     "id": "kursus-exploring-networking-with-cisco-packet-tracer",
     "title": "Exploring Networking with Cisco Packet Tracer",
     "provider": "Cisco Networking Academy",
     "date": "2024-10-18",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/exploring-networking-with-cisco-packet-tracer.webp",
+      "thumbnail": "/bukti/kursus/exploring-networking-with-cisco-packet-tracer-thumb.webp"
+    }
   },
   {
     "id": "kursus-getting-started-with-cisco-packet-tracer",
     "title": "Getting Started with Cisco Packet Tracer",
     "provider": "Cisco Networking Academy",
     "date": "2024-10-12",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/getting-started-with-cisco-packet-tracer.webp",
+      "thumbnail": "/bukti/kursus/getting-started-with-cisco-packet-tracer-thumb.webp"
+    }
+  },
+  {
+    "id": "kursus-html-essentials",
+    "title": "HTML Essentials",
+    "provider": "Cisco Networking Academy",
+    "date": "2026-07-22",
+    "certificate": null
+  },
+  {
+    "id": "kursus-introduction-to-modern-ai",
+    "title": "Introduction to Modern AI",
+    "provider": "Cisco Networking Academy",
+    "date": "2026-07-22",
+    "certificate": null
+  },
+  {
+    "id": "kursus-linux-essentials",
+    "title": "Linux Essentials",
+    "provider": "Cisco Networking Academy",
+    "date": "2025-08-01",
     "certificate": null
   },
   {
@@ -18,27 +89,57 @@
     "title": "Guide to Learn Python with AI",
     "provider": "DQLab",
     "date": "2024-10-02",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/guide-to-learn-python-with-ai.webp",
+      "thumbnail": "/bukti/kursus/guide-to-learn-python-with-ai-thumb.webp"
+    }
   },
   {
     "id": "kursus-guide-to-learn-r-with-ai",
     "title": "Guide to Learn R with AI",
     "provider": "DQLab",
     "date": "2024-10-01",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/guide-to-learn-r-with-ai.webp",
+      "thumbnail": "/bukti/kursus/guide-to-learn-r-with-ai-thumb.webp"
+    }
   },
   {
     "id": "kursus-guide-to-learn-sql-with-ai",
     "title": "Guide to Learn SQL with AI",
     "provider": "DQLab",
     "date": "2024-10-02",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/guide-to-learn-sql-with-ai.webp",
+      "thumbnail": "/bukti/kursus/guide-to-learn-sql-with-ai-thumb.webp"
+    }
   },
   {
     "id": "kursus-introduction-to-data-science-with-python",
     "title": "Introduction to Data Science with Python",
     "provider": "DQLab",
     "date": "2024-10-02",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/introduction-to-data-science-with-python.webp",
+      "thumbnail": "/bukti/kursus/introduction-to-data-science-with-python-thumb.webp"
+    }
+  },
+  {
+    "id": "kursus-introduction-to-data-science-with-r",
+    "title": "Introduction to Data Science with R",
+    "provider": "DQLab",
+    "date": "2024-10-01",
+    "certificate": null
+  },
+  {
+    "id": "kursus-r-fundamental-for-data-science",
+    "title": "R Fundamental for Data Science",
+    "provider": "DQLab",
+    "date": "2024-10-01",
     "certificate": null
   },
   {
@@ -46,6 +147,17 @@
     "title": "Classifying Data Using IBM Granite",
     "provider": "IBM SkillsBuild",
     "date": "2026-09-27",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/classifying-data-using-ibm-granite.webp",
+      "thumbnail": "/bukti/kursus/classifying-data-using-ibm-granite-thumb.webp"
+    }
+  },
+  {
+    "id": "kursus-code-generation-and-optimization-using-ibm-granite",
+    "title": "Code Generation and Optimization Using IBM Granite",
+    "provider": "IBM SkillsBuild",
+    "date": "2025-08-21",
     "certificate": null
   },
   {
@@ -53,11 +165,40 @@
     "title": "Data Science Landscape",
     "provider": "IBM SkillsBuild",
     "date": "2026-09-27",
-    "certificate": null
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/data-science-landscape.webp",
+      "thumbnail": "/bukti/kursus/data-science-landscape-thumb.webp"
+    }
   },
   {
     "id": "kursus-getting-started-with-data",
     "title": "Getting Started with Data",
+    "provider": "IBM SkillsBuild",
+    "date": "2026-09-27",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/getting-started-with-data.webp",
+      "thumbnail": "/bukti/kursus/getting-started-with-data-thumb.webp"
+    }
+  },
+  {
+    "id": "kursus-ibm-granite-models-for-software-development",
+    "title": "IBM Granite Models for Software Development",
+    "provider": "IBM SkillsBuild",
+    "date": "2025-08-19",
+    "certificate": null
+  },
+  {
+    "id": "kursus-introduction-to-data-concepts",
+    "title": "Introduction to Data Concepts",
+    "provider": "IBM SkillsBuild",
+    "date": "2026-09-27",
+    "certificate": null
+  },
+  {
+    "id": "kursus-introduction-to-tableau-desktop",
+    "title": "Introduction to Tableau Desktop",
     "provider": "IBM SkillsBuild",
     "date": "2026-09-27",
     "certificate": null
@@ -67,6 +208,52 @@
     "title": "Unleashing the Power of AI Agents",
     "provider": "IBM SkillsBuild",
     "date": "2026-09-27",
+    "certificate": {
+      "status": "public",
+      "document": "/bukti/kursus/unleashing-the-power-of-ai-agents.webp",
+      "thumbnail": "/bukti/kursus/unleashing-the-power-of-ai-agents-thumb.webp"
+    }
+  },
+  {
+    "id": "kursus-use-generative-ai-for-software-development",
+    "title": "Use Generative AI for Software Development",
+    "provider": "IBM SkillsBuild",
+    "date": "2025-08-19",
+    "certificate": null
+  },
+  {
+    "id": "kursus-red-hat-openstack-administration-i-core-operations-for-domain-operators-cl110-rha",
+    "title": "Red Hat OpenStack Administration I: Core Operations for Domain Operators (CL110 – RHA)",
+    "provider": "Red Hat Academy",
+    "date": "2026-04-19",
+    "certificate": null
+  },
+  {
+    "id": "kursus-digital-marketing-fundamentals",
+    "title": "Digital Marketing Fundamentals",
+    "provider": "SkillPedia",
+    "date": "2025-10-21",
+    "certificate": null
+  },
+  {
+    "id": "kursus-microsoft-powerpoint",
+    "title": "Microsoft PowerPoint",
+    "provider": "SkillPedia",
+    "date": null,
+    "certificate": null
+  },
+  {
+    "id": "kursus-microsoft-word-dasar",
+    "title": "Microsoft Word Dasar",
+    "provider": "SkillPedia",
+    "date": null,
+    "certificate": null
+  },
+  {
+    "id": "kursus-microsoft-word-lanjutan",
+    "title": "Microsoft Word Lanjutan",
+    "provider": "SkillPedia",
+    "date": null,
     "certificate": null
   }
 ]
