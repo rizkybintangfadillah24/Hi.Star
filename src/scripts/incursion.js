@@ -14,7 +14,8 @@
     portrait = $('.photo'),
     light = $('.orbit-light'),
     tail = $('.tail'),
-    glass = all('.top .glass'),
+    dock = document.querySelector('.nav-dock'),
+    glass = Array.from(dock.querySelectorAll('.glass')),
     names = all('.name');
   const skip = $('[data-incursion-skip]'),
     reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -99,6 +100,29 @@
     const arc = rem * (0.045 + wind * 0.17);
     return { x: k.cx + k.side * S * (pull * A - arc * B), y: k.cy + k.side * S * (pull * B + arc * A) };
   }
+  // Satu peta untuk tepi yang terurai dan waktu lepas butiran.
+  // (u, v) adalah koordinat lokal dengan titik sentuh di (1, 0).
+  let heights;
+  function readHeights() {
+    const host = surface(672, 336);
+    const g = host.getContext('2d', { willReadFrequently: true });
+    g.drawImage(terrain, 0, 0, 672, 336);
+    const data = g.getImageData(0, 0, 672, 336).data;
+    heights = new Float32Array(672 * 336);
+    for (let i = 0; i < heights.length; i++) heights[i] = data[i * 4] / 255;
+  }
+  function sample(x, y) {
+    const i = Math.floor((x - Math.floor(x)) * 672);
+    const j = Math.floor((y - Math.floor(y)) * 336);
+    return heights[i + 672 * j];
+  }
+  function erosion(u, v, side) {
+    const path = clamp(0.49 * (1 - u) + 0.28 * v * v);
+    const x = 0.5 + 0.39 * u, y = 0.5 + 0.4 * v * side;
+    const relief = (sample(x, y) - 0.5) * 0.118 + (sample(3.2*x, 3.2*y) - 0.5) * 0.055;
+    return path + relief * smooth(0.005, 0.13, path);
+  }
+
   // Proyeksikan peta elevasi ke bola. Usia erosi diukur dari sisi yang bersentuhan.
   // Rumus yang sama dipakai pada jalur Canvas dan saat melepas partikel.
   const shader = `
@@ -111,13 +135,9 @@ float sat(float n){return clamp(n,0.,1.);}
 float power(float n){return n*n;}
 float ht(vec2 co){return texture2D(map,fract(co)).r;}
 float noise(vec2 p){p=fract(p*vec2(43.83,51.378));p+=dot(p,p+26.17);return fract(p.x*p.y);}
-void main(){
- vec2 p=screen*size;
- float side=dot(p-.5*size,axis)<0.?-1.:1.;
- float r=scale*(side<0.?.788:.718)*(1.+mobile*.07);
- vec2 q=(p-(side<0.?c1:c2))/r;
+vec4 planet(vec2 p,vec2 q,float side){
  float d0=length(q);
- if(d0>1.26) discard;
+ if(d0>1.26) return vec4(0.);
  vec2 f=-side*axis;
  vec2 n=vec2(dot(q,f),dot(q,vec2(-f.y,f.x)));
  float wave=clock-2.695;
@@ -156,11 +176,13 @@ void main(){
  float lum=air+haze;
  float alpha=cover+(1.-cover)*sat(lum*1.31);
  col=col*cover+rim*lum+vec3(1.,.92,.76)*glint*lum*.9;
- float touch=smoothstep(1.6,2.65,clock)*(1.-smoothstep(2.69,3.18,clock));
+ float touch=smoothstep(2.65,2.72,clock)*(1.-smoothstep(2.69,3.18,clock));
  col+=vec3(1.,.62,.21)*touch*exp(-abs(edge)*9.-n.y*n.y*25.)*(.26+.35*land+.38*lum);
  if(age>=0.){
    float path=sat(.49*(1.-n.x)+.28*n.y*n.y);
-   float rough=((a-.5)*.078+(b-.5)*.066+(c-.5)*.052+(grain-.5)*.053)*smoothstep(.005,.13,path);
+   vec2 coord=.5+vec2(.39*n.x,.4*n.y*side);
+   float reliefMap=(ht(coord)-.5)*.118+(ht(coord*3.2)-.5)*.055;
+   float rough=(reliefMap+(land-.5)*.035+(grain-.5)*.038)*smoothstep(.005,.13,path);
    float until=path+rough-age;
    float solid=smoothstep(-.021,.014,until);
    float molten=exp(-abs(until)*47.)*smoothstep(.0,.07,age)*(.4+.6*c+grain*.42);
@@ -168,7 +190,20 @@ void main(){
    col+=cover*smoothstep(.0,.03,age)*(vec3(1.,.58,.18)*(molten+.8*sparkle)+vec3(.3,.6,1.)*sparkle*.73);
    col*=solid;alpha*=solid;
  }
- gl_FragColor=vec4(clamp(col,0.,1.),alpha);
+ return vec4(clamp(col,0.,1.),alpha)*(1.-smoothstep(1.12,1.26,d0));
+}
+void main(){
+ vec2 p=screen*size;
+ float unit=scale*(1.+mobile*.07);
+ vec2 q1=(p-c1)/(.788*unit),q2=(p-c2)/(.718*unit);
+ float d1=length(q1),d2=length(q2);
+ if(min(d1,d2)>1.26) discard;
+ vec4 a=planet(p,q1,-1.);
+ vec4 b=planet(p,q2,1.);
+ // Permukaan terdekat menutupi yang jauh secara bertahap pada pertemuan atmosfer.
+ // Alfa premultiplied menjaga cahaya kedua sisi tanpa garis potong di tengah.
+ float w=smoothstep(-.12,.12,d1-d2);
+ gl_FragColor=mix(a+b*(1.-a.a),b+a*(1.-b.a),w);
 }`;
   function gpu(c) {
     const g = c.getContext('webgl', {
@@ -249,12 +284,7 @@ void main(){
 
   // Simpan koordinat tekstur dan pencahayaan agar tidak memproyeksikan ulang setiap bingkai.
   function software() {
-    const host = surface(672, 336),
-      q = host.getContext('2d', { willReadFrequently: true });
-    q.drawImage(terrain, 0, 0);
-    const data = q.getImageData(0, 0, 672, 336).data,
-      raw = new Float32Array(672 * 336);
-    for (let j = 0; j < raw.length; j++) raw[j] = data[j * 4] / 255;
+    const raw = heights;
     const out = surface(1),
       o = out.getContext('2d', { willReadFrequently: true });
     out.className = 'planets';
@@ -309,19 +339,19 @@ void main(){
           id[i] = 4 * (x + y * n);
           uv[i] = 672 * (0.5 + Math.atan2(X * a - Y * b, z) / TAU);
           rw[i] = 672 * Math.floor(335 * (0.5 + Math.asin(clamp(X * b + Y * a, -1, 1)) / Math.PI));
-          const rough = clamp(0.49 * (1 - u) + 0.28 * v * v);
-          mask[i] = rough + (rand() - 0.5) * 0.065 * smooth(0, 0.09, rough);
+          const rough = erosion(u, v, side);
+          mask[i] = rough + (rand() - 0.5) * 0.038 * smooth(0, 0.09, rough);
           mat[i] = r <= 1 ? sun : 0;
-          light[i] = rim;
+          light[i] = rim * off(1.1, 1.225, r);
           edge[i] = r <= 1 ? 1 : 0;
           heat[i] = Math.exp(-dist * 12 - v * v * 27);
-          alpha[i] = r <= 1 ? 255 : Math.floor(255 * clamp(rim * 1.35));
+          alpha[i] = r <= 1 ? 255 : Math.floor(255 * clamp(light[i] * 1.35));
         }
       start[n] = count;
       return (pt, age, px, py, lit) => {
         const pix = img.data,
           spin = 672 * (side < 0 ? 0.11 + 0.021 * t : 0.67 - 0.016 * t),
-          hit = smooth(1.6, imp, t) * off(2.69, 3.18, t),
+          hit = smooth(imp, imp + 0.07, t) * off(2.69, 3.18, t),
           bias = 0.92 + 0.28 * lit + side * (px * 0.19 + py * 0.075);
         const l = side < 0,
           red = l ? 98 : 254,
@@ -360,13 +390,13 @@ void main(){
               a = mat[j] * bias,
               k = edge[j],
               surf = (0.09 + v * v * 0.66 + v * 0.32 + clamp(h - h2, -0.19, 0.19) * 0.53) * a;
-            const wait = dif + (v - 0.5) * 0.072,
+            const wait = dif + (v - 0.5) * 0.035,
               litEdge = age < 0 ? 0 : clamp(1 - Math.abs(wait) * 20);
             const flash = heat[j] * hit * (0.23 + v * 0.33) + litEdge * litEdge * k;
             pix[at] = (3 + v * 5) * k + surf * (l ? 136 : 235) + lum * red + flash * 255;
             pix[at + 1] = (6 + v * 9) * k + surf * (l ? 183 : 192) + lum * green + flash * 147;
             pix[at + 2] = (12 + v * 17) * k + surf * (l ? 255 : 155) + lum * blue + flash * 71;
-            pix[at + 3] = alpha[j] * clamp((wait + 0.02) * 26);
+            pix[at + 3] = alpha[j] * smooth(-0.021, 0.014, wait) * (1 - 0.52 * hit * heat[j]);
           }
         }
         p.putImageData(img, 0, 0, lo, top, hi - lo, bot - top);
@@ -584,7 +614,7 @@ void main(){
       if (!visible || (x > 1 && x < W - 1 && y > 1 && y < H - 1)) break;
     }
     const at =
-      peel + life * clamp(0.49 * (1 - u) + 0.28 * v * v + (random() - 0.5) * 0.064, 0.001, 0.98);
+      peel + life * clamp(erosion(u, v, side) + (random() - 0.5) * 0.018, 0.001, 0.98);
     return { x, y, at, u, v, side };
   }
   function buildParticles() {
@@ -729,7 +759,7 @@ void main(){
   function impact() {
     const age = t - imp;
     if (age < 0 || age > 1.67) return;
-    const fade = smooth(0, 0.037, age),
+    const fade = smooth(0, 0.07, age),
       hot = fade * off(0.068, 0.39, age),
       dim = fade * off(0.18, 1.45, age);
     ctx.save();
@@ -748,15 +778,11 @@ void main(){
     }
     ctx.save();
     ctx.rotate(Math.atan2(A, -B));
-    haze(ctx, 0, 0, S * (0.56 + age * 0.14), '#f49042', dim * 0.38, 0.26);
-    haze(ctx, 0, 0, S * (0.28 + 0.22 * age), '#ffc77c', dim * 0.65, 0.26);
-    haze(ctx, 0, 0, S * (0.46 + 0.3 * age), '#fee4b9', dim * 0.55, 0.046);
-    haze(ctx, 0, 0, S * (0.72 + 0.16 * age), '#fff4db', hot * 0.95, 0.009);
-    ctx.restore();
-    ctx.save();
-    ctx.rotate(-0.08);
-    haze(ctx, 0, 0, S * 0.73, '#729cee', hot * 0.4, 0.058);
-    haze(ctx, 0, 0, S * 0.93, '#ffedbb', hot * 0.6, 0.003);
+    // Kilatan pendek mengembang dari titik kontak, tanpa sorot lurus melintasi layar.
+    const spread = smooth(0, 0.42, age);
+    haze(ctx, 0, 0, S * (0.28 + spread * 0.22), '#fb934c', dim * 0.46, 0.54);
+    haze(ctx, 0, 0, S * (0.11 + spread * 0.19), '#ffdd9f', dim * 0.69, 0.56);
+    haze(ctx, 0, 0, S * (0.075 + spread * 0.12), '#fff5d9', hot * 0.85, 0.66);
     ctx.restore();
     const r = S * (0.21 + age * 0.92);
     ctx.globalAlpha = dim * 0.7;
@@ -948,6 +974,10 @@ void main(){
       '--shade': px * 5 + 'px ' + (py * 4 + 2) + 'px 6px #0007146e',
     };
     for (const k in vars) stage.style.setProperty(k, vars[k]);
+    if (playing) {
+      dock.style.setProperty('--indication', vars['--indication']);
+      dock.toggleAttribute('data-ready', t >= 5.75);
+    }
     const arrival = smooth(4.75, 5.78, t) * off(5.98, 6.4, t);
     light.style.opacity = clamp(arrival * 0.85 + gain * ph);
     light.style.transform =
@@ -1001,8 +1031,9 @@ void main(){
     motion.oncancel = motion.onfinish = () => shines.delete(el);
   }
   for (const el of glass) {
-    el.addEventListener('pointerenter', () => shine(el));
-    el.addEventListener('focusin', () => shine(el));
+    const control = el.closest('nav') || el;
+    control.addEventListener('pointerenter', () => shine(el));
+    control.addEventListener('focusin', () => shine(el));
   }
 
   function display(dt) {
@@ -1066,7 +1097,7 @@ void main(){
     } catch {}
     // Bebaskan buffer besar setelah intro sekali putar.
     renderBodies = null;
-    streak = lum = skyMap = null;
+    heights = streak = lum = skyMap = null;
     targets = [];
     grains = [];
     sparks = [];
@@ -1195,6 +1226,10 @@ void main(){
     if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', move);
+  dock.addEventListener('pointermove', (e) => {
+    if (scrollY < 25) move(e);
+  });
+  dock.addEventListener('pointerleave', leave);
   stage.addEventListener('pointerup', (e) => {
     cursor.down = false;
     if (e.pointerType !== 'mouse') touchOff = setTimeout(leave, 900);
@@ -1263,6 +1298,7 @@ void main(){
         terrain.src = stage.dataset.terrain;
         await Promise.all([terrain.decode(), document.fonts.ready, $('.photo img').decode()]);
         if (playing && shouldPlay()) {
+          readHeights();
           makeShock();
           setupRenderer();
         } else finish();

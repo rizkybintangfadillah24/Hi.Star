@@ -4,7 +4,7 @@ import terrain from '../assets/incursion-terrain.webp';
 import contacts from '../data/contacts.json';
 import SiteHeader from './SiteHeader.astro';
 
-const socialLinks = ['linkedin', 'github', 'youtube'].flatMap((id) =>
+const socialLinks = ['linkedin', 'github', 'youtube', 'instagram'].flatMap((id) =>
   contacts.filter((entry) => entry.id === id && entry.url)
 );
 ---
@@ -20,6 +20,7 @@ const socialLinks = ['linkedin', 'github', 'youtube'].flatMap((id) =>
     }
   } catch { /* Tetap tampilkan sampul ketika penyimpanan dibatasi. */ }
 </script>
+<SiteHeader />
 <div class="orbit-stage">
   <section id="sampul" class="orbit-frame" aria-labelledby="nama" data-incursion data-terrain={terrain.src}>
     <div class="orbit-weather" aria-hidden="true">
@@ -36,14 +37,18 @@ const socialLinks = ['linkedin', 'github', 'youtube'].flatMap((id) =>
       <div class="photo">
         <img src={portrait.src} width={portrait.width} height={portrait.height} alt="Rizky Bintang Fadillah" fetchpriority="high" draggable="false" />
       </div>
-      <SiteHeader />
       <div class="type">
         <p class="hi">Halo, saya</p>
         <h1 id="nama" tabindex="-1"><span class="name">Rizky Bintang<i></i></span>{' '}<em><span class="name">Fadillah<i></i></span></em></h1>
         <p class="study">Mahasiswa Teknologi Rekayasa Internet di Politeknik Negeri Lampung <span>yang berfokus pada <span lang="en">Computer Networking, Cloud</span>, IoT, dan Python.</span></p>
       </div>
       <nav class="social" aria-label="Profil Rizky Bintang Fadillah">
-        {socialLinks.map(({title,url})=><a href={url} target="_blank" rel="noopener noreferrer">{title} ↗</a>)}
+        {socialLinks.map(({ id, title, url }) => (
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            <img src={`/media-sosial/${id}.webp`} width="20" height="20" alt="" />
+            <span>{title}</span>
+          </a>
+        ))}
       </nav>
     </div>
     <div class="tail" aria-hidden="true"></div>
