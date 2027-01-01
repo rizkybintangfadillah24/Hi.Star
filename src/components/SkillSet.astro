@@ -1,0 +1,34 @@
+---
+interface Props {
+  duplicate?: boolean;
+  grid?: boolean;
+}
+const { duplicate, grid } = Astro.props;
+
+const skills = [
+  { id: 'python', label: 'Python' },
+  { id: 'mikrotik', label: 'MikroTik' },
+  { id: 'cisco', label: 'Cisco' },
+  { id: 'vue', label: 'Vue.js' },
+  { id: 'n8n', label: 'n8n' },
+  { id: 'git', label: 'Git' },
+  { id: 'github', label: 'GitHub' },
+  { id: 'docker', label: 'Docker' },
+  { id: 'postgresql', label: 'PostgreSQL' },
+  { id: 'aws', label: 'AWS' },
+  { id: 'django', label: 'Django + DRF' },
+  { id: 'html', label: 'HTML' },
+  { id: 'css', label: 'CSS' },
+  { id: 'javascript', label: 'JavaScript' },
+];
+---
+<div class="skillSet" role="list" aria-hidden={duplicate || undefined}>
+  {skills.map((skill, index) => (
+    <span class={skill.id} role="listitem" style={grid ? `--order: ${index}` : undefined}>
+      <i class="skill-icon" aria-hidden="true">
+        <img src={`/keahlian/${skill.id}.svg`} alt="" decoding="async" />
+      </i>
+      {skill.label}
+    </span>
+  ))}
+</div>
