@@ -254,7 +254,8 @@
 .film {
   position: absolute;
   top: 0;
-  right: 0;
+  /* Sisakan ruang antara teks dan panel pada layar yang lebih sempit. */
+  right: clamp(0px, 15% - 138px, 60px);
   width: min(36%, 380px);
   pointer-events: none;
   transition: opacity 0.27s;
@@ -272,24 +273,44 @@
   background:
     radial-gradient(ellipse 90% 80% at var(--rx, 15%) 0, #a4ccff3a, transparent),
     linear-gradient(156deg, #273b56dc, #0e1c30eb);
-  border: 1px solid #bad8fc45;
+  border: 1px solid #a8ccff78;
   box-shadow:
     0 16px 46px #02081942,
+    0 0 9px #86bfff2b,
+    0 0 28px #649fff21,
     inset 0 1px #e7f2ff21;
 }
-.photoFrame:after {
+.photoFrame::before {
   content: '';
   position: absolute;
-  top: -1px;
-  left: 6%;
-  width: 88%;
-  height: 1px;
-  background: radial-gradient(
-    ellipse 32% 100% at var(--rx, 30%) 50%,
-    #fff5c7,
-    #fed99344 55%,
-    transparent
-  );
+  pointer-events: none;
+  inset: -1px;
+  border-radius: inherit;
+  opacity: var(--near, 0);
+  box-shadow: 0 0 12px #94c5ff50, 0 0 38px #69a9ff30;
+  transition: opacity 260ms ease-out;
+}
+/* Batasi pantulan pada tepi agar foto dan tangkapan layar tetap jernih. */
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  .photoFrame::after,
+  .project.reflect::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 2px;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+  .photoFrame::after {
+    opacity: calc(.55 + var(--near, 0) * .45);
+    transition: opacity 260ms ease-out;
+    background: radial-gradient(ellipse 53% 58% at var(--edge-x, var(--rx, 25%)) var(--edge-y, 0%),
+      #f3faff, #a8d6ffb3 38%, transparent);
+  }
 }
 .shot {
   position: relative;
@@ -627,7 +648,7 @@
   opacity: 0;
   transition: opacity 0.39s;
 }
-.reflect:is(:hover, :focus-within) {
+.reflect:where(:not(.project)):is(:hover, :focus-within) {
   border-color: #e0c089ab;
   box-shadow: 0 14px 47px -15px #24457780;
   transform: perspective(1180px) translateY(-3px) rotateX(var(--turnX, 0deg)) rotateY(var(--turnY, 0deg));
@@ -1060,6 +1081,20 @@ html:has(.chapterBook[data-resizing], #lessons[data-resizing], #lessons [data-re
   margin-top: 10px;
   color: var(--soft);
   font-size: 13px;
+}
+.bookCatalog {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--gold);
+  font: 14px var(--bold);
+}
+.bookCatalog:is(:hover, :focus-visible) {
+  color: #f5dba7;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .allVideos {
   font: clamp(13px, 1.54cqw, 16px)/1.2 var(--sans);
@@ -1575,8 +1610,9 @@ summary:hover {
   }
   .event.lit .embed {
     box-shadow:
-      0 0 0 1px #d5bd918c,
-      0 0 20px #c7a37635;
+      0 0 0 1px #b5d7ffb0,
+      0 0 8px #99c8ff47,
+      0 0 21px #69a9ff30;
     opacity: 1;
     transform: scale(1.04) rotate(1deg);
   }
@@ -1695,17 +1731,66 @@ summary:hover {
   }
 }
 
-/* Gambar aplikasi tetap pada skala aslinya. */
-.project.reflect:is(:hover, :focus-within, :active) {
-  transform: none;
-  box-shadow:
-    0 0 0 1px #dcbd826b,
-    0 0 27px #90bfff38;
+/* Hanya kartu yang naik. Ukuran dan orientasi gambar tidak berubah. */
+.project.reflect {
+  overflow: visible;
+  transform: translateY(var(--lift, 0px));
+}
+.project.reflect::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid #c6ad80;
+  box-shadow: 0 17px 32px -12px #000a, 0 0 24px #e6bd7229;
+  pointer-events: none;
+  opacity: var(--lit, 0);
+  transition: opacity 330ms ease;
 }
 .project.reflect::after {
   background: none;
-  border-radius: inherit;
-  box-shadow: inset 0 0 16px #b9d7ff19;
+  opacity: var(--lit, 0);
+}
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  .project.reflect::after {
+    background: radial-gradient(ellipse 45% 55% at var(--lx, 22%) var(--ly, 0%),
+      #fff3d8, #e6d0a4ce 35%, transparent);
+  }
+}
+@media (hover: hover) {
+  .project:hover {
+    --lift: -6px;
+    --lit: 1;
+  }
+  /* Pertahankan area sentuh semula agar tepi bawah tidak berkedip. */
+  .project:hover .projInfo::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 7px;
+  }
+}
+.project:has(:focus-visible) {
+  --lift: -6px;
+  --lit: 1;
+}
+.project:is(:active, [data-pressed]) {
+  --lift: -3px;
+  --lit: 1;
+  transition-duration: 110ms;
+}
+.project:is(:active, [data-pressed])::before,
+.project:is(:active, [data-pressed])::after {
+  transition-duration: 110ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .project.reflect {
+    transform: none;
+  }
+  .project.reflect::before,
+  .project.reflect::after {
+    transition: none;
+  }
 }
 .screenLink:focus-visible {
   outline-offset: -3px;
