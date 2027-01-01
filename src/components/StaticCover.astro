@@ -22,12 +22,16 @@ const socialLinks = ['linkedin', 'github', 'youtube'].flatMap((id) =>
 </script>
 <div class="orbit-stage">
   <section id="sampul" class="orbit-frame" aria-labelledby="nama" data-incursion data-terrain={terrain.src}>
-    <div class="orbit-bg"></div>
-    <div class="orbit-light"></div>
-    <canvas class="back" aria-hidden="true"></canvas>
-    <canvas class="planets" aria-hidden="true"></canvas>
-    <canvas class="debris" aria-hidden="true"></canvas>
-    <button type="button" class="glass skip-intro" data-incursion-skip hidden>Lewati intro</button>
+    <div class="orbit-weather" aria-hidden="true">
+      <div class="orbit-bg"></div>
+      <div class="orbit-light"></div>
+    </div>
+    <div class="incursion-sky">
+      <canvas class="back" aria-hidden="true"></canvas>
+      <canvas class="planets" aria-hidden="true"></canvas>
+      <canvas class="debris" aria-hidden="true"></canvas>
+      <button type="button" class="glass skip-intro" data-incursion-skip hidden>Lewati intro</button>
+    </div>
     <div class="orbit-content">
       <div class="photo">
         <img src={portrait.src} width={portrait.width} height={portrait.height} alt="Rizky Bintang Fadillah" fetchpriority="high" draggable="false" />

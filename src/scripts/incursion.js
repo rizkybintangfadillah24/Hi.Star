@@ -5,6 +5,7 @@
   const $ = (s) => root.querySelector(s),
     all = (s) => Array.from(root.querySelectorAll(s));
   const stage = $('.orbit-frame'),
+    skyLayer = $('.incursion-sky'),
     back = $('.back'),
     sky = back.getContext('2d', { willReadFrequently: true }),
     globe = $('.planets'),
@@ -52,6 +53,7 @@
     lastStill = 0,
     W = 0,
     H = 0,
+    coverHeight = 0,
     S = 0,
     CX = 0,
     CY = 0,
@@ -440,38 +442,41 @@ void main(){
   }
   function createSky() {
     const rand = seed(2001);
-    skyMap = surface(Math.round(W * D), Math.round(H * D));
-    const g = skyMap.getContext('2d', { willReadFrequently: true });
-    g.scale(D, D);
-    haze(g, 0.41 * W, 0.62 * H, S * 0.84, '#274876', 0.2, 0.69);
-    haze(g, 0.8 * W, 0.19 * H, S * 0.52, '#5d462e', 0.13);
-    for (let i = 0; i < Math.min(1420, Math.round(W * H * 0.0022)); i++) {
-      const x = rand() * W,
-        y = rand() * H,
-        s = rand() ** 4,
-        bright = rand();
-      star(
-        g,
-        x,
-        y,
-        0.25 + s * 0.57,
-        rand() < 0.18 ? warm : cold,
-        0.11 + bright * (0.22 + s * 0.3),
-        false,
-      );
+    if (playing) {
+      skyMap = surface(Math.round(W * D), Math.round(H * D));
+      const g = skyMap.getContext('2d', { willReadFrequently: true });
+      g.scale(D, D);
+      haze(g, 0.41 * W, 0.62 * H, S * 0.84, '#274876', 0.2, 0.69);
+      haze(g, 0.8 * W, 0.19 * H, S * 0.52, '#5d462e', 0.13);
+      for (let i = 0; i < Math.min(1420, Math.round(W * H * 0.0022)); i++) {
+        const x = rand() * W,
+          y = rand() * H,
+          s = rand() ** 4,
+          bright = rand();
+        star(
+          g,
+          x,
+          y,
+          0.25 + s * 0.57,
+          rand() < 0.18 ? warm : cold,
+          0.11 + bright * (0.22 + s * 0.3),
+          false,
+        );
+      }
+      for (let i = 0; i < 11; i++)
+        star(
+          g,
+          rand() * W,
+          rand() * H,
+          1.3 + rand() * 1.7,
+          i % 3 ? cold : warm,
+          0.28 + rand() * 0.33,
+          true,
+        );
+      far = [];
+      for (let j = 0; j < 64; j++) far.push({ x: rand() * W, y: rand() * H, z: rand(), a: rand() * TAU });
     }
-    for (let i = 0; i < 11; i++)
-      star(
-        g,
-        rand() * W,
-        rand() * H,
-        1.3 + rand() * 1.7,
-        i % 3 ? cold : warm,
-        0.28 + rand() * 0.33,
-        true,
-      );
-    far = [];
-    for (let j = 0; j < 64; j++) far.push({ x: rand() * W, y: rand() * H, z: rand(), a: rand() * TAU });
+    // Titik akhir pecahan mengikuti sampul meski planet memenuhi layar.
     stars = [];
     const roll = seed(316);
     for (let i = 0; i < (small ? 72 : 139); i++) {
@@ -486,7 +491,7 @@ void main(){
         continue;
       stars.push({
         x: a * W,
-        y: b * H,
+        y: b * coverHeight,
         z,
         r: 0.43 + z * 0.68,
         p: roll() * 0.37 + 0.34,
@@ -516,7 +521,7 @@ void main(){
     marks.forEach(([x, y], j) =>
       stars.push({
         x: x * W,
-        y: y * H,
+        y: y * coverHeight,
         z: 1,
         r: j % 2 ? 3.4 : 4.1,
         p: 0.96,
@@ -900,7 +905,7 @@ void main(){
       if (v < 1) {
         const m = 1 - (1 - v) ** 1.46;
         const x = W * (small ? 0.98 : 0.91) - m * W * 0.335,
-          y = H * (small ? 0.435 : 0.13) + m * W * 0.11,
+          y = coverHeight * (small ? 0.435 : 0.13) + m * W * 0.11,
           op = smooth(0, 0.23, v) * off(0.54, 1, v);
         sky.save();
         sky.translate(x, y);
@@ -939,7 +944,7 @@ void main(){
       '--profile': ph,
       '--greeting': smooth(5.35, 5.95, t),
       '--typeon': smooth(5.61, 6.23, t),
-      '--indication': smooth(5.84, 6.4, t),
+      '--indication': smooth(5.75, 6.4, t),
       '--shade': px * 5 + 'px ' + (py * 4 + 2) + 'px 6px #0007146e',
     };
     for (const k in vars) stage.style.setProperty(k, vars[k]);
@@ -949,7 +954,7 @@ void main(){
       'translate(calc(-50% - ' +
       px * lightRange +
       'px),calc(-50% - ' +
-      py * H * (small ? 0.09 : 0.15) +
+      py * coverHeight * (small ? 0.09 : 0.15) +
       'px))';
     portrait.style.filter =
       'drop-shadow(' +
@@ -964,7 +969,7 @@ void main(){
       haze(
         ctx,
         (small ? 0.06 : 0.03) * W + m * W * (small ? 0.88 : 0.59),
-        H * (small ? 0.235 : 0.438),
+        coverHeight * (small ? 0.235 : 0.438),
         S * 0.32,
         '#8cbbfc',
         0.18 * Math.sin(Math.PI * m),
@@ -974,14 +979,30 @@ void main(){
     for (const el of glass) {
       const x = (cursor.x - el.anchorX) / el.sizeX,
         hot = gain > 0.25 && x >= 0 && x <= 1 && cursor.y < H * (small ? 0.095 : 0.125);
-      if (hot && !el.hot) el.when = stellarTime;
-      el.hot = hot;
       el.style.setProperty('--gloss', (hot ? x * 100 : 50 - 39 * px) + '%');
-      el.style.setProperty(
-        '--sweep',
-        230 * (el.when ? smooth(0, 0.62, stellarTime - el.when) : smooth(5.85, 6.4, t)) - 115 + '%',
-      );
     }
+  }
+
+  // Jalankan kilau di kompositor, terpisah dari siklus render planet dan partikel.
+  const shines = new Map();
+  function shine(el, automatic = false) {
+    if (playing || reduced.matches || !el.animate || shines.has(el)) return;
+    if (!window.KeyframeEffect || !('pseudoElement' in KeyframeEffect.prototype)) return;
+    const motion = el.animate(
+      [{ transform: 'translateX(-110%)' }, { transform: 'translateX(110%)' }],
+      {
+        pseudoElement: '::before',
+        duration: el.classList.contains('cv') ? 850 : 950,
+        delay: automatic ? 150 : 0,
+        easing: 'cubic-bezier(.35,0,.32,1)',
+      },
+    );
+    shines.set(el, motion);
+    motion.oncancel = motion.onfinish = () => shines.delete(el);
+  }
+  for (const el of glass) {
+    el.addEventListener('pointerenter', () => shine(el));
+    el.addEventListener('focusin', () => shine(el));
   }
 
   function display(dt) {
@@ -1033,6 +1054,7 @@ void main(){
     if (stage.dataset.phase !== phase) stage.dataset.phase = phase;
   }
   function finish() {
+    const completed = playing && t >= end;
     const returnFocus = skip === document.activeElement;
     playing = false;
     t = end;
@@ -1044,7 +1066,7 @@ void main(){
     } catch {}
     // Bebaskan buffer besar setelah intro sekali putar.
     renderBodies = null;
-    streak = lum = null;
+    streak = lum = skyMap = null;
     targets = [];
     grains = [];
     sparks = [];
@@ -1054,9 +1076,17 @@ void main(){
     }
     if (returnFocus) $('#nama').focus({ preventScroll: true });
     if (ready) {
+      // Sesuaikan tinggi tanpa meregangkan kanvas atau memindahkan bintang yang sudah tiba.
+      if (H !== coverHeight) {
+        H = coverHeight;
+        CY = H / 2;
+        gfx(field, W, H);
+        gfx(back, W, H);
+      }
       display(0);
       request();
     }
+    if (completed) for (const el of glass) shine(el, true);
   }
   function request() {
     if (ready && visible && !document.hidden && !raf) raf = requestAnimationFrame(frame);
@@ -1103,9 +1133,10 @@ void main(){
     const box = stage.getBoundingClientRect();
     if (!box.width || !box.height) return;
     W = box.width;
-    H = box.height;
+    coverHeight = box.height;
+    H = skyLayer.getBoundingClientRect().height;
     small = W <= 615;
-    lightRange = small ? W * 0.26 : $('.orbit-content').clientWidth * 0.172;
+    lightRange = small ? W * 0.26 : portrait.clientWidth * 0.486;
     CX = W / 2;
     CY = H / 2;
     S = Math.min(W, H);
@@ -1209,13 +1240,19 @@ void main(){
     ).observe(stage);
   reduced.addEventListener('change', () => {
     leave();
-    if (reduced.matches) finish();
+    if (reduced.matches) {
+      for (const anim of shines.values()) anim.cancel();
+      finish();
+    }
   });
-  new ResizeObserver(() => {
+  const resize = new ResizeObserver(() => {
     if (!ready) return;
     const r = stage.getBoundingClientRect();
-    if (Math.abs(r.width - W) > 0.15 || Math.abs(r.height - H) > 0.15) layout();
-  }).observe(stage);
+    const h = skyLayer.getBoundingClientRect().height;
+    if (Math.abs(r.width - W) > 0.15 || Math.abs(r.height - coverHeight) > 0.15 || Math.abs(h - H) > 0.15) layout();
+  });
+  resize.observe(stage);
+  resize.observe(skyLayer);
 
   async function init() {
     const timeout = setTimeout(() => {

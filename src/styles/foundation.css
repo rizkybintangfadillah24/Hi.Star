@@ -134,6 +134,8 @@ summary:focus-visible {
   z-index: 15;
 }
 .rb-page {
+  --page-limit: 1680px;
+  --page-gutter: 5.65%;
   position: relative;
   isolation: isolate;
   container: portfolio / inline-size;
@@ -142,7 +144,7 @@ summary:focus-visible {
 }
 .flow main {
   container: portfolio / inline-size;
-  max-width: 1680px;
+  max-width: var(--page-limit);
   margin-inline: auto;
 }
 @font-face {

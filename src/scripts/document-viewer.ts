@@ -9,6 +9,7 @@ const close = get<HTMLButtonElement>('.close'),
 const prior = get('.priorDoc'),
   after = get('.afterDoc'),
   err = get('.error'),
+  verification = get<HTMLAnchorElement>('.verification'),
   caption = get('.description');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let source: HTMLAnchorElement,
@@ -37,7 +38,7 @@ function resize() {
   const w = Math.min(
     innerWidth * 0.91,
     ratio < 1 ? 510 : landscapeLimit,
-    Math.max(105, innerHeight - (caption.hidden ? 175 : 246)) * ratio,
+    Math.max(105, innerHeight - (caption.hidden ? 175 : 246) - (verification.hidden ? 0 : 44)) * ratio,
   );
   lift.style.width = w + 'px';
   face.style.aspectRatio = String(ratio);
@@ -59,6 +60,10 @@ async function show(i: number, first = false) {
   prior.hidden = after.hidden = items.length === 1;
   caption.textContent = source.dataset.description ?? '';
   caption.hidden = !caption.textContent;
+  const url = source.dataset.verification;
+  verification.hidden = !url;
+  if (url) verification.href = url;
+  else verification.removeAttribute('href');
   get<HTMLAnchorElement>('.error a').href = item.url;
   if (first) {
     dialog.classList.add('loading');

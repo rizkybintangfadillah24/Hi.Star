@@ -26,7 +26,7 @@
   position: relative;
   /* Komposisi mengikuti tinggi laptop. Kanvas tetap selebar layar. */
   --composition: min(100cqw, clamp(1024px, 151svh, 1180px));
-  --portrait-x: calc(50% + var(--composition) * 0.2364);
+  --portrait-x: calc(50% + min(100cqw, var(--page-limit)) * 0.24);
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -41,13 +41,42 @@
   box-sizing: border-box;
 }
 .orbit-content {
-  width: var(--composition);
-  aspect-ratio: 1024/564;
+  /* Sumbu tepi mengikuti proyek, sedangkan ukuran huruf mengikuti tinggi sampul. */
+  width: 100%;
+  max-width: var(--page-limit);
+  height: calc(var(--composition) * 564 / 1024);
+  --unit: min(1cqw, clamp(10.24px, 1.51svh, 11.8px));
   margin-inline: auto;
+  overflow: clip;
   position: relative;
   container-type: inline-size;
 }
-.orbit-frame > :not(.orbit-content, .skip-intro),
+.orbit-weather,
+.incursion-sky {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+html.incursion .orbit-stage {
+  position: relative;
+  z-index: 1;
+}
+html.incursion .orbit-frame {
+  overflow: visible;
+}
+html.incursion .incursion-sky {
+  height: 100vh;
+  height: 100dvh;
+}
+html.incursion .incursion-sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #03050a;
+  opacity: calc(1 - var(--paper));
+}
+.orbit-weather,
+.orbit-frame canvas,
 .orbit-content > :not(.top, .social) {
   pointer-events: none;
 }
@@ -102,8 +131,8 @@
 .photo {
   position: absolute;
   top: 8.3%;
-  left: 55.9%;
-  width: 35.36%;
+  left: calc(74% - var(--composition) * 0.1768);
+  width: calc(var(--composition) * 0.3536);
   opacity: var(--profile);
   transform: translateY(calc((1 - var(--profile)) * 6%));
   will-change: transform, opacity;
@@ -118,13 +147,13 @@
   text-shadow: var(--shade, 0 4px 10px #01081873);
 }
 .top {
-  inset: 4% 6.4% auto 6.8%;
-  height: 4.45cqw;
+  inset: 4% var(--page-gutter) auto;
+  height: calc(var(--unit) * 4.45);
   display: flex;
   align-items: center;
   justify-content: space-between;
   font:
-    clamp(11.5px, 1.63cqw, 17px)/1 'DM Sans',
+    clamp(11.5px, calc(var(--unit) * 1.63), 17px)/1 'DM Sans',
     Arial,
     sans-serif;
   color: #f6faff;
@@ -133,7 +162,7 @@
 }
 .mark {
   font:
-    clamp(16px, 2.3cqw, 24px)/1 Headline,
+    clamp(16px, calc(var(--unit) * 2.3), 24px)/1 Headline,
     sans-serif;
   letter-spacing: -0.05em;
 }
@@ -165,7 +194,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transform: translateX(var(--sweep, -115%));
+  transform: translateX(-115%);
   background: linear-gradient(
     112deg,
     transparent 30%,
@@ -177,48 +206,48 @@
 }
 .links {
   position: absolute;
-  left: 49.75%;
+  left: 50%;
   transform: translateX(-50%);
-  width: 29.5cqw;
+  width: calc(var(--unit) * 29.5);
   height: 100%;
   justify-content: space-evenly;
   gap: 0;
 }
 .cv {
-  width: 12.7cqw;
+  width: calc(var(--unit) * 12.7);
   height: 93%;
   font-family: Headline, sans-serif;
 }
 .type {
-  left: 7.32%;
+  left: var(--page-gutter);
   top: 22.9%;
   color: #eef1f6;
 }
 .orbit-frame .hi {
   font:
-    2.16cqw/1.27 incLight,
+    calc(var(--unit) * 2.16)/1.27 incLight,
     sans-serif;
   opacity: var(--greeting);
   transform: translateY(calc((1 - var(--greeting)) * 30%));
 }
 .type h1 {
   font:
-    6.95cqw/1.075 incMan,
+    calc(var(--unit) * 6.95)/1.075 incMan,
     Arial,
     sans-serif;
   letter-spacing: -0.042em;
-  margin: 0.97cqw 0 0 -0.34cqw;
+  margin: calc(var(--unit) * 0.97) 0 0 calc(var(--unit) * -0.34);
   white-space: nowrap;
 }
 .type h1 em {
   display: block;
   font:
-    6.64cqw/1.11 incPlay,
+    calc(var(--unit) * 6.64)/1.11 incPlay,
     Georgia,
     serif;
   letter-spacing: -0.014em;
   color: #bea372;
-  margin: 0.18cqw 0 0 0.18cqw;
+  margin: calc(var(--unit) * 0.18) 0 0 calc(var(--unit) * 0.18);
 }
 .name {
   display: inline-block;
@@ -233,10 +262,10 @@
   opacity: var(--ink2);
 }
 .orbit-frame .study {
-  width: 46cqw;
-  margin: 2.15cqw 0 0;
+  width: calc(var(--unit) * 46);
+  margin: calc(var(--unit) * 2.15) 0 0;
   font:
-    1.74cqw/1.47 incLight,
+    calc(var(--unit) * 1.74)/1.47 incLight,
     sans-serif;
   letter-spacing: -0.014em;
   color: #d6dfea;
@@ -249,11 +278,11 @@
 }
 .social {
   top: 81.7%;
-  left: 7.32%;
+  left: var(--page-gutter);
   display: flex;
   align-items: center;
   font:
-    clamp(11.5px, 1.65cqw, 17px)/1.12 'DM Sans',
+    clamp(11.5px, calc(var(--unit) * 1.65), 17px)/1.12 'DM Sans',
     Arial,
     sans-serif;
   opacity: var(--indication);
@@ -261,10 +290,11 @@
 }
 .social a + a {
   border-left: 1px solid #b8d0f240;
-  margin-left: 2.8cqw;
-  padding-left: 2.8cqw;
+  margin-left: calc(var(--unit) * 2.8);
+  padding-left: calc(var(--unit) * 2.8);
 }
 .tail {
+  pointer-events: none;
   position: absolute;
   left: 0;
   top: 0;
@@ -295,8 +325,8 @@
 }
 @container incsky (max-width:615px) {
   .orbit-content {
-    max-width: 430px;
-    aspect-ratio: 430/748;
+    height: min(calc(100cqw * 748 / 430), 748px);
+    --mobile: min(1cqw, 4.3px);
   }
   .orbit-bg {
     background:
@@ -313,24 +343,24 @@
     height: 82%;
   }
   .photo {
-    width: 64.9%;
-    left: 17.5%;
+    width: calc(var(--mobile) * 64.9);
+    left: calc(50% - var(--mobile) * 32.45);
     top: 41.3%;
   }
   .top {
-    inset: 1.83% 3.65% auto 4.62%;
-    height: 9cqw;
-    font-size: 3.46cqw;
+    inset: 1.83% 5% auto;
+    height: calc(var(--mobile) * 9);
+    font-size: calc(var(--mobile) * 3.46);
   }
   .mark {
-    font-size: 3.96cqw;
+    font-size: calc(var(--mobile) * 3.96);
   }
   .links {
-    left: 47.55%;
-    width: 43.5cqw;
+    left: 44.5%;
+    width: calc(var(--mobile) * 43.5);
   }
   .cv {
-    width: 24cqw;
+    width: calc(var(--mobile) * 24);
   }
   .type {
     top: 10.45%;
@@ -338,30 +368,30 @@
     text-align: center;
   }
   .orbit-frame .hi {
-    font-size: 4.42cqw;
+    font-size: calc(var(--mobile) * 4.42);
   }
   .type h1 {
-    font-size: 12.54cqw;
-    margin: 1.2cqw 0 0;
+    font-size: calc(var(--mobile) * 12.54);
+    margin: calc(var(--mobile) * 1.2) 0 0;
   }
   .type h1 em {
-    font-size: 11.42cqw;
-    margin-top: 1.32cqw;
+    font-size: calc(var(--mobile) * 11.42);
+    margin-top: calc(var(--mobile) * 1.32);
   }
   .orbit-frame .study {
-    margin: 3.35cqw auto 0;
-    width: 90%;
-    font-size: 3.71cqw;
+    margin: calc(var(--mobile) * 3.35) auto 0;
+    width: calc(var(--mobile) * 90);
+    font-size: calc(var(--mobile) * 3.71);
     line-height: 1.45;
   }
   .social {
-    inset: 92.7% 0 auto;
+    inset: min(92.7%, calc(100% - 47px)) 0 auto;
     justify-content: center;
-    font-size: 3.73cqw;
+    font-size: calc(var(--mobile) * 3.73);
   }
   .social a + a {
-    margin-left: 5.7cqw;
-    padding-left: 5.7cqw;
+    margin-left: calc(var(--mobile) * 5.7);
+    padding-left: calc(var(--mobile) * 5.7);
   }
 }
 
@@ -388,7 +418,7 @@
   position: absolute;
   z-index: 5;
   right: 4%;
-  bottom: 5%;
+  bottom: max(5%, calc(12px + env(safe-area-inset-bottom)));
   min-height: 44px;
   padding: 0 17px;
   color: #fff;

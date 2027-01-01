@@ -110,6 +110,15 @@ html:has(.viewer[open]) {
   color: var(--ink);
   text-wrap: balance;
 }
+.viewer .verification {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gold);
+  font: 15px var(--bold);
+  text-underline-offset: 4px;
+}
+.viewer .verification:is(:hover, :focus-visible),
 .viewer .error a {
   text-decoration: underline;
 }

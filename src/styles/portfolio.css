@@ -101,7 +101,7 @@
   border-radius: 50%;
 }
 .flow section {
-  padding: clamp(33px, 5.6cqw, 59px) 5.65cqw 0;
+  padding: clamp(33px, 5.6cqw, 59px) var(--page-gutter) 0;
   position: relative;
 }
 .flow .story {
@@ -777,32 +777,43 @@
 .skillSet span:nth-child(7) {
   --halo: #a5bbff91;
 }
-.skillSet :is(img, b) {
-  --icon: clamp(38px, 5cqw, 52px);
-  width: var(--icon);
-  height: var(--icon);
-  filter: drop-shadow(0 0 11px var(--halo));
-  transition:
-    filter 0.34s,
-    transform 0.34s;
+/* Tinggi baris tetap. Lebar mengikuti bentuk visual masing-masing merek. */
+.skill-icon {
+  --size: clamp(40px, 5.2cqw, 52px);
+  width: var(--size);
+  height: var(--size);
+  display: block;
+  isolation: isolate;
+  position: relative;
+}
+.skillSet :is(.docker, .aws, .cisco, .n8n) .skill-icon {
+  width: calc(var(--size) * 1.48);
+}
+.skillSet .mikrotik .skill-icon {
+  width: calc(var(--size) * 2.16);
+}
+.skill-icon::before {
+  position: absolute;
+  content: '';
+  inset: -42% -32%;
+  z-index: -1;
+  background: radial-gradient(ellipse closest-side, var(--halo), transparent);
+  opacity: 0.67;
+  transition: opacity 340ms;
+}
+.skill-icon img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  transition: transform 340ms;
 }
-/* Seimbangkan ruang transparan pada ikon lama tanpa menggeser label. */
-.skillSet :is(.python, .github) img {
-  scale: 1.52;
+.skillSet span:hover .skill-icon::before {
+  opacity: 1;
 }
-.skillSet :is(.git, .vue) img {
-  scale: 1.38;
-}
-.skillSet :is(.cisco, .n8n) img {
-  scale: 1.84;
-}
-.skillSet .docker img {
-  width: calc(var(--icon) * 1.24);
-}
-.skillSet span:hover :is(img, b) {
-  transform: translateY(-3px);
-  filter: drop-shadow(0 0 5px var(--halo)) drop-shadow(0 0 15px var(--halo));
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .skillSet span:hover img {
+    transform: translateY(-3px);
+  }
 }
 .publication {
   display: flex;
@@ -880,10 +891,11 @@
   color: var(--gold);
 }
 /* Selama tinggi panel berubah, jangan ikuti posisi bagian di bawahnya. */
-html:has(.chapterBook[data-resizing], #lessons[data-resizing]) {
+html:has(.chapterBook[data-resizing], #lessons[data-resizing], #lessons [data-resizing]) {
   overflow-anchor: none;
 }
-.chapterBook[data-resizing] {
+.chapterBook[data-resizing],
+#lessons details[data-resizing] {
   overflow: clip;
 }
 .chapterBook {
@@ -1263,7 +1275,7 @@ html:has(.chapterBook[data-resizing], #lessons[data-resizing]) {
 }
 /* Ukuran rel dipakai juga untuk jarak geser dan posisi kartu samping. */
 .carousel {
-  max-width: 990px;
+  max-width: 1260px;
   margin-inline: auto;
 }
 .ribbon {
@@ -1271,9 +1283,9 @@ html:has(.chapterBook[data-resizing], #lessons[data-resizing]) {
   overflow: hidden;
   touch-action: pan-y;
   user-select: none;
-  aspect-ratio: 990 / 420;
+  aspect-ratio: 1260 / 435;
   cursor: grab;
-  perspective: 1200px;
+  perspective: 1400px;
 }
 .ribbon:active {
   cursor: grabbing;
@@ -1284,7 +1296,7 @@ html:has(.chapterBook[data-resizing], #lessons[data-resizing]) {
   top: 50%;
   display: block;
   overflow: hidden;
-  width: calc(100% * 480 / 990);
+  width: 36.5%;
   border-radius: 7px;
   background: #fff;
   box-shadow: 0 6px 24px #0006;
@@ -1611,10 +1623,6 @@ summary:hover {
 }
 .toolsBand:not([data-animated]) .skillSet + .skillSet {
   display: none;
-}
-.skillSet span:is(.mikrotik, .aws, .django) img {
-  width: clamp(72px, 10cqw, 112px);
-  filter: brightness(0) invert(1) drop-shadow(0 0 10px var(--halo));
 }
 .skillSet .aws {
   --halo: #ffb148a8;
