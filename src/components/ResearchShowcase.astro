@@ -23,6 +23,12 @@ const [paper,book]=publications;
       <span class="bookCopy"><small>Bab buku &nbsp; · &nbsp; {book.date}</small><b>{book.title}</b><span>{book.role}</span></span>
       <span class="fold"><Icon name="down"/></span>
     </summary>
-    <div class="bookBody"><p>{book.chapterTitle}</p><p>{book.provider} &nbsp; · &nbsp; ISBN {book.isbn}</p></div>
+    <div class="bookBody">
+      <p>{book.chapterTitle}</p>
+      <p>{book.provider} &nbsp; · &nbsp; ISBN {book.isbn}</p>
+      <a class="bookCatalog" href={book.url} target="_blank" rel="noopener noreferrer">
+        Lihat katalog buku <Icon name="out"/>
+      </a>
+    </div>
   </details>
 </section>

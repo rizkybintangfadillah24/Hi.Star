@@ -100,6 +100,31 @@ rows.forEach((row, i) => {
   row.querySelector('button')!.onfocus = () => choose(i);
 });
 thumbs.forEach((thumb) => (thumb.onclick = () => choose(Number(thumb.dataset.target))));
+
+// Baca posisi kursor dari bagian cerita agar panel tidak menghalangi interaksi planet.
+function dimFrame() {
+  frame.style.removeProperty('--near');
+  frame.style.removeProperty('--edge-x');
+  frame.style.removeProperty('--edge-y');
+}
+story.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch' || reduced.matches) return;
+  const b = frame.getBoundingClientRect();
+  if (!b.width) return;
+  const x = Math.max(b.left, Math.min(e.clientX, b.right));
+  const y = Math.max(b.top, Math.min(e.clientY, b.bottom));
+  const distance = Math.hypot(e.clientX - x, e.clientY - y);
+  if (distance >= 80) {
+    if (frame.style.getPropertyValue('--near')) dimFrame();
+    return;
+  }
+  frame.style.setProperty('--near', String(1 - distance / 80));
+  frame.style.setProperty('--edge-x', ((x - b.left) / b.width) * 100 + '%');
+  frame.style.setProperty('--edge-y', ((y - b.top) / b.height) * 100 + '%');
+});
+story.addEventListener('pointerleave', dimFrame);
+reduced.addEventListener('change', dimFrame);
+
 function measure() {
   track.classList.remove('ready');
   rows.forEach((r) => {

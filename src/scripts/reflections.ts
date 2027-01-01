@@ -51,7 +51,7 @@ for (const card of flow.querySelectorAll<HTMLElement>('.feature,.reflect,.glass'
   }
   card.onpointerenter = shine;
   card.onfocus = shine;
-  card.onpointermove = (e) => {
+  function reflect(e: PointerEvent) {
     if (reduce.matches) return;
     const b = card.getBoundingClientRect(),
       u = clamp((e.clientX - b.left) / b.width),
@@ -67,7 +67,23 @@ for (const card of flow.querySelectorAll<HTMLElement>('.feature,.reflect,.glass'
       card.style.setProperty('--turnX', (0.5 - v) * 9 + 'deg');
       card.style.setProperty('--turnY', (u - 0.5) * 9 + 'deg');
     }
-  };
+  }
+  card.onpointermove = reflect;
+  if (card.matches('.project')) {
+    // Biarkan tautan menerima ketukan dan browser menangani gulir sentuh.
+    let release: number | undefined;
+    card.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch' || !e.isPrimary) return;
+      clearTimeout(release);
+      reflect(e);
+      card.setAttribute('data-pressed', '');
+    });
+    card.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch' && e.isPrimary)
+        release = window.setTimeout(() => card.removeAttribute('data-pressed'), 110);
+    });
+    card.addEventListener('pointercancel', () => card.removeAttribute('data-pressed'));
+  }
   card.onpointerleave = () => {
     for (const prop of ['--turnX', '--turnY', '--lx', '--ly', '--gloss'])
       card.style.removeProperty(prop);
