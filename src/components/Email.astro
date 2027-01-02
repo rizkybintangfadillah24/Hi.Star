@@ -1,0 +1,12 @@
+---
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const email = 'rizkybf24@gmail.com';
+---
+<a class="mail-link" href={`mailto:${email}`} title={`Kirim email ke ${email}`} aria-label={`Kirim email ke ${email}`}>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="1.8" y="4" width="20.4" height="16" rx="3.4" fill="currentColor"/>
+    <path d="m3 6 7.8 6.3a1.9 1.9 0 0 0 2.4 0L21 6" stroke="#101925" stroke-width="1.8"/>
+  </svg>
+  <span>{compact ? 'Email' : email}</span>
+</a>

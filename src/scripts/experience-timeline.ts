@@ -47,6 +47,11 @@ function activate(n: number) {
     group.classList.toggle('lit', group.contains(rows[n]));
   const label = film.querySelector('.meta span')!;
   label.textContent = rows[n].dataset.caption!;
+  if (!reduced.matches) {
+    label.getAnimations().forEach(anim => anim.cancel());
+    label.animate([{ opacity: .15, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
+      {duration: 375, easing: 'ease-out'});
+  }
   film.querySelector('.meta small')!.textContent = [n + 1, rows.length]
     .map((x) => String(x).padStart(2, '0'))
     .join(' / ');

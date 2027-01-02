@@ -1,12 +1,21 @@
 ---
+import Email from './Email.astro';
 import Icon from "./Icon.astro";
 import contacts from '../data/contacts.json';
 import SectionHeading from './SectionHeading.astro';
 
 const links = [
+  { href: '#tentang', label: 'Tentang saya' },
   { href: '#proyek', label: 'Proyek' },
+  { href: '#keahlian', label: 'Keahlian teknis' },
   { href: '#riset', label: 'Riset & publikasi' },
+  { href: '#praktik', label: 'Praktik kuliah' },
+];
+const journey = [
   { href: '#rekam-jejak', label: 'Rekam jejak' },
+  { href: '#sertifikasi', label: 'Sertifikasi kompetensi' },
+  { href: '#kursus-pelatihan', label: 'Kursus dan pelatihan' },
+  { href: '#prestasi', label: 'Prestasi dan hak cipta' },
 ];
 const networks = ['linkedin', 'github', 'youtube', 'instagram'];
 const profiles = contacts.filter(({ id, url }) => networks.includes(id) && url);
@@ -24,9 +33,13 @@ const year = new Date().getUTCFullYear();
       <b>Rizky Bintang Fadillah</b>
       <span>Teknologi Rekayasa Internet</span>
       <span>Politeknik Negeri Lampung</span>
+      <Email />
     </div>
     <nav class="footMenu" aria-label="Jelajahi">
       <h3>Jelajahi</h3>{links.map(l=><a href={l.href}>{l.label}</a>)}
+    </nav>
+    <nav class="footMenu" aria-label="Perjalanan">
+      <h3>Perjalanan</h3>{journey.map(l=><a href={l.href}>{l.label}</a>)}
     </nav>
     {profiles.length > 0 && <nav class="contacts" aria-label="Media sosial">
       <h3>Media sosial</h3>

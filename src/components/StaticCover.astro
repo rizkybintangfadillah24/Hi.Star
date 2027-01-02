@@ -1,4 +1,5 @@
 ---
+import Email from './Email.astro';
 import portrait from '../assets/potret-rizky.webp';
 import terrain from '../assets/incursion-terrain.webp';
 import contacts from '../data/contacts.json';
@@ -49,8 +50,15 @@ const socialLinks = ['linkedin', 'github', 'youtube', 'instagram'].flatMap((id) 
             <span>{title}</span>
           </a>
         ))}
+        <Email compact />
       </nav>
     </div>
+    <button type="button" class="glass replay" data-replay hidden aria-label="Putar ulang intro" title="Putar ulang intro">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+        <path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1.2 7"/>
+        <path d="m11 9 5 3-5 3Z" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
     <div class="tail" aria-hidden="true"></div>
   </section>
 </div>
