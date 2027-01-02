@@ -45,7 +45,7 @@
   animation: streaming 1.18s linear var(--t) infinite;
 }
 .crossing .portalLight {
-  transition: opacity 0.74s cubic-bezier(0.28, 0.04, 0.32, 1);
+  transition: opacity 1.06s cubic-bezier(0.28, 0.04, 0.32, 1);
 }
 .arriving .portalLight {
   z-index: 0;
@@ -53,13 +53,14 @@
 .arriving .rb-page {
   z-index: 1;
 }
-.arriving .hallPage {
+.arriving .flow.hallPage {
   background: none;
 }
 .arriving .nav-dock {
   opacity: 0;
 }
-.arriving:not(.landed) .hallPage main {
+.arriving:not(.landed) .hallPage main,
+.arriving:not(.landed) .hallReturn {
   visibility: hidden;
 }
 .arriving.landed .nav-dock {
@@ -107,5 +108,22 @@
 @media (prefers-reduced-motion: reduce) {
   .portalLight {
     display: none;
+  }
+}
+
+/* Cahaya tetap terlihat antar dokumen dan warna kembali ke biru saat keluar. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.47s;
+  animation-timing-function: ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-new(*),
+  ::view-transition-old(*) {
+    animation: none !important;
   }
 }

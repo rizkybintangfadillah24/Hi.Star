@@ -5,7 +5,6 @@ import '../styles/viewer.css';
 import '../styles/cover.css';
 import '../styles/lanyard.css';
 import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PortalLight from '../components/PortalLight.astro';
 import Awards from '../components/Awards.astro';
@@ -26,13 +25,14 @@ import DocumentViewer from '../components/DocumentViewer.astro';
       <div class="depth" aria-hidden="true"></div>
       <div class="ambient" aria-hidden="true"></div>
       <main id="konten-utama" tabindex="-1"><Awards /></main>
-      <SiteFooter standalone />
-      <a class="exitAwards" href="/#kontak">Kembali ke portofolio <span aria-hidden="true">↓</span></a>
+      <footer class="hallReturn">
+        <a href="/#rekam-jejak">Lihat Rekam Jejak</a>
+        <a class="glass exitAwards" href="/#kontak">Kembali ke portofolio <span aria-hidden="true">↓</span></a>
+      </footer>
     </div>
   </div>
   <DocumentViewer />
 </BaseLayout>
 <script>
-  import '../scripts/scroll-reveal';
   import '../scripts/reflections';
 </script>

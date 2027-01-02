@@ -1770,3 +1770,18 @@ html:has(.chapterBook[data-resizing], #lessons[data-resizing], #lessons [data-re
   width: 14px;
   height: 14px;
 }
+
+@container portfolio (max-width:650px) {
+  .researchProofs {
+    gap: 6px;
+  }
+  .researchProofs a {
+    font-size: 12px;
+    gap: 5px;
+    padding: 9px;
+  }
+  .researchProofs a svg {
+    width: 12px;
+    height: 12px;
+  }
+}

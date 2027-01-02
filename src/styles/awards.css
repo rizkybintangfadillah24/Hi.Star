@@ -177,12 +177,6 @@
     transparent
   );
 }
-.flow:has(.hall) .contact {
-  background:
-    linear-gradient(180deg, #0b0c11, transparent),
-    radial-gradient(ellipse 70% 82% at 19% 128%, #35445d77, transparent),
-    #070a10;
-}
 @media (prefers-reduced-motion: no-preference) {
   .hall .awardCard:is(:hover, :focus-visible, [data-pressed]) {
     transform: perspective(900px) translateY(-5px) rotateX(var(--turnX, 0deg))
@@ -262,18 +256,6 @@
   }
   .awardCaption time {
     white-space: normal;
-  }
-  .researchProofs {
-    gap: 6px;
-  }
-  .researchProofs a {
-    font-size: 12px;
-    gap: 5px;
-    padding: 9px;
-  }
-  .researchProofs a svg {
-    width: 12px;
-    height: 12px;
   }
 }
 @container portfolio (max-width:360px) {
@@ -356,7 +338,7 @@ html:has(.collection.changing) {
 }
 .flow .hall {
   padding: clamp(112px, 14svh, 170px) 0 60px;
-  min-height: 90svh;
+  min-height: 95svh;
   scroll-margin-top: 0;
 }
 .hallCopy {
@@ -380,36 +362,30 @@ html:has(.collection.changing) {
   letter-spacing: -0.052em;
 }
 .hallReturn {
-  margin: 35px var(--page-gutter) 0;
+  padding: clamp(40px, 8svh, 100px) var(--page-gutter)
+    max(65px, 10svh, env(safe-area-inset-bottom));
   display: flex;
-  gap: 18px;
+  justify-content: center;
   align-items: center;
   flex-wrap: wrap;
+  gap: 28px;
   color: #dec69f;
   font-size: 14px;
+  background:
+    radial-gradient(ellipse 55% 128% at 50% 130%, #26426075, transparent),
+    linear-gradient(transparent, #080e17);
 }
 .hallReturn .glass {
-  padding: 12px 17px;
+  padding: 12px 20px;
   border-color: #ffdeb74a;
   background: #e2bb7911;
   color: #f5dbb8;
 }
-.hallReturn a:hover,
-.exitAwards:hover {
+.hallReturn a:hover {
   color: #ffdfaa;
 }
-.exitAwards {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 26px 12px max(32px, env(safe-area-inset-bottom));
-  color: #dfc69e;
-  background: #080b12;
-  font-size: 14px;
-}
 .exitAwards span {
-  font-size: 22px;
+  font-size: 20px;
 }
 .goldLine {
   position: absolute;
@@ -456,7 +432,8 @@ html:has(.collection.changing) {
     margin-left: 4px;
   }
   .hallReturn {
-    gap: 12px;
+    flex-direction: column;
+    gap: 16px;
     font-size: 13px;
   }
 }

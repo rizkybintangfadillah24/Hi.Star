@@ -82,6 +82,10 @@ function filter(key: string, animate = true) {
 }
 function readHash() {
   const id = location.hash.slice(1);
+  if (id === "kontak") {
+    location.replace("/#kontak");
+    return;
+  }
   const item = items.find((x) => x.card.id === id);
   const key =
     item?.category ??
@@ -117,14 +121,6 @@ window.addEventListener("hashchange", () => {
   finish();
   readHash();
 });
-document
-  .querySelectorAll<HTMLAnchorElement>('.footMenu a[href^="#"]')
-  .forEach((a) => {
-    a.addEventListener("click", (e) => {
-      if (!e.ctrlKey && !e.metaKey && a.hash === location.hash) readHash();
-    });
-  });
-
 // Kartu final bergerak langsung dari pusat cahaya ke koordinat kisi.
 // Tidak ada salinan sertifikat kedua atau pertukaran elemen saat mendarat.
 function land() {
@@ -263,7 +259,7 @@ function land() {
   });
   [".hallCopy", ".hallControls", ".hallReturn"].forEach((q, i) => {
     animate(
-      hall.querySelector(q)!,
+      document.querySelector(q)!,
       [
         { opacity: 0, transform: "translateY(22px)" },
         { opacity: 1, transform: "none" },
@@ -275,12 +271,16 @@ function land() {
   root.classList.add("landed");
   finishing = window.setTimeout(finish, 2600);
 }
+const initialWidth = innerWidth;
 land();
 window.addEventListener("pagehide", finish);
 window.addEventListener("resize", () => {
-  if (root.classList.contains("landed")) finish();
+  if (root.classList.contains("landed") && innerWidth !== initialWidth)
+    finish();
 });
-hall.addEventListener("pointerdown", finish, { once: true });
+hall.addEventListener("pointerdown", (event) => {
+  if ((event.target as Element).closest("a,button,input")) finish();
+});
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" || e.key === "Tab") finish();
 });
@@ -291,12 +291,17 @@ const exit = document.querySelector<HTMLAnchorElement>(".exitAwards")!;
 const bottom = () =>
   window.scrollY > 0 && innerHeight + window.scrollY >= root.scrollHeight - 3;
 function updateExit() {
-  exit.firstChild!.textContent =
+  const label =
     bottom() && !reduced.matches
-      ? "Gulir sekali lagi untuk kembali "
+      ? matchMedia("(pointer:coarse)").matches
+        ? "Usap lagi untuk kembali "
+        : "Gulir sekali lagi untuk kembali "
       : "Kembali ke portofolio ";
+  if (exit.firstChild!.textContent !== label)
+    exit.firstChild!.textContent = label;
 }
 window.addEventListener("scroll", updateExit, { passive: true });
+new ResizeObserver(updateExit).observe(hall);
 updateExit();
 onContinue(
   () =>

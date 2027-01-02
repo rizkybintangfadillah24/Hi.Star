@@ -1,0 +1,187 @@
+.rb-page .flow section#awards.gate {
+  padding: 0;
+  position: relative;
+  scroll-margin: 0;
+  width: var(--stage-width, 100vw);
+  left: 50%;
+  margin-left: calc(-0.5 * var(--stage-width, 100vw));
+  min-height: 100svh;
+  margin-top: clamp(24px, 5cqw, 78px);
+}
+.gate.live {
+  height: calc(100dvh + 66svh);
+}
+.gateStage {
+  width: 100%;
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  color: #faf9f5;
+  font: 15px var(--sans);
+  touch-action: pan-y pinch-zoom;
+}
+.gateArt,
+.gateArt canvas,
+.gateFallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.gateArt {
+  z-index: -1;
+  background: #040710;
+  mask-image: linear-gradient(transparent, black 14% 86%, transparent);
+}
+.gateFallback {
+  background: url("/horizon.webp") center / cover no-repeat;
+  height: min(100%, 115vw);
+  top: 50%;
+  transform: translateY(-50%) scale(var(--zoom, 1)) rotate(var(--roll, 0deg));
+  mask-image: linear-gradient(transparent, black 13% 87%, transparent);
+}
+.gateArt:not(.gl) canvas,
+.gateArt.gl .gateFallback {
+  visibility: hidden;
+}
+.gateFallback:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 38% 26% at var(--shine, 30%) 50%,
+    #ffc4694a,
+    transparent
+  );
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(circle closest-side, transparent 30%, #000 41%);
+  animation: drift-beam 5s ease-in-out infinite alternate;
+}
+@keyframes drift-beam {
+  from {
+    opacity: 0.42;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.gateStage:not(.running) .gateFallback:after {
+  animation-play-state: paused;
+}
+.portalCore {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(44vw, 38dvh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.gateCopy {
+  margin-bottom: max(5svh, 24px);
+  text-align: center;
+  position: relative;
+  text-shadow:
+    0 2px 18px #02030a,
+    0 3px 9px #050710;
+}
+.gateCopy h2 {
+  font: clamp(27px, min(4.25vw, 5.7svh), 54px)/1.09 var(--bold);
+  letter-spacing: -0.055em;
+}
+.gateCopy h2 a {
+  display: block;
+  padding: 8px;
+  color: inherit;
+}
+.gateCopy em {
+  font: 1.16em/1 var(--script);
+  letter-spacing: -0.05em;
+  color: #eaca96;
+}
+.gateHint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  margin-top: 9px;
+  color: #d1d6df;
+}
+.gateHint:before {
+  content: "↓";
+  font-size: 17px;
+  color: #f9d69e;
+}
+.gateStage.travel {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  background: #040710;
+  height: 100dvh;
+  touch-action: none;
+  cursor: default;
+}
+.travel .gateArt {
+  mask-image: none;
+}
+.travel .gateCopy,
+.travel .portalCore {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.32s;
+}
+html.in-flight {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.in-flight .nav-dock {
+  visibility: hidden;
+}
+.cancelGate {
+  position: fixed;
+  z-index: 42;
+  right: 5.6%;
+  bottom: 5%;
+  border: 1px solid #ffeecc55;
+  border-radius: 40px;
+  color: #ffeed4;
+  background: #15141599;
+  font: 14px var(--sans);
+  padding: 12px 19px;
+}
+@media (max-width: 600px) {
+  .gateCopy {
+    margin-bottom: max(11svh, 30px);
+  }
+  .gateCopy h2 {
+    font-size: clamp(23px, 7.1vw, 37px);
+  }
+  .gateHint {
+    font-size: 13px;
+  }
+}
+@media (max-height: 500px) {
+  .gateCopy {
+    margin-bottom: 3svh;
+  }
+  .gateCopy h2 {
+    font-size: 23px;
+  }
+  .gateHint {
+    margin-top: 0;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gateFallback:after {
+    animation: none;
+  }
+}

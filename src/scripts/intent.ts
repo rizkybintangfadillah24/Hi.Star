@@ -1,11 +1,13 @@
 // Tepi halaman hanya merespons gestur baru. Sisa momentum trackpad,
 // pemulihan scroll browser dan scrollIntoView tidak memicu navigasi.
-export function onContinue(atEdge: () => boolean, run: () => void) {
+export function onContinue(
+  atEdge: () => boolean,
+  run: () => void,
+  approach?: (distance: number) => boolean,
+) {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const allowed = () =>
-    !motion.matches &&
-    !document.querySelector("dialog[open],.nav-more[open]") &&
-    atEdge();
+  const available = () =>
+    !motion.matches && !document.querySelector("dialog[open],.nav-more[open]");
   let previous = -Infinity;
   let finger: number | undefined;
   window.addEventListener(
@@ -15,7 +17,15 @@ export function onContinue(atEdge: () => boolean, run: () => void) {
       const now = performance.now();
       const fresh = now - previous > 205;
       previous = now;
-      if (e.deltaY <= 0 || Math.abs(e.deltaX) > e.deltaY || !allowed()) return;
+      if (e.deltaY <= 0 || Math.abs(e.deltaX) > e.deltaY || !available())
+        return;
+      if (!atEdge()) {
+        const pixels =
+          e.deltaY *
+          (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+        if (e.cancelable && approach?.(pixels)) e.preventDefault();
+        return;
+      }
       if (e.cancelable) e.preventDefault();
       if (fresh && (e.deltaMode || e.deltaY >= 1)) run();
     },
@@ -25,7 +35,9 @@ export function onContinue(atEdge: () => boolean, run: () => void) {
     "touchstart",
     (e) => {
       finger =
-        e.touches.length === 1 && allowed() ? e.touches[0].clientY : undefined;
+        e.touches.length === 1 && available() && atEdge()
+          ? e.touches[0].clientY
+          : undefined;
     },
     { passive: true },
   );
@@ -59,9 +71,14 @@ export function onContinue(atEdge: () => boolean, run: () => void) {
       (e.target as Element).closest(
         "a,button,summary,input,textarea,select,[contenteditable]",
       ) ||
-      !allowed()
+      !available()
     )
       return;
+    if (!atEdge()) {
+      if (approach?.(e.key === "ArrowDown" ? 40 : innerHeight * 0.9))
+        e.preventDefault();
+      return;
+    }
     e.preventDefault();
     run();
   });
