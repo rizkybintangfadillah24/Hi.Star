@@ -1,0 +1,92 @@
+---
+import snapshot from '../data/github.json';
+import {getActivity} from '../lib/github.mjs';
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import '../styles/activity.css';
+
+const stats: typeof snapshot = await getActivity(snapshot, import.meta.env.PROD);
+const profile = 'https://github.com/'+stats.login;
+const fmt = new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const month = new Intl.DateTimeFormat('id-ID',{month:'short',timeZone:'UTC'});
+const offset = new Date(stats.start).getUTCDay();
+const total = stats.counts.reduce((sum,n)=>sum+n,0);
+const days = stats.counts.map((count,i)=>{
+  const date = new Date(Date.parse(stats.start)+86400000*i);
+  const week = 1+Math.floor((i+offset)/7);
+  return {date,week,count,label:fmt.format(date)+' · '+count+' kontribusi'};
+});
+const weeks = days.at(-1)!.week;
+const labels = days.filter(({date,week})=>date.getUTCDate()===1 && week<=weeks-2);
+---
+<section class="githubActivity" id="github" aria-labelledby="judul-github" data-reveal-group>
+  <SectionHeading id="judul-github" primary="Aktivitas" accent="GitHub"/>
+  <div class="gitLayout" data-scroll-reveal="item">
+    <div class="gitIntro">
+      <div class="gitUser"><img width="24" height="24" src="/keahlian/github.svg" alt=""/> @{stats.login}</div>
+      <p>Di GitHub, saya menyimpan kode proyek dan latihan kuliah. Riwayatnya memperlihatkan bagaimana saya mengembangkan fitur dan memperbaiki kesalahan dari waktu ke waktu.</p>
+      <a href={profile} class="glass gitCta" target="_blank" rel="noopener noreferrer">Lihat profil GitHub <Icon name="out" /></a>
+    </div>
+    <div class="gitPanel">
+      <div class="gitStats">
+        <div><b>{total}</b> kontribusi</div>
+        <div><b>{stats.publicRepos}</b> repositori publik</div>
+        <span>{fmt.format(new Date(stats.start))} – {fmt.format(new Date(stats.end))}</span>
+      </div>
+      <div class="gitClip" style={`--weeks:${weeks}`}>
+        <div class="gitChart" role="group" aria-label="Kalender kontribusi GitHub. Gunakan tombol panah untuk menjelajahi tanggal.">
+          {labels.map(({date,week})=><small style={`grid-column:${week}/span 3;grid-row:1`}>{month.format(date)}</small>)}
+          {days.map(({date,week,count,label},i)=>
+            <button type="button" style={`--week:${week};grid-column:${week};grid-row:${2+date.getUTCDay()}`}
+              aria-label={label} tabindex={i===days.length-1 ? 0 : -1}
+              data-intensity={count===0?0:count<3?1:count<6?2:count<10?3:4}></button>
+          )}
+        </div>
+      </div>
+      <div class="gitRead">
+        <output aria-live="polite">{days.at(-1)!.label}</output>
+        <span aria-hidden="true">Sedikit {[0,1,2,3,4].map(n=><i data-intensity={n}></i>)} Banyak</span>
+      </div>
+      {stats.repos.length>0 && <div class="gitRepos">
+        {stats.repos.map(({name,language})=><a href={profile+'/'+name} target="_blank" rel="noopener noreferrer">
+          <b>{name}</b><small>{language}</small>
+        </a>)}
+      </div>}
+    </div>
+  </div>
+</section>
+<script>
+  const clip = document.querySelector<HTMLElement>('.gitClip')!;
+  const chart = clip.querySelector<HTMLElement>('.gitChart')!;
+  const read = document.querySelector<HTMLOutputElement>('.gitRead output')!;
+  const days = Array.from(chart.querySelectorAll('button'));
+  let selected = days.at(-1)!;
+  clip.scrollLeft = clip.scrollWidth;
+  function select(day:HTMLButtonElement) {
+    selected.tabIndex = -1;
+    day.tabIndex = 0;
+    selected = day;
+    read.value = day.getAttribute('aria-label')!;
+  }
+  for (const day of days) {
+    day.onpointerenter = event => { if (event.pointerType==='mouse') select(day); };
+    day.onfocus = day.onclick = () => select(day);
+  }
+  chart.addEventListener('keydown',event=>{
+    if (!(event.target instanceof HTMLButtonElement)) return;
+    const i=days.indexOf(event.target);
+    const change:Record<string,number> = {ArrowUp:i-1,ArrowDown:i+1,ArrowLeft:i-7,ArrowRight:i+7,Home:0,End:days.length-1};
+    if (!(event.key in change)) return;
+    event.preventDefault();
+    days[Math.max(0,Math.min(days.length-1,change[event.key]))].focus();
+  });
+  if ('IntersectionObserver' in window) {
+    const observer=new IntersectionObserver(entries=>{
+      if (entries[0].isIntersecting) {
+        chart.classList.add('arrived');
+        observer.disconnect();
+      }
+    });
+    observer.observe(chart);
+  }
+</script>

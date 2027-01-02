@@ -1,0 +1,58 @@
+.gitLayout { display:grid; grid-template-columns:minmax(255px, .88fr) minmax(0,2fr); align-items:center; gap:5%; }
+.gitIntro { display:grid; gap:17px; justify-items:start; }
+.gitUser,.gitRead,.gitRead span,.gitStats,.gitStats div {display:flex;align-items:center;}
+.gitUser { gap:10px;color:#ebd1a7;font: clamp(14px,1.26cqw,18px)/1.4 var(--bold); }
+.gitIntro p { color:#c6d3e7; font-size:clamp(15px,1.19cqw,17px);line-height:1.65;max-width:60ch; }
+.gitCta { padding:12px 21px; font-size:15px; }
+.gitCta:hover { border-color:#e4bf7f;color:#ffe4ac; }
+.gitPanel {
+  min-width:0; padding:clamp(17px,2cqw,31px); border-radius:22px;
+  border:1px solid #bcd3fe33;
+  background: radial-gradient(ellipse at 90% 110%,#264c7345,transparent 66%),linear-gradient(130deg,#142137aa,#0c1422a8);
+  box-shadow:inset 0 1px #ffffff0a,0 16px 45px -26px #03050e;
+}
+.gitStats { gap:6px 26px; flex-wrap:wrap; color:#d4deef; font-size:14px; }
+.gitStats div {gap:8px;}
+.gitStats b { font:clamp(23px,2cqw,31px)/1.1 var(--bold);letter-spacing:-.03em;color:#f6f8ff; }
+.gitStats span {font-size:13px; color:#afbfd9; margin-left:auto; }
+.gitClip { margin:19px -4px 6px; padding:4px; overflow-x:auto; scrollbar-width:thin; scrollbar-color:#516989 transparent; }
+.gitChart { display:grid; gap:clamp(2px,.24cqw,4px);grid-template-columns:repeat(var(--weeks),1fr); min-width:635px; }
+.gitChart small {color:#b6c7de; font-size:11px;padding:0 0 5px;}
+.gitPanel [data-intensity] {display:block; width:100%; aspect-ratio:1; border-radius:2.5px; background:#253348;}
+.gitPanel [data-intensity="1"] {background:#426b96}
+.gitPanel [data-intensity="2"] {background:#669ed5}
+.gitPanel [data-intensity="3"] {background:#b1dafa}
+.gitPanel [data-intensity="4"] {background:#ecca8c;box-shadow:0 0 10px #faca6244}
+.gitChart button {border:0;padding:0; touch-action:manipulation;}
+.gitChart button:is(:hover,:focus-visible,:active) { outline:1px solid white; outline-offset:1px;z-index:1; }
+.gitRead {justify-content:space-between; gap:6px; flex-wrap:wrap; color:#b0c2d6;font-size:12px;}
+.gitRead output { color:#e6d7ba; font-size:13px; }
+.gitRead span { gap:4px; }
+.gitRead [data-intensity] { width:10px; }
+.gitRepos {display:flex;flex-wrap:wrap; gap:12px 8%; padding-top:17px;margin-top:19px; border-top:1px solid #b9d6ff2b;}
+.gitRepos a { display:flex; align-items:center; gap:9px; color:#ecf4ff; font-size:14px; }
+.gitRepos small {color:#9db3d0;}
+.gitRepos a:hover { color:#edcd9b; }
+@container portfolio (max-width:1050px) {
+  .gitLayout {grid-template-columns:1fr; gap:22px;}
+  .gitIntro {grid-template-columns:1fr max-content; align-items:center; gap:11px 25px;}
+  .gitCta {grid-column:2;grid-row:1/3;}
+  .gitStats span {margin-left:0}
+}
+@container portfolio (max-width:670px) {
+  .gitLayout {grid-template-columns:minmax(0,1fr);}
+  .gitIntro {grid-template-columns:1fr;}
+  .gitCta {grid-column:1; grid-row:auto;}
+  .gitPanel {padding:16px 14px;}
+  .gitStats {gap:7px 15px; font-size:12px;}
+  .gitStats div {gap:5px;}
+  .gitStats span {font-size:12px;width:100%;}
+  .gitRepos {gap:9px 16px;}
+  .gitRepos a {font-size:12px; flex-direction:column;align-items:flex-start;gap:2px;}
+  .gitClip {margin-top:9px;}
+  .gitChart {min-width:880px;gap:3px;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .gitChart.arrived button {animation:activate-day .42s cubic-bezier(.22,.68,.25,1) calc(var(--week)*10ms) backwards;}
+}
+@keyframes activate-day {from {opacity:.14;transform:translateY(5px) scale(.7)}}
