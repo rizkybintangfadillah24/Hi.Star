@@ -2,11 +2,8 @@
 import cards from '../data/ic2ie.json';
 import Icon from './Icon.astro';
 ---
-<div class="icGrid" role="group" aria-label="Sertifikat IC2IE 2026">
+<div class="researchProofs" role="group" aria-label="Sertifikat IC2IE 2026" data-scroll-reveal="item">
   {cards.map(c=>
     <a href={c.certificate.document} data-open-document data-group="ic2ie" data-proof-title={c.title}
-      class="icCard reflect" data-scroll-reveal="item" aria-haspopup="dialog" aria-label={`Buka sertifikat ${c.title}`}>
-      <span class="proofPic"><img src={c.certificate.thumbnail} loading="lazy" alt="" draggable="false"/></span>
-      <span class="proofLabel"><b>{c.title}</b><small>{c.description}</small><Icon name="expand"/></span>
-    </a>)}
+      class="glass" aria-haspopup="dialog" aria-label={`Buka sertifikat ${c.title}`}>{c.title}<Icon name="expand"/></a>)}
 </div>

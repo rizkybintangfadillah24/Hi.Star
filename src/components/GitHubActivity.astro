@@ -17,14 +17,15 @@ const days = stats.counts.map((count,i)=>{
   return {date,week,count,label:fmt.format(date)+' · '+count+' kontribusi'};
 });
 const weeks = days.at(-1)!.week;
-const labels = days.filter(({date,week})=>date.getUTCDate()===1 && week<=weeks-2);
+const labels = days.filter(({date,week},i)=>
+  (date.getUTCDate()===1 || (i===0 && date.getUTCDate()<=10)) && week<=weeks-2);
 ---
 <section class="githubActivity" id="github" aria-labelledby="judul-github" data-reveal-group>
   <SectionHeading id="judul-github" primary="Aktivitas" accent="GitHub"/>
   <div class="gitLayout" data-scroll-reveal="item">
     <div class="gitIntro">
       <div class="gitUser"><img width="24" height="24" src="/keahlian/github.svg" alt=""/> @{stats.login}</div>
-      <p>Di GitHub, saya menyimpan kode proyek dan latihan kuliah. Riwayatnya memperlihatkan bagaimana saya mengembangkan fitur dan memperbaiki kesalahan dari waktu ke waktu.</p>
+      <p>Saya menyimpan proyek dan latihan kuliah di GitHub. Di sana, Anda bisa mengikuti proses saya membangun Hi.Star, dari rancangan awal hingga perbaikan yang sedang Anda lihat.</p>
       <a href={profile} class="glass gitCta" target="_blank" rel="noopener noreferrer">Lihat profil GitHub <Icon name="out" /></a>
     </div>
     <div class="gitPanel">
