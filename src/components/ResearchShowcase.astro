@@ -10,7 +10,7 @@ const [paper,book]=publications;
   <SectionHeading id="judul-riset" primary="Riset" accent="& publikasi" />
   <article class="researchSpot" data-scroll-reveal="item" aria-labelledby="paper-title">
     <div class="paperText">
-      <div class="paperMeta"><span>{paper.provider}</span><i aria-hidden="true"></i>{paper.conference}</div>
+      <div class="paperMeta"><span lang="en">Conference Paper</span><i aria-hidden="true"></i>{paper.conference}</div>
       <h3 lang="en" id="paper-title">{paper.title}</h3>
       <p>Penelitian ini mengkaji kestabilan metode untuk menentukan anomali mana yang perlu diperiksa lebih dulu pada log akses server web, tanpa mengandalkan data berlabel.</p>
       <slot />

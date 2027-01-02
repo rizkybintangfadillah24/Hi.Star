@@ -34,7 +34,8 @@
 .paperMeta {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 5px 11px;
+  flex-wrap: wrap;
   color: #b9c8dc;
   font: 14px var(--sans);
 }
@@ -124,116 +125,70 @@
   perspective: 1100px;
   min-height: 320px;
 }
-.paperVolume {
+.paperStack {
+  width: clamp(218px, 21.2cqw, 308px);
   position: relative;
-  width: clamp(208px, 20.2cqw, 300px);
-  aspect-ratio: 0.746;
+  aspect-ratio: 296/393;
+  transform: rotateY(calc(-12deg + var(--tilt))) rotateZ(5deg)
+    rotateX(calc(4deg + var(--rise)));
   transform-style: preserve-3d;
-  transform: rotateY(calc(-17deg + var(--tilt))) rotateZ(8deg)
-    rotateX(calc(5deg + var(--rise)));
-  transition: transform 0.48s cubic-bezier(0.21, 0.75, 0.23, 1);
-  container-type: inline-size;
+  transition: transform 0.56s cubic-bezier(0.2, 0.67, 0.25, 1);
 }
-.paperVolume:after,
-.paperVolume:before {
-  position: absolute;
-  content: "";
-  inset: 0;
-  border-radius: 4px 11px 11px 4px;
-  background: linear-gradient(125deg, #c4c4bf, #717f96 48%, #d4c6b1);
-  transform: translateZ(-6px) translate(3px, 5px);
-  box-shadow:
-    0 0 1px #27364d,
-    1px 1px #f5e7d7,
-    3px 2px #8490a0;
-}
-.paperVolume:before {
-  transform: translateZ(-12px) translate(8px, 10px);
-  background: #192943;
-  box-shadow:
-    0 23px 41px #010615bc,
-    0 2px 3px #0009;
-}
-.paperCover {
+.paperLeaf {
   position: absolute;
   inset: 0;
+  border-radius: 2px;
+  box-shadow:
+    0 2px 4px #01081347,
+    0 12px 22px #0003;
+  background: linear-gradient(115deg, #fff 0%, #eff4f9 55%, #e8edf4 100%);
+  transition: transform 0.65s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.leafLast {
+  transform: translate3d(-5%, 1%, -15px) rotate(-14deg);
+  background: #aec1d8;
+}
+.leafNext {
+  transform: translate3d(4%, -2%, -7px) rotate(4deg);
+  background: #cfdeee;
+}
+.leafTop {
   overflow: hidden;
-  border-radius: 4px 10px 10px 4px;
-  padding: 9% 9% 8% 11%;
-  border: 1px solid #cce2ff75;
-  color: #ecf2ff;
-  background:
-    linear-gradient(
-      90deg,
-      #091531,
-      transparent 4%,
-      #020a19a3 5%,
-      #b1d6ff30 5.5%,
-      transparent 6.1%
-    ),
-    radial-gradient(ellipse at 80% 45%, #294975, transparent 68%),
-    linear-gradient(155deg, #223e62, #101d33 50%, #0e1827);
-  box-shadow:
-    0 1px 4px #020b18b0,
-    inset 2px 0 #dff0ff26;
 }
-.paperCover:after {
+.leafTop:after {
   content: "";
-  pointer-events: none;
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background: linear-gradient(
-      110deg,
-      transparent 29%,
-      #fff4d929 47%,
-      transparent 64%
-    )
-    var(--sheen) center/220% 100%;
+    113deg,
+    transparent calc(var(--sheen) - 27%),
+    #ffffff49 var(--sheen),
+    transparent calc(var(--sheen) + 19%)
+  );
 }
-.paperMast {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font: 4.4cqw var(--bold);
-  letter-spacing: 0.1em;
-  color: #f5d49b;
-  padding-bottom: 5%;
-  border-bottom: 1px solid #f6d39352;
-}
-.paperTopic {
-  margin-top: 10%;
-  font: 10.8cqw/0.98 var(--bold);
-  letter-spacing: -0.06em;
-}
-.paperTopic em {
-  font: 1.18em/1.05 var(--script);
-  color: #f0cf9a;
-  letter-spacing: -0.055em;
-}
-.paperSign {
-  position: absolute;
-  bottom: 6.8%;
-  font: 5cqw var(--bold);
-  letter-spacing: -0.02em;
-}
-.paperSign span {
+.manuscript {
   display: block;
-  font: 3.9cqw var(--sans);
-  margin-bottom: 1cqw;
-  color: #bbcee8;
-}
-.signal {
-  position: absolute;
-  left: 0;
   width: 100%;
-  top: 34%;
+  height: 100%;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .researchSpot:hover .leafTop {
+    transform: translate3d(0, -2%, 22px) rotate(-2deg);
+  }
+  .researchSpot:hover .leafLast {
+    transform: translate3d(-7%, 2%, -18px) rotate(-17deg);
+  }
+  .researchSpot:hover .leafNext {
+    transform: translate3d(6%, -2%, -9px) rotate(8deg);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .reading .paperArt {
     animation: drift-paper 6s ease-in-out infinite;
   }
   .reading .packet {
-    animation: traverse 5s linear infinite var(--offset);
+    animation: traverse 3.9s linear infinite;
   }
   .reading .signalGlow {
     animation: pulse-dot 1.8s ease-in-out infinite alternate;
@@ -288,8 +243,8 @@
     min-height: 0;
     height: clamp(238px, 61cqw, 290px);
   }
-  .paperVolume {
-    width: clamp(143px, 37cqw, 175px);
+  .paperStack {
+    width: clamp(144px, 40cqw, 181px);
   }
   .paperText p {
     order: 3;

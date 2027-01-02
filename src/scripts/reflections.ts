@@ -16,11 +16,22 @@ for (let i = 0; i < 79; i++) {
   star.style.opacity = String(0.24 + 0.4 * random());
   depth.append(star);
 }
+const footer=flow.querySelector('.footProfile');
+if(footer && "IntersectionObserver" in window){
+  const footerObserver=new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting) return;
+    footer.classList.add('lit');
+    footerObserver.disconnect();
+  },{threshold:.25});
+  footerObserver.observe(footer);
+}
 let pending = 0;
 flow.onpointermove = (e) => {
   if (reduce.matches || e.pointerType === 'touch' || pending) return;
   pending = requestAnimationFrame(() => {
     pending = 0;
+    const warm=(e.target as Element).closest('.hall, .hallReturn, .gate, .researchSpot');
+    ambient.style.setProperty('--ambience',warm?'230 170 94':'117 183 255');
     const b = flow.getBoundingClientRect();
     const radius = ambient.offsetWidth / 2;
     ambient.style.opacity = String(clamp((e.clientY - b.top) / (radius * 0.89)));
