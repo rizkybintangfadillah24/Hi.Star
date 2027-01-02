@@ -1,0 +1,65 @@
+---
+/* Sampul editorial mandiri. Diagram ini ilustrasi, tanpa data riset atau halaman dari penerbit. */
+const tracks = Array.from({length:23}, (_,i)=>{
+  const t = i/22;
+  const y = (x:number) => Math.round(85+Math.sin((x-30)/42+t*3)*26+74*t-82*Math.exp(-(((x-220+40*t)/27)**2))*(1-.64*t));
+  return {d:Array.from({length:101},(_,j)=>(j===0?'M':'L')+j*3+' '+y(j*3)).join(' '), peak:y(220), t};
+});
+---
+<div class="paperArt" aria-hidden="true">
+  <div class="paperVolume">
+    <div class="paperCover">
+      <div class="paperMast"><b>IC2IE</b><span>2026</span></div>
+      <div class="paperTopic" lang="en">Web Server<br/><em>Access Logs</em></div>
+      <svg class="signal" viewBox="0 0 300 220" fill="none">
+        <defs>
+          <linearGradient id="thread" x2="1" y2=".4">
+            <stop stop-color="#8dc2ff"/><stop offset=".55" stop-color="#75adff"/><stop offset="1" stop-color="#e6c594"/>
+          </linearGradient>
+          <radialGradient id="beacon"><stop stop-color="#fffce4"/><stop offset=".24" stop-color="#ffc574" stop-opacity=".65"/><stop offset="1" stop-color="#f99138" stop-opacity="0"/></radialGradient>
+        </defs>
+        {tracks.map(({d,t},i)=>
+          <g>
+            <path d={d} stroke={i===0?'#f5d095':'url(#thread)'} stroke-width={i===0?1.5:0.84} opacity={1-t*.75} />
+            {i%4===0 && <path d={d} class="packet" pathLength="100" stroke={i===0?'#ffeaba':'#c7e6ff'} stroke-width="3" stroke-linecap="round" stroke-dasharray=".2 99.8" style={`--offset:-${i*.31}s`}/>}
+          </g>)}
+        <g transform={`translate(220 ${tracks[0].peak})`}>
+          <path d="M0 6v167" stroke="#ffd293" stroke-width=".8" stroke-dasharray="2 5" opacity=".6"/>
+          <circle r="31" fill="url(#beacon)" class="signalGlow"/>
+          <circle r="9" stroke="#ffdc9b" opacity=".72"/><circle r="3.3" fill="#fff9dd"/>
+        </g>
+      </svg>
+      <div class="paperSign"><span>Penulis bersama</span>Rizky Bintang Fadillah</div>
+    </div>
+  </div>
+</div>
+<script>
+  const panel = document.querySelector<HTMLElement>('.researchSpot')!;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame=0, x=.5, y=.5;
+  const position = () => {
+    frame=0;
+    panel.style.setProperty('--tilt', (x-.5)*20+'deg');
+    panel.style.setProperty('--rise', (.5-y)*14+'deg');
+    panel.style.setProperty('--sheen', x*100+'%');
+  };
+  function rest(){
+    x=y=.5;
+    if(!frame) frame=requestAnimationFrame(position);
+  }
+  panel.addEventListener('pointermove',e=>{
+    if(motion.matches || e.pointerType==='touch') return;
+    const b=panel.getBoundingClientRect();
+    x=(e.clientX-b.left)/b.width;
+    y=(e.clientY-b.top)/b.height;
+    if(!frame) frame=requestAnimationFrame(position);
+  });
+  panel.addEventListener('pointerleave',rest);
+  motion.addEventListener('change',rest);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e])=>{
+      panel.classList.toggle('reading',e.isIntersecting);
+      if(e.isIntersecting) panel.classList.add('lit');
+    },{threshold:0.15}).observe(panel);
+  }
+</script>

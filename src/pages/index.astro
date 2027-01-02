@@ -31,7 +31,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <ProjectShowcase />
         <SkillMarquee />
         <GitHubActivity />
-        <ResearchShowcase><Ic2ieGallery /></ResearchShowcase>
+        <ResearchShowcase>
+          <Ic2ieGallery />
+          <Ic2ieGallery slot="author" author />
+        </ResearchShowcase>
         <PracticePlaylists />
         <ExperienceTimeline />
         <AwardsPortal />

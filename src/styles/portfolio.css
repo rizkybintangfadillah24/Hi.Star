@@ -885,31 +885,6 @@ html:has(.skillDialog[open]) {
 @keyframes skills-out {
   to { opacity: 0; transform: translateY(6px) scale(.98); }
 }
-.publication {
-  display: flex;
-  align-items: center;
-  gap: 5.3cqw;
-  justify-content: space-between;
-}
-.eyeline {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  color: var(--soft);
-  font: clamp(13px, 1.48cqw, 15px)/1.23 var(--sans);
-}
-.eyeline span:first-child {
-  font-family: var(--bold);
-  color: var(--gold);
-  padding-right: 12px;
-  border-right: 1px solid var(--rim);
-}
-.paperTitle h3 {
-  font: clamp(20px, 2.74cqw, 28px)/1.24 var(--bold);
-  letter-spacing: -0.032em;
-  margin-top: 11px;
-  text-wrap: balance;
-}
 .ieee {
   min-height: 44px;
   flex-shrink: 0;
@@ -1249,10 +1224,6 @@ html:has(.chapterBook[data-resizing], #lessons[data-resizing], #lessons [data-re
   }
   .projInfo p {
     margin: 11px 0 14px;
-  }
-  .publication {
-    display: grid;
-    gap: 15px;
   }
   .ieee {
     justify-self: start;
@@ -1749,39 +1720,5 @@ html:has(.chapterBook[data-resizing], #lessons[data-resizing], #lessons [data-re
   .clip:hover img,
   .skillSet span:hover img {
     transition: none;
-  }
-}
-
-.researchProofs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 18px 0 27px;
-}
-.researchProofs a {
-  padding: 10px 16px;
-  color: #e6d0aa;
-  font-size: 14px;
-}
-.researchProofs a:hover {
-  border-color: #d2b27b;
-}
-.researchProofs a svg {
-  width: 14px;
-  height: 14px;
-}
-
-@container portfolio (max-width:650px) {
-  .researchProofs {
-    gap: 6px;
-  }
-  .researchProofs a {
-    font-size: 12px;
-    gap: 5px;
-    padding: 9px;
-  }
-  .researchProofs a svg {
-    width: 12px;
-    height: 12px;
   }
 }
