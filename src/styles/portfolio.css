@@ -514,62 +514,6 @@
     rotateZ(var(--tz, 5deg));
   transition: transform 0.28s ease-out;
 }
-.courses {
-  justify-content: flex-start;
-  margin-top: 20px;
-  gap: 3cqw;
-  padding: 0 3.7cqw;
-  background:
-    radial-gradient(ellipse 45% 140% at var(--lx, 14%) var(--ly, 40%), #3766a5ab, transparent 70%),
-    linear-gradient(110deg, #142842, #101e33);
-}
-.fan {
-  display: block;
-  position: relative;
-  /* Batasi ukuran ketiga kartu, termasuk ujung kartu yang berputar. */
-  width: min(26%, 250px);
-  height: clamp(110px, 15cqw, 170px);
-  flex-shrink: 0;
-}
-.fan img {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 54%;
-  transition: transform 0.52s cubic-bezier(0.18, 0.7, 0.25, 1);
-  border-radius: 4px;
-  box-shadow: 0 4px 14px #020813af;
-}
-.fan img:first-child {
-  transform: translate(-83%, -47%) rotate(-13deg);
-}
-.fan img:nth-child(2) {
-  transform: translate(-17%, -47%) rotate(12deg);
-}
-.fan img:last-child {
-  transform: translate(-50%, -54%) rotate(-2deg);
-}
-.courses:is(:hover, :focus-visible, [aria-expanded="true"]) .fan img:first-child {
-  transform: translate(-91%, -48%) rotate(-17deg);
-}
-.courses:is(:hover, :focus-visible, [aria-expanded="true"]) .fan img:nth-child(2) {
-  transform: translate(-9%, -48%) rotate(17deg);
-}
-.courses:is(:hover, :focus-visible, [aria-expanded="true"]) .fan img:last-child {
-  transform: translate(-50%, -61%) rotate(0deg);
-}
-.coursewords {
-  display: grid;
-  gap: 6px;
-}
-.coursewords b {
-  font: clamp(19px, 2.4cqw, 25px)/1.12 var(--bold);
-  letter-spacing: -0.035em;
-}
-.coursewords small {
-  color: #bed3ee;
-  font-size: 14px;
-}
 .action {
   display: flex;
   align-items: center;
@@ -1412,141 +1356,6 @@ html:has(.chapterBook[data-resizing], #lessons[data-resizing], #lessons [data-re
   }
 }
 
-#lessons {
-  padding: 1px 0 4px;
-  overflow: hidden;
-}
-/* Ukuran rel dipakai juga untuk jarak geser dan posisi kartu samping. */
-.carousel {
-  max-width: 1260px;
-  margin-inline: auto;
-}
-.ribbon {
-  position: relative;
-  overflow: hidden;
-  touch-action: pan-y;
-  user-select: none;
-  aspect-ratio: 1260 / 435;
-  cursor: grab;
-  perspective: 1400px;
-}
-.ribbon:active {
-  cursor: grabbing;
-}
-.tile {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  display: block;
-  overflow: hidden;
-  width: 36.5%;
-  border-radius: 7px;
-  background: #fff;
-  box-shadow: 0 6px 24px #0006;
-  transform-origin: center center;
-  pointer-events: none;
-}
-.tile img {
-  width: 100%;
-  height: auto;
-  pointer-events: none;
-}
-.tile:after,
-.face:after {
-  position: absolute;
-  content: '';
-  inset: 0;
-  background: radial-gradient(
-    ellipse at var(--lx, 10%) var(--ly, 10%),
-    rgba(255, 255, 255, 0.47),
-    transparent 57%
-  );
-  pointer-events: none;
-  opacity: var(--glint, 0);
-  transition: opacity 0.26s;
-}
-.arrows {
-  width: 80%;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
-  margin: 0 auto;
-}
-.circle {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-}
-.provider,
-.num {
-  font: 13px/1.4 var(--sans);
-  color: var(--soft);
-}
-.courseName {
-  display: block;
-  margin: 4px auto;
-  font: clamp(17px, 2.3cqw, 22px)/1.2 var(--bold);
-  letter-spacing: -0.032em;
-}
-.arrows button:hover,
-summary:hover {
-  color: var(--gold);
-}
-.index {
-  margin-top: 20px;
-}
-.dirs {
-  margin-top: 14px;
-}
-.index summary {
-  font: 16px/1.33 var(--bold);
-  padding: 14px 0;
-  border-bottom: 1px solid #dae4fe23;
-}
-.index small {
-  color: var(--gold);
-  font: 13px var(--sans);
-}
-.index input {
-  padding: 10px 14px;
-  background: #0b1320;
-  border-radius: 12px;
-  border: 1px solid var(--rim);
-  width: 100%;
-  font-size: 16px;
-  margin-top: 15px;
-}
-.entry {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 1px;
-  font: 14px/1.3 var(--sans);
-  text-align: left;
-  border-bottom: 1px solid #bbc9ee20;
-}
-.entry img {
-  width: 47px;
-  border-radius: 3px;
-}
-.entry > span small {
-  display: block;
-  margin-top: 4px;
-}
-.entry > b,
-.entry > small {
-  margin-left: auto;
-  text-align: right;
-  font-size: 13px;
-  color: var(--soft);
-}
-.entry > b {
-  color: var(--gold);
-  font-family: var(--bold);
-}
 @container portfolio (max-width:760px) {
   .meta {
     font-size: 12px;
@@ -1677,18 +1486,6 @@ summary:hover {
     height: auto;
     width: 98%;
   }
-  .courses {
-    margin-top: 15px;
-    display: grid;
-    grid-template-columns: 33% minmax(0, 1fr);
-    gap: 8px 4cqw;
-    padding: 20px 4cqw;
-  }
-  .fan {
-    width: 100%;
-    grid-row: span 2;
-    height: 86px;
-  }
   .action {
     margin: 0;
   }
@@ -1696,28 +1493,7 @@ summary:hover {
     grid-template-columns: 1fr;
     gap: 15px;
   }
-  .ribbon {
-    aspect-ratio: auto;
-    height: 60cqw;
-  }
-  .tile {
-    width: 64cqw;
-  }
-  .arrows {
-    width: 100%;
-    gap: 7px;
-  }
-  .courseName {
-    font-size: 16px;
-    overflow-wrap: anywhere;
-  }
-  .entry {
-    gap: 9px;
-    font-size: 13px;
-  }
-  .entry > b {
-    max-width: 70px;
-  }
+
 }
 @container portfolio (max-width:355px) {
   .sectionHead h2 {
@@ -1870,8 +1646,7 @@ summary:hover {
 }
 .event .demo-link:hover,
 .footMenu a:hover,
-.networks a:hover,
-.entry:hover {
+.networks a:hover {
   color: #ebcc93;
 }
 .shot img {
@@ -1893,12 +1668,6 @@ summary:hover {
 }
 .feature.primary .sheet img {
   object-fit: contain;
-}
-button.courses:disabled .action {
-  visibility: hidden;
-}
-.courses[aria-expanded='true'] .action svg {
-  transform: rotate(-90deg);
 }
 .prizes {
   grid-template-columns: 1.32fr 0.85fr 1.09fr 0.99fr;
@@ -1959,45 +1728,8 @@ button.courses:disabled .action {
     font-size: 11px;
   }
 }
-.ribbon .tile {
-  pointer-events: auto;
-  cursor: grab;
-  will-change: transform;
-}
-.ribbon .tile:active {
-  cursor: grabbing;
-}
-.ribbon .tile:focus-visible {
-  outline-offset: 4px;
-}
-.tile img {
-  aspect-ratio: auto 1.414;
-}
-.arrows {
-  min-height: 115px;
-}
-.arrows > div {
-  min-width: 0;
-}
-.courseName {
-  overflow-wrap: anywhere;
-}
-.index .num {
-  margin-top: 10px;
-}
 .action svg {
   transition: transform 0.38s;
-}
-.entry span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.entry > b {
-  flex-shrink: 0;
-}
-.entry img {
-  aspect-ratio: 1.414;
-  object-fit: contain;
 }
 .footMenu a {
   display: flex;
@@ -2012,11 +1744,44 @@ button.courses:disabled .action {
     transition: none !important;
   }
   .feature.primary .sheet img,
-  .fan img,
   .project,
   .icCard,
   .clip:hover img,
   .skillSet span:hover img {
     transition: none;
+  }
+}
+
+.researchProofs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 27px;
+}
+.researchProofs a {
+  padding: 10px 16px;
+  color: #e6d0aa;
+  font-size: 14px;
+}
+.researchProofs a:hover {
+  border-color: #d2b27b;
+}
+.researchProofs a svg {
+  width: 14px;
+  height: 14px;
+}
+
+@container portfolio (max-width:650px) {
+  .researchProofs {
+    gap: 6px;
+  }
+  .researchProofs a {
+    font-size: 12px;
+    gap: 5px;
+    padding: 9px;
+  }
+  .researchProofs a svg {
+    width: 12px;
+    height: 12px;
   }
 }

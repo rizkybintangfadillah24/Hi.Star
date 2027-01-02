@@ -3,13 +3,11 @@ import prizes from '../data/achievements.json';
 import competencies from '../data/competencies.json';
 import courses from '../data/courses.json';
 import conference from '../data/ic2ie.json';
-import CourseSummary from './CourseSummary.astro';
 import Icon from './Icon.astro';
 import {dateLabel} from '../lib/date-label';
 import '../styles/awards.css';
-const { standalone = false } = Astro.props;
 const groups = [
-  ['sorotan','Sorotan'],['prestasi','Prestasi'],['konferensi','IC2IE'],
+  ['prestasi','Prestasi'],['konferensi','IC2IE'],
   ['sertifikasi','Kompetensi'],['kursus','Kursus'],['hak-cipta','Hak cipta']
 ];
 interface Piece {
@@ -35,37 +33,19 @@ function documents(list:typeof courses,category:string):Piece[] {
 const ic=documents(conference,'konferensi');
 const [mt]=documents(competencies,'sertifikasi');
 const archive=documents(courses,'kursus');
-const highlights=[...recognition.slice(0,3),mt,...ic,...recognition.slice(3)];
-const works=[...highlights,...archive];
-const wall=[
-  [archive[14],archive[4],ic[1],archive[17],archive[2]],
-  [ic[0],archive[2],mt,archive[26],ic[2]],
-  [archive[27],archive[18],archive[0],ic[0],archive[5]],
-];
-const Heading=standalone?'h1':'h2';
+const works=[...recognition.filter(i=>i.photo), ...ic, mt, ...archive, ...recognition.filter(i=>!i.photo)];
 ---
-<section id="awards" class:list={['hall',{direct:standalone}]} aria-labelledby="judul-awards" data-reveal-group>
-  <div class="hallEntry">
-    <div class="galleryWall" aria-hidden="true">
-      <div class="wallAngle">
-        {wall.map(row=><div class="wallRow">
-          {row.map(tile=><img loading="lazy" decoding="async" src={tile.image} draggable="false" alt="" />)}
-        </div>)}
-      </div>
-    </div>
-    <div class="hallCopy" data-scroll-reveal="item">
-      <div class="hallLabel"><span aria-hidden="true">✦</span> Awards</div>
-      <Heading id="judul-awards">Prestasi <em>&amp; sertifikasi</em></Heading>
-      <p>Penghargaan, karya yang tercatat, dan sertifikat dari perjalanan belajar saya.</p>
-      <a class="glass explore" href="#koleksi">Jelajahi koleksi <Icon name="down" /></a>
-    </div>
+<section id="awards" class="hall" aria-labelledby="judul-awards">
+  <div class="hallCopy">
+    <div class="hallLabel"><span aria-hidden="true">✦</span> Awards</div>
+    <h1 id="judul-awards">Prestasi <em>&amp; sertifikasi</em></h1>
   </div>
   <div class="collection" id="koleksi">
     <div class="hallControls">
       <nav class="hallFilters" aria-label="Kategori koleksi" hidden>
         {groups.map(([id,label])=>
-          <button type="button" id={id} data-filter={id} aria-pressed={id==='sorotan'} aria-controls="daftar-koleksi">
-            {label}{id==='kursus'&&<small>{archive.length}</small>}
+          <button type="button" id={id} data-filter={id} aria-pressed={id==='prestasi'} aria-controls="daftar-koleksi">
+            {label}<small>{works.filter(i=>i.category===id).length}</small>
           </button>)}
       </nav>
       <label class="hallSearch" hidden>
@@ -79,13 +59,13 @@ const Heading=standalone?'h1':'h2';
     <div class="hallBody">
       <div id="daftar-koleksi" class="awardGrid">
         {works.map((item)=>
-          <a class:list={['awardCard','reflect',{photoProof:item.photo}]} id={item.id==='mtcna'?'mtcna':undefined} aria-label={`Buka ${item.title} · ${item.issuer}`}
+          <a class:list={['awardCard','reflect',{photoProof:item.photo}]} id={item.id} aria-label={`Buka ${item.title} · ${item.issuer}`}
             data-category={item.category} data-open-document href={item.link} aria-haspopup="dialog"
             data-proof-title={item.title} data-verification={item.verification} data-secondary={item.secondary}
             data-group={item.category==='konferensi'?'ic-awards':item.category==='kursus'?'pelatihan':undefined}
-            data-description={item.caption} data-scroll-reveal="item">
+            data-description={item.caption}>
             <span class="galleryMat">
-              <img src={item.image} loading={standalone && item.photo ? "eager" : "lazy"} alt="" draggable="false" decoding="async"/>
+              <img src={item.image} loading={item.photo ? "eager" : "lazy"} alt="" draggable="false" decoding="async"/>
               <span class="awardExpand"><Icon name="expand"/></span>
             </span>
             <span class="awardCaption">
@@ -94,11 +74,14 @@ const Heading=standalone?'h1':'h2';
               {item.caption && <span class="pieceDetail">{item.caption}</span>}
               <span class="piecePrompt">Buka bukti <Icon name="expand" /></span>
             </span>
+            <svg class="goldLine" aria-hidden="true" width="100%" height="100%">
+              <rect width="100%" height="100%" rx="15" pathLength="1"/>
+            </svg>
             <span class="cardGlint" aria-hidden="true"></span>
           </a>
         )}
       </div>
-      <CourseSummary />
+
     </div>
   </div>
 </section>

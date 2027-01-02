@@ -4,8 +4,6 @@ import Icon from "./Icon.astro";
 import contacts from '../data/contacts.json';
 import SectionHeading from './SectionHeading.astro';
 
-const { standalone=false } = Astro.props;
-const home = standalone ? "/" : "";
 const links = [
   { href: '#tentang', label: 'Tentang saya' },
   { href: '#proyek', label: 'Proyek' },
@@ -14,14 +12,15 @@ const links = [
   { href: '#riset', label: 'Riset & publikasi' },
   { href: '#praktik', label: 'Praktik kuliah' },
 ];
+const awards = '/awards/';
 const journey = [
-  { href: home+'#rekam-jejak', label: 'Rekam jejak' },
-  { href: '/awards/', label: 'Awards' },
-  { href: '#prestasi', label: 'Prestasi' },
-  { href: '#konferensi', label: 'Sertifikat IC2IE' },
-  { href: '#sertifikasi', label: 'Sertifikasi kompetensi' },
-  { href: '#kursus-pelatihan', label: 'Kursus dan pelatihan' },
-  { href: '#hak-cipta', label: 'Hak cipta' },
+  { href: '#rekam-jejak', label: 'Rekam jejak' },
+  { href: awards, label: 'Awards' },
+  { href: awards+'#prestasi', label: 'Prestasi' },
+  { href: awards+'#konferensi', label: 'Sertifikat IC2IE' },
+  { href: awards+'#sertifikasi', label: 'Sertifikasi kompetensi' },
+  { href: awards+'#kursus', label: 'Kursus dan pelatihan' },
+  { href: awards+'#hak-cipta', label: 'Hak cipta' },
 ];
 const networks = ['linkedin', 'github', 'youtube', 'instagram'];
 const profiles = contacts.filter(({ id, url }) => networks.includes(id) && url);
@@ -31,7 +30,7 @@ const year = new Date().getUTCFullYear();
 <footer class="contact" id="kontak" aria-labelledby="judul-kontak" data-reveal-group>
   <div class="footGlow" aria-hidden="true"></div>
   <SectionHeading id="judul-kontak" primary="Mari" accent="terhubung">
-    <a class="glass circle" href={standalone ? "#awards" : "#sampul"} aria-label="Kembali ke atas"><Icon name="up"/></a>
+    <a class="glass circle" href="#sampul" aria-label="Kembali ke atas"><Icon name="up"/></a>
   </SectionHeading>
   <div class="footerGrid" data-scroll-reveal="item">
     <div class="footProfile">
@@ -42,7 +41,7 @@ const year = new Date().getUTCFullYear();
       <Email />
     </div>
     <nav class="footMenu" aria-label="Jelajahi">
-      <h3>Jelajahi</h3>{links.map(l=><a href={home+l.href}>{l.label}</a>)}
+      <h3>Jelajahi</h3>{links.map(l=><a href={l.href}>{l.label}</a>)}
     </nav>
     <nav class="footMenu" aria-label="Perjalanan">
       <h3>Perjalanan</h3>{journey.map(l=><a href={l.href}>{l.label}</a>)}
