@@ -215,12 +215,14 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .gitChart.arrived button {
-    animation: activate-day 0.42s cubic-bezier(0.22, 0.68, 0.25, 1) calc(var(--week) * 10ms) backwards;
+    animation: activate-day 0.78s cubic-bezier(0.22, 0.68, 0.25, 1) var(--delay) backwards;
   }
 }
 @keyframes activate-day {
   from {
-    opacity: 0.14;
+    opacity: 0.24;
     transform: translateY(5px) scale(0.7);
   }
+  55% { filter: brightness(1.65); transform: scale(1.08); }
+  to { filter: brightness(1); transform: none; }
 }

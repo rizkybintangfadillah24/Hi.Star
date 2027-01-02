@@ -25,7 +25,7 @@ const labels = days.filter(({date,week},i)=>
   <div class="gitLayout" data-scroll-reveal="item">
     <div class="gitIntro">
       <div class="gitUser"><img width="24" height="24" src="/keahlian/github.svg" alt=""/> @{stats.login}</div>
-      <p>Saya menyimpan proyek dan latihan kuliah di GitHub. Di sana, Anda bisa mengikuti proses saya membangun Hi.Star, dari rancangan awal hingga perbaikan yang sedang Anda lihat.</p>
+      <p>Di GitHub, saya mendokumentasikan proyek yang saya kerjakan, baik sendiri maupun bersama tim. Riwayat kontribusi ini memperlihatkan bagaimana saya mengembangkan dan memperbaiki kode dari waktu ke waktu.</p>
       <a href={profile} class="glass gitCta" target="_blank" rel="noopener noreferrer">Lihat profil GitHub <Icon name="out" /></a>
     </div>
     <div class="gitPanel">
@@ -81,13 +81,21 @@ const labels = days.filter(({date,week},i)=>
     event.preventDefault();
     days[Math.max(0,Math.min(days.length-1,change[event.key]))].focus();
   });
-  if ('IntersectionObserver' in window) {
-    const observer=new IntersectionObserver(entries=>{
-      if (entries[0].isIntersecting) {
-        chart.classList.add('arrived');
-        observer.disconnect();
-      }
-    });
-    observer.observe(chart);
+  // Mulai dari kolom yang sedang terlihat, termasuk sisi kanan di ponsel.
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if ('IntersectionObserver' in window && !motion.matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.68) return;
+      observer.disconnect();
+      const start = clip.getBoundingClientRect().left;
+      const width = clip.clientWidth;
+      const order = days.map(day => {
+        const box = day.getBoundingClientRect();
+        return Math.max(0, Math.min(1, (box.left - start) / width));
+      });
+      days.forEach((day, i) => day.style.setProperty('--delay', Math.round(180 + order[i] * 1750 + (i % 7) * 22) + 'ms'));
+      chart.classList.add('arrived');
+    }, { threshold: [0.68], rootMargin: '0px 0px -' + Math.round(innerHeight * 0.12) + 'px 0px' });
+    observer.observe(clip);
   }
 </script>
