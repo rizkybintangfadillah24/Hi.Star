@@ -14,14 +14,15 @@ const links = [
   { href: '#riset', label: 'Riset & publikasi' },
   { href: '#praktik', label: 'Praktik kuliah' },
 ];
+const awards = standalone ? '' : '/awards/';
 const journey = [
   { href: home+'#rekam-jejak', label: 'Rekam jejak' },
-  { href: '/awards/', label: 'Awards' },
-  { href: '#prestasi', label: 'Prestasi' },
-  { href: '#konferensi', label: 'Sertifikat IC2IE' },
-  { href: '#sertifikasi', label: 'Sertifikasi kompetensi' },
-  { href: '#kursus-pelatihan', label: 'Kursus dan pelatihan' },
-  { href: '#hak-cipta', label: 'Hak cipta' },
+  { href: standalone ? '#awards' : '/awards/', label: 'Awards' },
+  { href: awards+'#prestasi', label: 'Prestasi' },
+  { href: awards+'#konferensi', label: 'Sertifikat IC2IE' },
+  { href: awards+'#sertifikasi', label: 'Sertifikasi kompetensi' },
+  { href: awards+'#kursus', label: 'Kursus dan pelatihan' },
+  { href: awards+'#hak-cipta', label: 'Hak cipta' },
 ];
 const networks = ['linkedin', 'github', 'youtube', 'instagram'];
 const profiles = contacts.filter(({ id, url }) => networks.includes(id) && url);

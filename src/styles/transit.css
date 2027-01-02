@@ -1,0 +1,111 @@
+/* Cahaya yang sama menjembatani navigasi antar dokumen. */
+.portalLight {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background:
+    radial-gradient(
+      ellipse 35% 30% at center,
+      #fff2c6a8,
+      #ffcb7833 18%,
+      transparent 77%
+    ),
+    radial-gradient(
+      ellipse 54% 48% at center,
+      #ab7038,
+      #452714 32%,
+      #1e1613 62%,
+      #0d0c10 100%
+    );
+}
+.rays {
+  position: absolute;
+  inset: 0;
+}
+.rays i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--l);
+  height: 1px;
+  transform-origin: left;
+  transform: rotate(var(--a)) translateX(12%);
+  background: linear-gradient(90deg, transparent, #ffedc0, transparent);
+  opacity: var(--o);
+}
+:is(.crossing, .arriving) .portalLight {
+  visibility: visible;
+  opacity: 1;
+}
+:is(.crossing, .arriving) .rays i {
+  animation: streaming 1.18s linear var(--t) infinite;
+}
+.crossing .portalLight {
+  transition: opacity 0.74s cubic-bezier(0.28, 0.04, 0.32, 1);
+}
+.arriving .portalLight {
+  z-index: 0;
+}
+.arriving .rb-page {
+  z-index: 1;
+}
+.arriving .hallPage {
+  background: none;
+}
+.arriving .nav-dock {
+  opacity: 0;
+}
+.arriving:not(.landed) .hallPage main {
+  visibility: hidden;
+}
+.arriving.landed .nav-dock {
+  opacity: 1;
+  transition: opacity 0.8s 0.95s;
+}
+.arriving.landed .portalLight {
+  animation: exit-light 1.94s ease-in-out both;
+}
+.arriving.landed .hallPage:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--hall-bg);
+  animation: reveal-hall 2s ease-in-out both;
+}
+@keyframes streaming {
+  from {
+    transform: rotate(var(--a)) translateX(0) scaleX(0.15);
+    opacity: 0;
+  }
+  40% {
+    opacity: var(--o);
+  }
+  to {
+    transform: rotate(var(--a)) translateX(200%) scaleX(1.8);
+    opacity: 0;
+  }
+}
+@keyframes exit-light {
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+@keyframes reveal-hall {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portalLight {
+    display: none;
+  }
+}

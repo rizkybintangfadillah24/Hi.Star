@@ -1,0 +1,8 @@
+---
+import '../styles/transit.css';
+---
+<div class="portalLight" aria-hidden="true">
+  <div class="rays">
+    {Array.from({length: 56},(_,i)=><i style={`--a:${i*137.508}deg;--l:${9+(i*31)%41}vmax;--o:${.12+(i*17%41)*.01};--t:-${i*37}ms`}/>)}
+  </div>
+</div>

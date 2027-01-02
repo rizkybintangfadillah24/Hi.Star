@@ -92,16 +92,16 @@
   border-radius: 2.5px;
   background: #253348;
 }
-.gitPanel [data-intensity='1'] {
+.gitPanel [data-intensity="1"] {
   background: #426b96;
 }
-.gitPanel [data-intensity='2'] {
+.gitPanel [data-intensity="2"] {
   background: #669ed5;
 }
-.gitPanel [data-intensity='3'] {
+.gitPanel [data-intensity="3"] {
   background: #b1dafa;
 }
-.gitPanel [data-intensity='4'] {
+.gitPanel [data-intensity="4"] {
   background: #ecca8c;
   box-shadow: 0 0 10px #faca6244;
 }
@@ -215,7 +215,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .gitChart.arrived button {
-    animation: activate-day 0.78s cubic-bezier(0.22, 0.68, 0.25, 1) var(--delay) backwards;
+    animation: activate-day 0.78s cubic-bezier(0.22, 0.68, 0.25, 1) var(--delay)
+      backwards;
   }
 }
 @keyframes activate-day {
@@ -223,6 +224,12 @@
     opacity: 0.24;
     transform: translateY(5px) scale(0.7);
   }
-  55% { filter: brightness(1.65); transform: scale(1.08); }
-  to { filter: brightness(1); transform: none; }
+  55% {
+    filter: brightness(1.65);
+    transform: scale(1.08);
+  }
+  to {
+    filter: brightness(1);
+    transform: none;
+  }
 }

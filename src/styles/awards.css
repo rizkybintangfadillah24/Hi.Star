@@ -1,164 +1,3 @@
-.researchProofs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 18px 0 27px;
-}
-.researchProofs a {
-  padding: 10px 16px;
-  color: #e6d0aa;
-  font-size: 14px;
-}
-.researchProofs a:hover {
-  border-color: #d2b27b;
-}
-.researchProofs a svg {
-  width: 14px;
-  height: 14px;
-}
-.flow .hall {
-  position: relative;
-  isolation: isolate;
-  padding: 0 0 clamp(44px, 5cqw, 79px);
-  margin-top: min(7cqw, 90px);
-  --gold: #e7c990;
-  --rim: #daba883d;
-}
-.flow .hall:before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: -145px;
-  bottom: -1px;
-  left: 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  background: linear-gradient(
-    180deg,
-    transparent 0,
-    #0b0e15 160px,
-    #100f10 580px,
-    #0d0d10 75%,
-    #0b0c11
-  );
-  pointer-events: none;
-}
-.flow .hall.direct {
-  margin-top: 0;
-}
-.hall:focus {
-  outline: 0;
-}
-.hallEntry {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: clamp(456px, 42cqw, 655px);
-  display: flex;
-  align-items: center;
-  padding: 5cqw var(--page-gutter);
-  background:
-    radial-gradient(ellipse 56% 46% at var(--aura-x, 65%) var(--aura-y, 48%), #b8834430, transparent),
-    radial-gradient(ellipse 52% 65% at 44% 53%, #8058381c, transparent);
-  mask-image: linear-gradient(transparent, #000 12% 90%, transparent);
-}
-.hall.direct .hallEntry {
-  padding-top: max(108px, 8cqw);
-}
-.hallCopy {
-  max-width: 46%;
-  position: relative;
-  padding: 18px 0;
-}
-.hallLabel {
-  color: #e1bf8a;
-  font: 13px/1.1 var(--bold);
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-.hallLabel span {
-  font: 20px Georgia;
-  text-shadow: 0 0 16px #eac0859c;
-}
-.hallCopy :is(h1, h2) {
-  font: clamp(52px, 6cqw, 88px)/1.05 var(--bold);
-  letter-spacing: -0.06em;
-  color: #fffaf0;
-  margin: 20px 0;
-}
-.hallCopy em {
-  display: block;
-  font: 1.14em/0.98 var(--script);
-  letter-spacing: -0.05em;
-  color: var(--gold);
-}
-.hallCopy p {
-  color: #d1cbc5;
-  font-size: clamp(15px, 1.24cqw, 18px);
-  line-height: 1.62;
-  max-width: 37ch;
-  text-wrap: balance;
-}
-.hall .glass {
-  border-color: #ffe0a64a;
-  background:
-    radial-gradient(ellipse 47% 75% at var(--gloss, 42%) 0, #dba9623b, transparent),
-    linear-gradient(130deg, #ffdab01a, #ffffff05);
-}
-.hall .glass:hover {
-  border-color: #ffdd9eaa;
-  color: #f6d498;
-}
-.hallCopy .explore {
-  padding: 13px 21px;
-  margin-top: 26px;
-  gap: 15px;
-}
-.galleryWall {
-  position: absolute;
-  z-index: -1;
-  inset: 0 -5% 0 37%;
-  perspective: 1300px;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent, #000 28% 82%, transparent);
-}
-.wallAngle {
-  width: 118%;
-  display: grid;
-  gap: 1cqw;
-  position: absolute;
-  transform: rotateY(-16deg) rotateX(8deg) rotateZ(-12deg);
-}
-.wallRow {
-  display: flex;
-  gap: 1cqw;
-}
-.wallRow img {
-  min-width: 0;
-  width: 19%;
-  aspect-ratio: 1.43;
-  object-fit: cover;
-  border-radius: clamp(4px, 0.57cqw, 9px);
-  filter: brightness(0.83) saturate(0.72) sepia(0.13);
-  box-shadow:
-    0 7px 19px #0008,
-    0 0 0 1px #f8d59d5e;
-}
-.wallRow:nth-child(2) img:nth-child(3) {
-  filter: none;
-  box-shadow: 0 0 37px #d6aa674d;
-}
-.galleryWall:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(0deg, #100f10, transparent 26% 68%, #0b0e15 100%);
-}
 .collection {
   position: relative;
   padding: 0 var(--page-gutter);
@@ -180,7 +19,7 @@
 .hallFilters button {
   padding: 11px clamp(10px, 1.1cqw, 18px);
   border-radius: 36px;
-  border: 1px solid transparent;
+  border: 1px solid #e0c28d26;
   font: 14px/1.4 var(--sans);
   color: #d7d4cf;
   scroll-margin-top: 98px;
@@ -189,12 +28,12 @@
   margin-inline-start: 6px;
   color: #e2c497;
 }
-.hallFilters button[aria-pressed='true'] {
+.hallFilters button[aria-pressed="true"] {
   background: linear-gradient(145deg, #f8dfb0, #d2ac72);
   color: #211c16;
   box-shadow: 0 3px 25px #d59d4321;
 }
-.hallFilters button[aria-pressed='true'] small {
+.hallFilters button[aria-pressed="true"] small {
   color: inherit;
 }
 .hallFilters button:hover {
@@ -237,10 +76,10 @@
 }
 .awardGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(16px, 1.6cqw, 26px);
   align-items: stretch;
-  perspective: 1500px;
+  grid-auto-flow: row;
 }
 .awardCard {
   display: flex;
@@ -249,7 +88,8 @@
   scroll-margin-top: 98px;
   border-color: #f4d5a335;
   color: #faf6ec;
-  background: radial-gradient(ellipse at 20% 0, #f7d8ae0d, transparent), #191819;
+  background:
+    radial-gradient(ellipse at 20% 0, #f7d8ae0d, transparent), #191819;
   box-shadow:
     inset 0 1px #fff1,
     0 12px 32px #0003;
@@ -312,8 +152,13 @@
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(121deg, transparent 39%, #ffedc628 47%, transparent 57%) var(--gloss, 20%)
-    0/230% 100%;
+  background: linear-gradient(
+      121deg,
+      transparent 39%,
+      #ffedc628 47%,
+      transparent 57%
+    )
+    var(--gloss, 20%) 0/230% 100%;
 }
 .hall .awardCard:is(:hover, :focus-visible, [data-pressed]) {
   border-color: #e7c284bc;
@@ -326,54 +171,19 @@
   opacity: 1;
 }
 .hall .awardCard:after {
-  background: radial-gradient(ellipse 60% 70% at var(--lx, 30%) var(--ly, 30%), #ffe7bb36, transparent);
-}
-.hall .courses {
-  margin-top: clamp(19px, 2cqw, 30px);
-  background:
-    radial-gradient(ellipse 45% 150% at var(--lx, 14%) var(--ly, 40%), #af825556, transparent),
-    linear-gradient(110deg, #28211f, #191a21);
-}
-.courseMode #kursus-pelatihan {
-  order: -1;
-  margin-bottom: 20px;
-}
-.courseMode .courses {
-  margin-top: 0;
-}
-.courseMode.inRibbon .awardGrid {
-  display: none;
+  background: radial-gradient(
+    ellipse 60% 70% at var(--lx, 30%) var(--ly, 30%),
+    #ffe7bb36,
+    transparent
+  );
 }
 .flow:has(.hall) .contact {
   background:
     linear-gradient(180deg, #0b0c11, transparent),
-    radial-gradient(ellipse 70% 82% at 19% 128%, #35445d77, transparent), #070a10;
+    radial-gradient(ellipse 70% 82% at 19% 128%, #35445d77, transparent),
+    #070a10;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wallAngle {
-    transform: translateX(var(--shift, 0px)) rotateY(calc(-16deg + var(--ry, 0deg)))
-      rotateX(calc(8deg + var(--rx, 0deg))) rotateZ(var(--angle, -12deg));
-    transition: transform 0.75s cubic-bezier(0.19, 0.76, 0.27, 1);
-  }
-  .wallRow {
-    transform: translateX(var(--travel, 0%));
-    transition: transform 0.62s cubic-bezier(0.18, 0.76, 0.23, 1);
-  }
-  .inView .wallRow {
-    animation: float-wall 7.6s ease-in-out infinite alternate;
-  }
-  .inView .wallRow:nth-child(2) {
-    animation-direction: alternate-reverse;
-    animation-duration: 9s;
-  }
-  @keyframes float-wall {
-    from {
-      translate: -1.6% 0;
-    }
-    to {
-      translate: 1.6% 0;
-    }
-  }
   .hall .awardCard:is(:hover, :focus-visible, [data-pressed]) {
     transform: perspective(900px) translateY(-5px) rotateX(var(--turnX, 0deg))
       rotateY(var(--turnY, 0deg));
@@ -392,19 +202,10 @@
   .hallFilters button {
     padding-inline: 9px;
   }
-  .hallCopy :is(h1, h2) {
-    font-size: clamp(45px, 5.8cqw, 62px);
-  }
-  .wallAngle {
-    width: 135%;
-  }
 }
 @container portfolio (max-width:800px) {
   .awardGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .hallEntry {
-    min-height: 420px;
   }
   .hallSearch {
     width: 100%;
@@ -414,46 +215,6 @@
   }
 }
 @container portfolio (max-width:650px) {
-  .hallEntry {
-    display: flex;
-    align-items: flex-end;
-    padding-top: 222px;
-    min-height: 0;
-    padding-bottom: 43px;
-  }
-  .hall.direct .hallEntry {
-    padding-top: 262px;
-  }
-  .galleryWall {
-    inset: -20px -12% auto;
-    height: 290px;
-    mask-image: linear-gradient(90deg, transparent, #000 17% 82%, transparent);
-  }
-  .hall.direct .galleryWall {
-    top: 25px;
-  }
-  .galleryWall:after {
-    background: linear-gradient(#0b0e15, transparent 27% 50%, #100f10 94%);
-  }
-  .hallCopy {
-    max-width: 100%;
-    padding: 0;
-  }
-  .hallCopy :is(h1, h2) {
-    font-size: clamp(36px, 8.7cqw, 51px);
-    margin: 10px 0 13px;
-  }
-  .hallCopy p {
-    font-size: 15px;
-  }
-  .hallLabel {
-    font-size: 11px;
-  }
-  .hallCopy .explore {
-    padding: 11px 17px;
-    margin-top: 18px;
-    font-size: 14px;
-  }
   .hallFilters {
     width: 100%;
     display: grid;
@@ -532,19 +293,12 @@
 /* Titik hias latar bergeser saat jumlah baris berubah. Jangan jadikan jangkar gulir. */
 .flow .depth,
 .flow .ambient,
-.awardGrid,
-.galleryWall {
+.awardGrid {
   overflow-anchor: none;
 }
 html:has(.collection.changing) {
   overflow-anchor: none;
 }
-@container portfolio (max-width:650px) {
-  .hall .galleryWall {
-    mask-image: linear-gradient(transparent 0%, #000 17% 62%, transparent 100%);
-  }
-}
-
 .pieceDetail,
 .piecePrompt {
   display: none;
@@ -591,5 +345,118 @@ html:has(.collection.changing) {
 @media (prefers-reduced-motion: reduce) {
   .hall .awardCard:is(:hover, :focus-visible, [data-pressed]) {
     transform: none;
+  }
+}
+.flow.hallPage {
+  --hall-bg:
+    radial-gradient(ellipse 74% 740px at 47% 0, #35251a99, transparent 90%),
+    linear-gradient(#100f11, #0e0d0f 68%, #0a0c12);
+  background: var(--hall-bg);
+  --gold: #e7c990;
+}
+.flow .hall {
+  padding: clamp(112px, 14svh, 170px) 0 60px;
+  min-height: 90svh;
+  scroll-margin-top: 0;
+}
+.hallCopy {
+  padding: 0 var(--page-gutter);
+}
+.hallLabel {
+  font: 13px var(--bold);
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.hallCopy h1 {
+  font: clamp(40px, 5cqw, 72px)/1.1 var(--bold);
+  letter-spacing: -0.06em;
+  margin: 12px 0 clamp(24px, 3cqw, 42px);
+  color: #faf7f3;
+}
+.hallCopy em {
+  font: 1.17em/0.94 var(--script);
+  color: var(--gold);
+  letter-spacing: -0.052em;
+}
+.hallReturn {
+  margin: 35px var(--page-gutter) 0;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: #dec69f;
+  font-size: 14px;
+}
+.hallReturn .glass {
+  padding: 12px 17px;
+  border-color: #ffdeb74a;
+  background: #e2bb7911;
+  color: #f5dbb8;
+}
+.hallReturn a:hover,
+.exitAwards:hover {
+  color: #ffdfaa;
+}
+.exitAwards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 26px 12px max(32px, env(safe-area-inset-bottom));
+  color: #dfc69e;
+  background: #080b12;
+  font-size: 14px;
+}
+.exitAwards span {
+  font-size: 22px;
+}
+.goldLine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  fill: none;
+  stroke: #ffe6b0;
+  stroke-width: 3.2;
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 5px #ffbb62);
+}
+.arriving .awardGrid .awardCard {
+  transition: none;
+}
+.awardCard.settled {
+  border-color: #d4b17c70;
+}
+.landingTrail {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+  filter: drop-shadow(0 0 5px #ffad67);
+}
+.hallFilters button small {
+  opacity: 0.86;
+}
+@container portfolio (max-width:650px) {
+  .flow .hall {
+    padding-top: 91px;
+  }
+  .hallCopy h1 {
+    font-size: clamp(32px, 8cqw, 45px);
+  }
+  .hallCopy em {
+    display: block;
+  }
+  .hallFilters button {
+    border: 1px solid #d9cbaa30;
+  }
+  .hallFilters button small {
+    margin-left: 4px;
+  }
+  .hallReturn {
+    gap: 12px;
+    font-size: 13px;
   }
 }

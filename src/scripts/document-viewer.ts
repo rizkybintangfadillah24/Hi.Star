@@ -34,7 +34,7 @@ function setZoom(on: boolean) {
 }
 function resize() {
   const ratio = pic.naturalWidth / Math.max(1, pic.naturalHeight) || 1.414;
-  const landscapeLimit = source.closest('#kursus-pelatihan,[data-category=kursus]') ? 680 : 850;
+  const landscapeLimit = source.matches('[data-category=kursus]') ? 680 : 850;
   const w = Math.min(
     innerWidth * 0.91,
     ratio < 1 ? 510 : landscapeLimit,
@@ -123,9 +123,7 @@ function open(e: MouseEvent) {
   e.preventDefault();
   source = a;
   origin = a.querySelector('img') || a;
-  const focused = document.activeElement;
-  focus =
-    focused instanceof HTMLElement && focused.matches('.courseName') && a.matches('.tile') ? focused : a;
+  focus = a;
   scrollY = window.scrollY;
   const group = a.dataset.group;
   const links = group

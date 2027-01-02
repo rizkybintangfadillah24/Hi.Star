@@ -1,0 +1,17 @@
+---
+import courses from '../data/courses.json';
+---
+<section id="awards" class="gate" aria-label="Menuju Awards">
+  <a href="/awards/">Jelajahi pencapaian saya</a>
+</section>
+<script is:inline define:vars={{courseIds:courses.map(c=>c.id)}}>
+  (() => {
+    const transfer=()=>{
+      const id=location.hash.slice(1);
+      if (['prestasi','konferensi','sertifikasi','kursus','kursus-pelatihan','hak-cipta','mtcna','sorotan','koleksi',...courseIds].includes(id))
+        location.replace('/awards/#'+id);
+    };
+    transfer();
+    window.addEventListener('hashchange',transfer);
+  })();
+</script>
