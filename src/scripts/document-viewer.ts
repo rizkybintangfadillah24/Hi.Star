@@ -10,6 +10,7 @@ const prior = get('.priorDoc'),
   after = get('.afterDoc'),
   err = get('.error'),
   verification = get<HTMLAnchorElement>('.verification'),
+  collectionLink = get<HTMLAnchorElement>('.collectionLink'),
   caption = get('.description');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let source: HTMLAnchorElement,
@@ -17,7 +18,7 @@ let source: HTMLAnchorElement,
   origin: HTMLElement,
   scrollY = 0;
 let closing = false,
-  items: { url: string; title: string }[] = [],
+  items: { url: string; title: string; award?: string }[] = [],
   current = 0,
   revision = 0;
 let anim: Animation | undefined;
@@ -38,7 +39,7 @@ function resize() {
   const w = Math.min(
     innerWidth * 0.91,
     ratio < 1 ? 510 : landscapeLimit,
-    Math.max(105, innerHeight - (caption.hidden ? 175 : 246) - (verification.hidden ? 0 : 44)) * ratio,
+    Math.max(105, innerHeight - (caption.hidden ? 175 : 246) - (verification.hidden && collectionLink.hidden ? 0 : 44)) * ratio,
   );
   lift.style.width = w + 'px';
   face.style.aspectRatio = String(ratio);
@@ -57,6 +58,8 @@ async function show(i: number, first = false) {
   err.hidden = true;
   const item = items[current];
   label.textContent = item.title;
+  collectionLink.hidden = !item.award;
+  if (item.award) collectionLink.href = '/awards/#' + item.award;
   prior.hidden = after.hidden = items.length === 1;
   caption.textContent = source.dataset.description ?? '';
   caption.hidden = !caption.textContent;
@@ -129,7 +132,7 @@ function open(e: MouseEvent) {
   const links = group
     ? Array.from(document.querySelectorAll<HTMLAnchorElement>(`a[data-group="${CSS.escape(group)}"]`))
     : [a];
-  items = links.map((link) => ({ url: link.href, title: link.dataset.proofTitle! }));
+  items = links.map((link) => ({ url: link.href, title: link.dataset.proofTitle!, award: link.dataset.award }));
   if (a.dataset.secondary)
     items.push({ url: a.dataset.secondary, title: 'Sertifikat · ' + a.dataset.proofTitle });
   void show(links.indexOf(a), true);

@@ -1,22 +1,26 @@
 ---
 import publications from '../data/publications.json';
-import {dateLabel} from '../lib/date-label';
+import PaperCover from './PaperCover.astro';
+import '../styles/research.css';
 import SectionHeading from './SectionHeading.astro';
 import Icon from './Icon.astro';
 const [paper,book]=publications;
 ---
 <section class="research" id="riset" aria-labelledby="judul-riset" data-reveal-group>
   <SectionHeading id="judul-riset" primary="Riset" accent="& publikasi" />
-  <div class="publication" data-scroll-reveal="item">
-    <div class="paperTitle">
-      <div class="eyeline"><span>{paper.conference}</span>
-        {paper.conferenceDate && <time datetime={paper.conferenceDate}>{dateLabel(paper.conferenceDate)}</time>}
+  <article class="researchSpot" data-scroll-reveal="item" aria-labelledby="paper-title">
+    <div class="paperText">
+      <div class="paperMeta"><span>{paper.provider}</span><i aria-hidden="true"></i>{paper.conference}</div>
+      <h3 lang="en" id="paper-title">{paper.title}</h3>
+      <p>Penelitian ini mengkaji kestabilan metode untuk menentukan anomali mana yang perlu diperiksa lebih dulu pada log akses server web, tanpa mengandalkan data berlabel.</p>
+      <slot />
+      <div class="paperActions">
+        <a class="glass ieee" href={paper.url} target="_blank" rel="noopener noreferrer">Baca di IEEE Xplore <Icon name="out"/></a>
+        <slot name="author" />
       </div>
-      <h3 lang="en">{paper.title}</h3>
     </div>
-    <a class="glass ieee" href={paper.url} target="_blank" rel="noopener noreferrer">Baca di IEEE Xplore <Icon name="out"/></a>
-  </div>
-  <slot />
+    <PaperCover />
+  </article>
   <details class="chapterBook" data-scroll-reveal="item">
     <summary>
       <span class="miniBook"><Icon name="book"/></span>

@@ -1,8 +1,23 @@
 ---
 import '../styles/transit.css';
+import conference from '../data/ic2ie.json';
+import cert from '../data/competencies.json';
+import courses from '../data/courses.json';
+// Hanya gambar mini lokal. Ukuran dokumen penuh tetap dimuat oleh penampil bukti.
+const samples = [conference[0],courses[2],cert[0],courses[4],conference[1],courses[0],courses[18],courses[15],conference[2],courses[9],courses[12],courses[7],courses[24],courses[28],courses[1],courses[3],courses[26],courses[19],courses[10],courses[23]];
 ---
-<div class="portalLight" aria-hidden="true">
+<div class="portalLight" aria-hidden="true" inert>
   <div class="rays">
-    {Array.from({length: 56},(_,i)=><i style={`--a:${i*137.508}deg;--l:${9+(i*31)%41}vmax;--o:${.12+(i*17%41)*.01};--t:-${i*37}ms`}/>)}
+    {Array.from({length: 64},(_,i)=><i style={`--a:${i*137.508}deg;--l:${9+(i*31)%41}vmax;--o:${.12+(i*17%41)*.01};--t:-${i*37}ms`}/>)}
+  </div>
+  <div class="passage">
+    {samples.map((item,i)=>{
+      const theta=(i*137.508+22)*Math.PI/180;
+      const side=Math.cos(theta);
+      return <div class="passing" style={`--px:${(side*68).toFixed(2)}vw;--py:${(Math.sin(theta)*71).toFixed(2)}vh;--spin:${(side*21).toFixed(2)}deg;--yaw:${(-side*54).toFixed(2)}deg;--lag:${i*62}ms;--sweep:${1740+(i*191%360)}ms`}>
+        <img data-thumb={item.certificate.thumbnail} alt="" decoding="async" width="320" height="224" />
+      </div>
+    })}
   </div>
 </div>
+<div class="blueWake" aria-hidden="true"></div>
