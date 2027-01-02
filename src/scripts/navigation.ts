@@ -54,7 +54,7 @@ function update() {
   previous = y;
   if (delta * travel < 0) travel = 0;
   travel += delta;
-  if (y <= 24 || travel <= -14 || more.open || dock.querySelector(':focus-visible')) show();
+  if (document.documentElement.classList.contains('homebound') || y <= 24 || travel <= -14 || more.open || dock.querySelector(':focus-visible')) show();
   else if (y > 70 && travel >= 26) dock.classList.add('offscreen');
   dock.classList.toggle('compact', y > 110 || dock.classList.contains('standalone'));
   highlight();

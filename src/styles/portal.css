@@ -161,9 +161,38 @@
 .gateArt {
   transition: opacity 0.65s;
 }
-.gate.returning .gateArt {
-  opacity: 0.74;
+.gateStage:focus {
+  outline: none;
 }
+.gateSkip {
+  position: absolute;
+  right: 5%;
+  bottom: 42px;
+  padding: 10px 16px;
+  border-radius: 26px;
+  background: #0b1729;
+  color: #fff3d3;
+}
+.gateSkip:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(100%);
+}
+.gate.returning .gateHint {
+  text-wrap: balance;
+  max-width: 90vw;
+}
+.homebound .gateCopy,
+.homebound .nav-dock {
+  opacity: 0;
+}
+.revealHome .gateCopy,
+.revealHome .nav-dock {
+  opacity: 1;
+  transition: opacity 0.57s 0.79s ease;
+}
+
 .gate.returning .gateHint:before {
   display: none;
 }

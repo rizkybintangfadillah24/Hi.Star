@@ -63,7 +63,16 @@ function finish() {
   }
   document.querySelector(".landingTrail")?.remove();
 }
+let leaveGrid: Animation | undefined;
+function cancelCategory() {
+  if (leaveGrid) {
+    leaveGrid.onfinish = null;
+    leaveGrid.cancel();
+  }
+  leaveGrid = undefined;
+}
 function filter(key: string, animate = true) {
+  cancelCategory();
   collection.classList.add("changing");
   cancelAnimationFrame(unlocking);
   unlocking = requestAnimationFrame(() => {
@@ -89,8 +98,8 @@ function filter(key: string, animate = true) {
     if (animate && !reduced.matches && count < 9) {
       card.animate(
         [
-          { opacity: 0, translate: "0 16px" },
-          { opacity: 1, translate: "0 0" },
+          { opacity: 0, translate: "0 26px", rotate: "x -5deg" },
+          { opacity: 1, translate: "0 0", rotate: "x 0deg" },
         ],
         {
           duration: 520,
@@ -135,11 +144,32 @@ function readHash() {
 for (const chip of chips) {
   chip.onclick = () => {
     finish();
-    inbox.value = "";
-    filter(chip.dataset.filter!);
-    if (collection.getBoundingClientRect().top < 70)
-      collection.scrollIntoView({ block: "start" });
-    history.replaceState(history.state, "", "#" + chip.id);
+    cancelCategory();
+    const next = chip.dataset.filter!;
+    if (!inbox.value && next === chosen) return;
+    const show = () => {
+      inbox.value = "";
+      filter(next);
+      if (collection.getBoundingClientRect().top < 70)
+        collection.scrollIntoView({ block: "start" });
+      history.replaceState(history.state, "", "#" + chip.id);
+    };
+    if (
+      reduced.matches ||
+      !grid.animate ||
+      !grid.querySelector(".awardCard:not([hidden])")
+    ) {
+      show();
+      return;
+    }
+    leaveGrid = grid.animate(
+      [
+        { opacity: 1, transform: "none" },
+        { opacity: 0, transform: "translateY(-11px) scale(.99)" },
+      ],
+      { duration: 195, easing: "ease-in", fill: "forwards" },
+    );
+    leaveGrid.onfinish = show;
   };
 }
 inbox.addEventListener("input", () => {
@@ -318,7 +348,10 @@ function land() {
 }
 const initialWidth = innerWidth;
 land();
-window.addEventListener("pagehide", finish);
+window.addEventListener("pagehide", () => {
+  cancelCategory();
+  finish();
+});
 window.addEventListener("resize", () => {
   if (root.classList.contains("landed") && innerWidth !== initialWidth)
     finish();

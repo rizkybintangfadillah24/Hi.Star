@@ -4,6 +4,7 @@ export function onContinue(
   atEdge: () => boolean,
   run: () => void,
   approach?: (distance: number) => boolean,
+  watch: (down: boolean) => void = () => {},
 ) {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const available = () =>
@@ -13,12 +14,18 @@ export function onContinue(
   window.addEventListener(
     "wheel",
     (e) => {
-      if (!e.deltaY || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+      const down =
+        e.deltaY > 0 &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.defaultPrevented &&
+        Math.abs(e.deltaX) <= e.deltaY &&
+        available();
+      watch(down);
+      if (!down) return;
       const now = performance.now();
       const fresh = now - previous > 205;
       previous = now;
-      if (e.deltaY <= 0 || Math.abs(e.deltaX) > e.deltaY || !available())
-        return;
       if (!atEdge()) {
         const pixels =
           e.deltaY *
@@ -29,11 +36,12 @@ export function onContinue(
       if (e.cancelable) e.preventDefault();
       if (fresh && (e.deltaMode || e.deltaY >= 1)) run();
     },
-    { passive: false },
+    { passive: false, capture: true },
   );
   window.addEventListener(
     "touchstart",
     (e) => {
+      watch(e.touches.length === 1 && available());
       finger =
         e.touches.length === 1 && available() && atEdge()
           ? e.touches[0].clientY
@@ -60,9 +68,9 @@ export function onContinue(
     finger = undefined;
   });
   window.addEventListener("keydown", (e) => {
+    watch(false);
     if (
       e.defaultPrevented ||
-      e.repeat ||
       e.altKey ||
       e.metaKey ||
       e.ctrlKey ||
@@ -74,12 +82,13 @@ export function onContinue(
       !available()
     )
       return;
+    watch(true);
     if (!atEdge()) {
       if (approach?.(e.key === "ArrowDown" ? 40 : innerHeight * 0.9))
         e.preventDefault();
       return;
     }
     e.preventDefault();
-    run();
+    if (!e.repeat) run();
   });
 }

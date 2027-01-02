@@ -22,10 +22,24 @@ const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 const timeline = document.getElementById("rekam-jejak")!;
 let locked = location.hash === "#kontak" || !!history.state?.portalVisited;
 let lastScroll = scrollY;
+let catching = false;
+const returning = root.dataset.returning === "true";
+const blocked = () =>
+  locked || flying || reduce.matches || root.classList.contains("homebound");
+function remaining() {
+  // Pakai batas aktual, bukan tinggi layar tersimpan atau posisi horizontal kursor.
+  return gate.getBoundingClientRect().bottom - stage.clientHeight;
+}
+function park(delta: number) {
+  window.scrollBy({ top: delta, behavior: "instant" });
+  lastScroll = scrollY;
+  position();
+}
 let destination = "/awards/";
 let streaming = false;
 function lock(value: boolean) {
   locked = value;
+  catching = false;
   gate.classList.toggle("returning", value);
 }
 lock(locked);
@@ -144,17 +158,16 @@ stage.addEventListener("pointercancel", () => {
   if (!flying) mx = my = 0;
 });
 function atEdge() {
-  if (locked || flying || !inView) return false;
-  const remaining = gate.getBoundingClientRect().bottom - height;
-  return remaining <= 3 && remaining >= -height * 0.1;
+  return !blocked() && Math.abs(remaining()) <= 3;
 }
 function position() {
   if (flying) return;
   const b = gate.getBoundingClientRect();
   progress = clamp(-b.top / Math.max(1, b.height - height));
   stage.classList.toggle("past", b.bottom < height * 0.84);
-  const label =
-    reduce.matches || locked || b.bottom < height * 0.89
+  const label = locked
+    ? "Gulir ke bawah untuk kontak atau pilih inti untuk masuk lagi"
+    : reduce.matches || b.bottom < height * 0.89
       ? "Buka Awards"
       : atEdge()
         ? touch.matches
@@ -209,12 +222,14 @@ window.addEventListener(
         lock(false);
         if (history.state?.portalVisited)
           history.replaceState({ ...history.state, portalVisited: false }, "");
-      } else if (
-        !locked &&
-        inView &&
-        gate.getBoundingClientRect().bottom < height * 0.83
-      )
-        lock(true);
+      } else if (catching && !blocked() && scrollY > lastScroll) {
+        // Cadangan untuk roda non-cancelable, scroll asinkron dan momentum usap.
+        const delta = remaining();
+        if (delta < -1) {
+          park(delta);
+          return;
+        }
+      }
     }
     lastScroll = scrollY;
     if (inView) position();
@@ -349,53 +364,45 @@ document.addEventListener("click", (e) => {
 // Berhenti di ujung pendekatan, termasuk bila satu putaran roda melintasinya.
 // Hanya gestur berikutnya yang masuk. Tautan Kontak tetap melewati portal.
 function approach(distance: number) {
-  if (locked || !inView || flying) return false;
-  const remaining = gate.getBoundingClientRect().bottom - height;
-  if (remaining <= 3 || remaining > distance) return false;
-  window.scrollBy({ top: remaining, behavior: "instant" });
-  position();
+  if (blocked()) return false;
+  const gap = remaining();
+  if (gap <= 3 || gap > distance) return false;
+  park(gap);
   return true;
+}
+function watch(active: boolean) {
+  catching = active && !blocked() && (catching || remaining() >= -3);
 }
 onContinue(
   atEdge,
   () => {
-    if (!locked) enter();
+    if (!blocked()) enter();
   },
   approach,
+  watch,
 );
-let swipe = false;
-window.addEventListener(
-  "touchstart",
-  (event) => {
-    swipe =
-      !locked &&
-      !reduce.matches &&
-      !flying &&
-      event.touches.length === 1 &&
-      !document.querySelector("dialog[open],.nav-more[open]") &&
-      gate.getBoundingClientRect().bottom >= height - 2;
+const clearWatch = () => watch(false);
+for (const type of [
+  "pointerdown",
+  "hashchange",
+  "touchcancel",
+  "pagehide",
+  "focusin",
+])
+  window.addEventListener(type, clearWatch, { capture: true });
+// Kontak, End dan penelusuran dengan Tab selalu boleh melewati portal.
+document.addEventListener(
+  "click",
+  (e) => {
+    if (plainClick(e) && (e.target as Element).closest('a[href="#kontak"]'))
+      lock(true);
   },
-  { passive: true },
+  true,
 );
-function clearSwipe() {
-  swipe = false;
-}
-window.addEventListener("touchcancel", clearSwipe);
-window.addEventListener("scrollend", clearSwipe);
-window.addEventListener("click", clearSwipe);
-window.addEventListener("hashchange", clearSwipe);
-window.addEventListener(
-  "scroll",
-  () => {
-    if (!swipe || locked || flying || reduce.matches) return;
-    const delta = gate.getBoundingClientRect().bottom - height;
-    if (delta < -2) {
-      window.scrollBy({ top: delta, behavior: "instant" });
-      position();
-    }
-  },
-  { passive: true },
-);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "End" && !flying && !document.querySelector("dialog[open]"))
+    lock(true);
+});
 reduce.addEventListener("change", () => {
   if (flying) navigate();
   else observe();
@@ -407,17 +414,22 @@ window.addEventListener("hashchange", () => {
     lock(false);
   position();
 });
-// Satu kali transisi ketika pulang. Lompati pengguliran otomatis menuju Kontak.
-if (root.classList.contains("homebound")) {
+// Pulang ke titik zoom yang sama lalu beri kendali penuh ke pengunjung.
+// Jangan masukkan kembali sampai ia menggulir melewati Rekam Jejak.
+if (returning) {
+  delete root.dataset.returning;
   lock(true);
   const reveal = () => {
-    const contact = document.getElementById("kontak")!;
-    contact.scrollIntoView({ behavior: "instant", block: "start" });
-    lastScroll = scrollY;
+    size();
+    park(remaining());
+    zoom = 1;
+    prepare();
+    stage.focus({ preventScroll: true });
+    if (!root.classList.contains("homebound")) return;
     requestAnimationFrame(() => root.classList.add("revealHome"));
     window.setTimeout(
       () => root.classList.remove("homebound", "revealHome"),
-      850,
+      1460,
     );
   };
   if (document.readyState === "complete") reveal();

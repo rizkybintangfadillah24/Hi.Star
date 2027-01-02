@@ -1,3 +1,4 @@
+import { pullCards } from "./infall";
 import { plainClick } from "./passage";
 
 export function setupExit(settle: () => void) {
@@ -15,6 +16,7 @@ export function setupExit(settle: () => void) {
   let source: HTMLAnchorElement | null = null;
   let timer = 0;
   let preloaded = false;
+  let release: (() => void) | undefined;
 
   // Hindari memuat ulang beranda sampai pengunjung mendekati jalur keluar.
   function preload() {
@@ -22,11 +24,11 @@ export function setupExit(settle: () => void) {
     preloaded = true;
     const link = document.createElement("link");
     link.rel = "prefetch";
-    link.href = "/";
+    link.href = "/?dari=awards";
     link.as = "document";
     document.head.append(link);
   }
-  for (const a of document.querySelectorAll('a[href="/#kontak"]')) {
+  for (const a of document.querySelectorAll("a[data-exit]")) {
     a.addEventListener("pointerenter", preload, { once: true });
     a.addEventListener("focus", preload, { once: true });
   }
@@ -35,6 +37,7 @@ export function setupExit(settle: () => void) {
     if (!source) return;
     clearTimeout(timer);
     running.splice(0).forEach((a) => a.cancel());
+    release?.();
     overlay.remove();
     overlay.replaceChildren();
     skip.remove();
@@ -45,11 +48,9 @@ export function setupExit(settle: () => void) {
   function go(blend: boolean) {
     if (!source) return;
     clearTimeout(timer);
-    if (blend)
-      try {
-        sessionStorage.setItem("histar-return", String(Date.now()));
-      } catch {}
-    location.assign("/#kontak");
+    const url = new URL(source.href);
+    if (!blend) url.searchParams.set("lewati", "1");
+    location.assign(url.href);
   }
   function start(a: HTMLAnchorElement) {
     if (source) return;
@@ -59,13 +60,16 @@ export function setupExit(settle: () => void) {
     const box = orb.getBoundingClientRect();
     const w = root.clientWidth,
       h = innerHeight;
-    const visible = box.top < h && box.bottom > 0;
+    const visible =
+      a.classList.contains("exitAwards") && box.top < h && box.bottom > 0;
     const cx = w / 2,
       cy = h * 0.5;
     const dx = visible ? box.left + box.width / 2 - cx : 0;
     const dy = visible ? box.top + box.height / 2 - cy : 0;
     const rig = orb.cloneNode(false) as HTMLElement;
     overlay.append(rig);
+    const angle = getComputedStyle(orb, "::before").rotate;
+    rig.style.setProperty("--exit-turn", angle === "none" ? "0deg" : angle);
     const fly = (
       el: Element,
       frames: Keyframe[],
@@ -80,116 +84,65 @@ export function setupExit(settle: () => void) {
     root.classList.add("departing");
     document.body.append(overlay, skip);
     skip.focus({ preventScroll: true });
-    fly(orb, [{ opacity: 1 }, { opacity: 0 }], 180);
+    fly(orb, [{ opacity: 1 }, { opacity: 0 }], 140);
     fly(
       overlay,
       [{ background: "transparent" }, { background: "#0d0a0bf5" }],
       940,
     );
+    const startScale = visible
+      ? box.width / Math.max(1, rig.offsetWidth)
+      : 0.24;
     fly(
       rig,
       [
         {
           transform:
-            "translate(" +
-            dx +
-            "px," +
-            dy +
-            "px) scale(" +
-            (visible ? 1 : 0.28) +
-            ")",
+            "translate(" + dx + "px," + dy + "px) scale(" + startScale + ")",
           opacity: visible ? 1 : 0,
         },
-        { transform: "translate(0,0) scale(1.7)", opacity: 1, offset: 0.54 },
+        { transform: "translate(0,0) scale(1.32)", opacity: 1, offset: 0.38 },
         {
-          transform: "translate(0,0) scale(3.5) rotate(-11deg)",
+          transform: "translate(0,0) scale(2.08) rotate(-9deg)",
           opacity: 1,
-          offset: 0.78,
+          offset: 0.69,
         },
-        { transform: "translate(0,0) scale(8) rotate(-28deg)", opacity: 0.82 },
+        { transform: "translate(0,0) scale(5.3) rotate(-14deg)", opacity: 1 },
       ],
-      1760,
+      2180,
       0,
-      "cubic-bezier(.33,0,.65,.96)",
+      "cubic-bezier(.34,.09,.49,1)",
     );
-    // Gunakan cuplikan kartu yang benar-benar tampak di layar.
-    const onScreen = Array.from(
+    // Hubungkan cahaya dari cincin di Awards ke citra horizon di beranda.
+    try {
+      release = pullCards(overlay, w, h, dx, dy);
+    } catch {
+      release = undefined;
+    }
+    const shown = Array.from(
       document.querySelectorAll<HTMLElement>(".awardCard:not([hidden])"),
     )
-      .map((card) => ({
-        card,
-        img: card.querySelector("img")!,
-        b: card.getBoundingClientRect(),
-      }))
-      .filter(({ b, img }) => b.bottom > 0 && b.top < h && img.naturalWidth > 0)
-      .slice(0, 9);
-    for (const [i, { card, img, b }] of onScreen.entries()) {
-      const pic = img.cloneNode(false) as HTMLImageElement;
-      const frame = img.getBoundingClientRect();
-      pic.className = "pull";
-      pic.alt = "";
-      Object.assign(pic.style, {
-        left: frame.x + "px",
-        top: frame.y + "px",
-        width: frame.width + "px",
-        height: frame.height + "px",
-      });
-      overlay.append(pic);
-      const x = cx - frame.x - frame.width / 2,
-        y = cy - frame.y - frame.height / 2;
-      const turn = b.x < w * 0.5 ? 1 : -1;
-      fly(card, [{ opacity: 1 }, { opacity: 0 }], 255, i * 39);
-      fly(
-        pic,
-        [
-          { opacity: 0, transform: "none" },
-          { opacity: 0.97, transform: "scale(.98)", offset: 0.12 },
-          {
-            opacity: 0.91,
-            transform:
-              "translate(" +
-              (x * 0.67 + turn * 54) +
-              "px," +
-              y * 0.51 +
-              "px) rotate(" +
-              turn * 15 +
-              "deg) scale(.49)",
-            offset: 0.62,
-          },
-          {
-            opacity: 0,
-            transform:
-              "translate(" +
-              x +
-              "px," +
-              y +
-              "px) rotate(" +
-              turn * 75 +
-              "deg) scale(.02)",
-          },
-        ],
-        1050,
-        i * 39,
-        "cubic-bezier(.4,.07,.48,1)",
+      .map((card) => ({ card, b: card.getBoundingClientRect() }))
+      .filter(({ b }) => b.bottom > 0 && b.top < h)
+      .sort(
+        (a, b) =>
+          Math.hypot(a.b.x + a.b.width / 2 - cx, a.b.y + a.b.height / 2 - cy) -
+          Math.hypot(b.b.x + b.b.width / 2 - cx, b.b.y + b.b.height / 2 - cy),
       );
+    for (const [i, { card }] of shown.entries()) {
+      fly(card, [{ opacity: 1 }, { opacity: 0 }], 255, 115 + i * 53);
     }
     fly(
       wake,
-      [
-        { opacity: 0, filter: "sepia(1) brightness(1.8)" },
-        { opacity: 0.9, filter: "sepia(.45) brightness(1.5)", offset: 0.58 },
-        { opacity: 1, filter: "none" },
-      ],
-      830,
-      950,
+      [{ opacity: 0 }, { opacity: 0.85, offset: 0.7 }, { opacity: 1 }],
+      740,
+      1440,
     );
-    timer = window.setTimeout(() => go(true), 1800);
+    timer = window.setTimeout(() => go(true), 2190);
   }
   skip.onclick = () => go(false);
   document.addEventListener("click", (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>(
-      'a[href="/#kontak"]',
-    );
+    const a = (e.target as Element).closest<HTMLAnchorElement>("a[data-exit]");
     if (!a || !plainClick(e) || calm.matches || !Element.prototype.animate)
       return;
     e.preventDefault();
@@ -209,7 +162,11 @@ export function setupExit(settle: () => void) {
   calm.addEventListener("change", () => {
     if (calm.matches) go(false);
   });
-  window.addEventListener("pagehide", () => clearTimeout(timer));
+  window.addEventListener("pagehide", () => {
+    clearTimeout(timer);
+    release?.();
+    release = undefined;
+  });
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) cancel();
   });
