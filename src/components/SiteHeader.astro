@@ -43,11 +43,13 @@ const cv = files[`../assets/cv/${cvName}`];
         </summary>
         <div class="nav-list">
           {links.map(({ href, label }) => <a class="nav-small" href={href}>{label}</a>)}
+          {standalone && cv && <a href={cv} download={cvName}>Unduh CV</a>}
           {more.map(({ href, label }) => <a href={href}>{label}</a>)}
         </div>
       </details>
     </nav>
-    {cv && <a class="glass cv" href={cv} download={cvName}>Unduh CV ↓</a>}
+    {standalone ? <a class="glass cv backHome" href="/#kontak" data-exit aria-label="Kembali ke portofolio"><Icon name="left"/> Kembali</a>
+      : cv && <a class="glass cv" href={cv} download={cvName}>Unduh CV ↓</a>}
   </header>
 </div>
 <script>

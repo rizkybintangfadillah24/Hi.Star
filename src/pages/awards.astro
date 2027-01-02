@@ -12,13 +12,35 @@ import DocumentViewer from '../components/DocumentViewer.astro';
 ---
 <BaseLayout title="Awards · Rizky Bintang Fadillah" description="Koleksi prestasi, sertifikasi, pelatihan, dan hak cipta Rizky Bintang Fadillah.">
   <script is:inline>
-    if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    let bridge=null;
+    try {
+      bridge=JSON.parse(sessionStorage.getItem('histar-entry')||'null');
+      sessionStorage.removeItem('histar-entry');
+    } catch {}
+    const fromPortal=bridge && bridge.hash===location.hash && Date.now()-bridge.time<15000;
+    if ((!location.hash || fromPortal) && !matchMedia('(prefers-reduced-motion: reduce)').matches
         && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
-      document.documentElement.classList.add('arriving');
-      setTimeout(() => document.documentElement.classList.remove('arriving', 'landed'), 5200);
+      const root=document.documentElement;
+      root.classList.add('arriving');
+      if (fromPortal) {
+        root.classList.add('bridged');
+        // Hindari lompatan jangkar bawaan saat kartu masih terbang.
+        if (location.hash) {
+          root.dataset.arrival = location.hash;
+          history.replaceState(history.state, '', location.pathname + location.search);
+        }
+      }
+      setTimeout(() => {
+        root.classList.remove('arriving','landed','bridged');
+        if (root.dataset.arrival && !location.hash) {
+          history.replaceState(history.state, '', root.dataset.arrival);
+          delete root.dataset.arrival;
+        }
+      }, 5700);
     }
   </script>
   <PortalLight />
+  <button type="button" class="transitSkip skipArrival">Lewati animasi</button>
   <div class="rb-page">
     <SiteHeader standalone />
     <div class="flow hallPage">
@@ -26,8 +48,13 @@ import DocumentViewer from '../components/DocumentViewer.astro';
       <div class="ambient" aria-hidden="true"></div>
       <main id="konten-utama" tabindex="-1"><Awards /></main>
       <footer class="hallReturn">
+        <a class="exitAwards" href="/#kontak" data-exit>
+          <span class="exitArt" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </span>
+          <span>Kembali ke <em>portofolio</em></span>
+        </a>
         <a href="/#rekam-jejak">Lihat Rekam Jejak</a>
-        <a class="glass exitAwards" href="/#kontak">Kembali ke portofolio <span aria-hidden="true">↓</span></a>
       </footer>
     </div>
   </div>

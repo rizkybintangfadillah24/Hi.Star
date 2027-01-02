@@ -135,42 +135,37 @@
   font-size: 17px;
   color: #f9d69e;
 }
+
 .gateStage.travel {
+  touch-action: none;
+  cursor: default;
+  background-color: #040710;
+  transition: background-color 0.6s;
+}
+.gateStage.detached {
   position: fixed;
   inset: 0;
   z-index: 24;
-  background: #040710;
   height: 100dvh;
-  touch-action: none;
-  cursor: default;
-}
-.travel .gateArt {
-  mask-image: none;
 }
 .travel .gateCopy,
 .travel .portalCore {
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.32s;
-}
-html.in-flight {
-  overflow: hidden;
-  scrollbar-gutter: stable;
+  transition: opacity 0.38s;
 }
 .in-flight .nav-dock {
-  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.28s;
 }
-.cancelGate {
-  position: fixed;
-  z-index: 42;
-  right: 5.6%;
-  bottom: 5%;
-  border: 1px solid #ffeecc55;
-  border-radius: 40px;
-  color: #ffeed4;
-  background: #15141599;
-  font: 14px var(--sans);
-  padding: 12px 19px;
+.gateArt {
+  transition: opacity 0.65s;
+}
+.gate.returning .gateArt {
+  opacity: 0.74;
+}
+.gate.returning .gateHint:before {
+  display: none;
 }
 @media (max-width: 600px) {
   .gateCopy {

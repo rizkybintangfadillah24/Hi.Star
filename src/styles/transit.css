@@ -1,30 +1,36 @@
-/* Cahaya yang sama menjembatani navigasi antar dokumen. */
-.portalLight {
+/* Warna dan titik hilang yang sama dipakai dari kedua dokumen. */
+.portalLight,
+.blueWake {
   position: fixed;
   inset: 0;
+  pointer-events: none;
   overflow: hidden;
   z-index: 30;
-  pointer-events: none;
-  opacity: 0;
   visibility: hidden;
+  opacity: 0;
+}
+.portalLight {
+  --elapsed: 0ms;
   background:
     radial-gradient(
-      ellipse 35% 30% at center,
-      #fff2c6a8,
-      #ffcb7833 18%,
-      transparent 77%
+      ellipse 29% 28% at center,
+      #ffedbdc4,
+      #ffbd5f29 24%,
+      transparent 75%
     ),
     radial-gradient(
-      ellipse 54% 48% at center,
-      #ab7038,
-      #452714 32%,
-      #1e1613 62%,
-      #0d0c10 100%
+      ellipse 58% 55% at center,
+      #c0874f,
+      #663c1c 20%,
+      #2c1b14 45%,
+      #0b0b13 84%
     );
 }
-.rays {
+.rays,
+.passage {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
 .rays i {
   position: absolute;
@@ -33,21 +39,116 @@
   width: var(--l);
   height: 1px;
   transform-origin: left;
-  transform: rotate(var(--a)) translateX(12%);
-  background: linear-gradient(90deg, transparent, #ffedc0, transparent);
-  opacity: var(--o);
+  background: linear-gradient(90deg, transparent, #fff1cb, transparent);
+  opacity: 0;
 }
-:is(.crossing, .arriving) .portalLight {
+:is(.in-flight, .arriving) .portalLight {
   visibility: visible;
-  opacity: 1;
+  opacity: var(--cross, 0);
 }
-:is(.crossing, .arriving) .rays i {
-  animation: streaming 1.18s linear var(--t) infinite;
+:is(.in-flight, .arriving) .rays i {
+  animation: streaming 1.26s linear var(--t) infinite;
 }
-.crossing .portalLight {
-  transition: opacity 1.06s cubic-bezier(0.28, 0.04, 0.32, 1);
+.passing {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: clamp(175px, 21vw, 362px);
+  aspect-ratio: 1.45;
+  border-radius: 4%;
+  overflow: hidden;
+  box-shadow:
+    0 10px 34px #0006,
+    0 0 20px #ffbd6e45;
+  border: 1px solid #ffdfa8;
+  opacity: 0;
+}
+.passing img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.87;
+}
+.passing:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    #ffdba12a 0%,
+    transparent 32%,
+    #fff2cdad 48%,
+    transparent 65%,
+    #cf934d42
+  );
+}
+.passingNow .passing {
+  animation: through var(--sweep) linear calc(var(--lag) + var(--elapsed)) both;
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .passing {
+    width: clamp(130px, 38vw, 212px);
+  }
+  .passing:nth-child(n + 11) {
+    display: none;
+  }
+  .passingNow .passing {
+    animation-delay: calc(var(--lag) * 1.94 + var(--elapsed));
+  }
+  .rays i:nth-child(2n) {
+    display: none;
+  }
+}
+@keyframes through {
+  0% {
+    transform: perspective(800px) translate3d(0, 0, 0) rotateZ(-17deg)
+      rotateY(var(--yaw)) scale(0.028);
+    opacity: 0;
+  }
+  21% {
+    transform: perspective(800px)
+      translate3d(calc(var(--px) * 0.085), calc(var(--py) * 0.085), 0)
+      rotateZ(-12deg) rotateY(var(--yaw)) scale(0.12);
+    opacity: 0.63;
+  }
+  51% {
+    transform: perspective(800px)
+      translate3d(calc(var(--px) * 0.29), calc(var(--py) * 0.29), 0)
+      rotateZ(-5deg) rotateY(calc(var(--yaw) * 0.84)) scale(0.47);
+    opacity: 0.94;
+  }
+  78% {
+    transform: perspective(800px)
+      translate3d(calc(var(--px) * 0.72), calc(var(--py) * 0.72), 0)
+      rotateZ(calc(var(--spin) * 0.65)) rotateY(calc(var(--yaw) * 0.6))
+      scale(1.01);
+    opacity: 0.92;
+    filter: blur(0);
+  }
+  100% {
+    transform: perspective(800px)
+      translate3d(calc(var(--px) * 1.42), calc(var(--py) * 1.42), 0)
+      rotateZ(var(--spin)) rotateY(calc(var(--yaw) * 0.38)) scale(1.94);
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+@keyframes streaming {
+  from {
+    transform: rotate(var(--a)) translateX(0) scaleX(0.15);
+    opacity: 0;
+  }
+  40% {
+    opacity: var(--o);
+  }
+  to {
+    transform: rotate(var(--a)) translateX(200%) scaleX(1.8);
+    opacity: 0;
+  }
 }
 .arriving .portalLight {
+  opacity: 1;
   z-index: 0;
 }
 .arriving .rb-page {
@@ -65,10 +166,10 @@
 }
 .arriving.landed .nav-dock {
   opacity: 1;
-  transition: opacity 0.8s 0.95s;
+  transition: opacity 0.8s 1.13s;
 }
 .arriving.landed .portalLight {
-  animation: exit-light 1.94s ease-in-out both;
+  animation: exit-light 1.95s 0.37s ease-in-out both;
 }
 .arriving.landed .hallPage:before {
   content: "";
@@ -76,25 +177,11 @@
   inset: 0;
   z-index: -1;
   background: var(--hall-bg);
-  animation: reveal-hall 2s ease-in-out both;
-}
-@keyframes streaming {
-  from {
-    transform: rotate(var(--a)) translateX(0) scaleX(0.15);
-    opacity: 0;
-  }
-  40% {
-    opacity: var(--o);
-  }
-  to {
-    transform: rotate(var(--a)) translateX(200%) scaleX(1.8);
-    opacity: 0;
-  }
+  animation: reveal-hall 1.94s 0.5s ease-in-out both;
 }
 @keyframes exit-light {
   to {
     opacity: 0;
-    transform: scale(1.45);
   }
 }
 @keyframes reveal-hall {
@@ -105,22 +192,64 @@
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .portalLight {
-    display: none;
-  }
-}
-
-/* Cahaya tetap terlihat antar dokumen dan warna kembali ke biru saat keluar. */
 @view-transition {
   navigation: auto;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.47s;
-  animation-timing-function: ease-in-out;
+  animation-duration: 0.24s;
+}
+html:is(.in-flight, .departing, .arriving) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.transitSkip {
+  position: fixed;
+  z-index: 52;
+  right: 5.6%;
+  bottom: max(5%, env(safe-area-inset-bottom));
+  border: 1px solid #ffeecc55;
+  border-radius: 40px;
+  color: #ffeed4;
+  background: #151415ad;
+  font: 14px var(--sans);
+  padding: 12px 19px;
+}
+.blueWake {
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #49688d 0%,
+    #13233c 42%,
+    #070b14 92%
+  );
+  z-index: 35;
+}
+html.arriving,
+html.homebound {
+  scroll-behavior: auto;
+}
+html:is(.in-flight, .departing) .rb-page {
+  pointer-events: none;
+}
+.homebound .blueWake {
+  visibility: visible;
+  opacity: 1;
+}
+.homebound.revealHome .blueWake {
+  animation: return-home 0.74s cubic-bezier(0.26, 0.56, 0.25, 1) both;
+}
+@keyframes return-home {
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
+  .portalLight,
+  .blueWake,
+  .transitSkip {
+    display: none;
+  }
   ::view-transition-group(*),
   ::view-transition-new(*),
   ::view-transition-old(*) {

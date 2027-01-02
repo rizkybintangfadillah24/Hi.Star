@@ -21,6 +21,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Hi.Star · Rizky Bintang Fadillah" description="Portofolio Rizky Bintang Fadillah, mahasiswa Teknologi Rekayasa Internet di Politeknik Negeri Lampung.">
+  <script is:inline>
+    try {
+      const t=Number(sessionStorage.getItem("histar-return"));
+      sessionStorage.removeItem("histar-return");
+      if(location.hash==="#kontak" && Date.now()-t<15000 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+        document.documentElement.classList.add("homebound");
+        setTimeout(()=>document.documentElement.classList.remove("homebound","revealHome"),3600);
+      }
+    } catch {}
+  </script>
+  <PortalLight />
   <div class="rb-page">
     <StaticCover />
     <div class="flow">
@@ -42,7 +53,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <SiteFooter />
     </div>
   </div>
-  <PortalLight />
   <DocumentViewer />
 </BaseLayout>
 <script>

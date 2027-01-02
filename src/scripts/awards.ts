@@ -1,4 +1,5 @@
-import { onContinue } from "./intent";
+import { startTunnel, endTunnel, handoff } from "./passage";
+import { setupExit } from "./return";
 const hall = document.querySelector<HTMLElement>("#awards")!;
 const collection = hall.querySelector<HTMLElement>(".collection")!;
 const chips = Array.from(
@@ -26,11 +27,40 @@ const items = Array.from(grid.querySelectorAll<HTMLElement>(".awardCard")).map(
 let chosen = "prestasi";
 let unlocking = 0;
 let finishing = 0;
+const skip = document.querySelector<HTMLButtonElement>(".skipArrival")!;
+skip.onclick = () => finish();
+function highlight() {
+  const target = items.find((x) => x.card.id === location.hash.slice(1))?.card;
+  if (!target || target.hidden) return;
+  if (!reduced.matches)
+    target.animate(
+      [
+        { boxShadow: "0 0 0 0 transparent" },
+        { boxShadow: "0 0 0 2px #ffd38f,0 0 40px #ffbe5a70", offset: 0.28 },
+        { boxShadow: "0 0 0 0 transparent" },
+      ],
+      { duration: 2250, easing: "ease-in-out" },
+    );
+}
 const motion: Animation[] = [];
 function finish() {
   clearTimeout(finishing);
-  root.classList.remove("arriving", "landed");
+  const arrived = root.classList.contains("arriving");
+  root.classList.remove("arriving", "landed", "bridged");
+  endTunnel();
+  if (root.dataset.arrival) {
+    if (!location.hash)
+      history.replaceState(history.state, "", root.dataset.arrival);
+    delete root.dataset.arrival;
+  }
   motion.splice(0).forEach((a) => a.cancel());
+  if (arrived && location.hash) {
+    const target = items.find(
+      (x) => x.card.id === location.hash.slice(1),
+    )?.card;
+    if (target && !target.hidden) target.focus({ preventScroll: true });
+    highlight();
+  }
   document.querySelector(".landingTrail")?.remove();
 }
 function filter(key: string, animate = true) {
@@ -82,7 +112,7 @@ function filter(key: string, animate = true) {
     : "";
 }
 function readHash() {
-  const id = location.hash.slice(1);
+  const id = (root.dataset.arrival || location.hash).slice(1);
   if (id === "kontak") {
     location.replace("/#kontak");
     return;
@@ -93,13 +123,14 @@ function readHash() {
     (id === "kursus-pelatihan" ? "kursus" : chips.find((b) => b.id === id)?.id);
   inbox.value = "";
   filter(key || "prestasi", false);
-  if (key)
-    requestAnimationFrame(() =>
+  if (key && !root.classList.contains("arriving"))
+    requestAnimationFrame(() => {
       (item?.card || collection).scrollIntoView({
         block: "start",
         behavior: "instant",
-      }),
-    );
+      });
+      highlight();
+    });
 }
 for (const chip of chips) {
   chip.onclick = () => {
@@ -133,6 +164,10 @@ function land() {
     finish();
     return;
   }
+  const phase = root.classList.contains("bridged") ? handoff : 330;
+  startTunnel(phase);
+  window.scrollTo({ top: 0, behavior: "instant" });
+  const landing = 1530 - phase;
   const ns = "http://www.w3.org/2000/svg";
   const trails = document.createElementNS(ns, "svg");
   trails.setAttribute("class", "landingTrail");
@@ -148,10 +183,19 @@ function land() {
     easing = "cubic-bezier(.2,.72,.21,1)",
   ) => {
     motion.push(
-      el.animate(keys, { duration, delay, fill: "backwards", easing }),
+      el.animate(keys, {
+        duration,
+        delay: delay + landing,
+        fill: "backwards",
+        easing,
+      }),
     );
   };
   const visible = items.filter(({ card }) => !card.hidden);
+  // Di HP, posisikan baris yang dituju sebelum menentukan lintasan kartu.
+  const arrival = visible.find((x) => "#" + x.card.id === root.dataset.arrival);
+  if (arrival && arrival.card.getBoundingClientRect().bottom > innerHeight - 20)
+    arrival.card.scrollIntoView({ block: "center", behavior: "instant" });
   const positions = visible.map(({ card }) => card.getBoundingClientRect());
   const cx = innerWidth / 2,
     cy = innerHeight / 2;
@@ -270,7 +314,7 @@ function land() {
     );
   });
   root.classList.add("landed");
-  finishing = window.setTimeout(finish, 2600);
+  finishing = window.setTimeout(finish, landing + 2600);
 }
 const initialWidth = innerWidth;
 land();
@@ -287,27 +331,4 @@ document.addEventListener("keydown", (e) => {
 });
 reduced.addEventListener("change", finish);
 
-// Akhir koleksi tetap dapat dibaca selama pengunjung berhenti.
-const exit = document.querySelector<HTMLAnchorElement>(".exitAwards")!;
-const bottom = () =>
-  window.scrollY > 0 && innerHeight + window.scrollY >= root.scrollHeight - 3;
-function updateExit() {
-  const label =
-    bottom() && !reduced.matches
-      ? matchMedia("(pointer:coarse)").matches
-        ? "Usap lagi untuk kembali "
-        : "Gulir sekali lagi untuk kembali "
-      : "Kembali ke portofolio ";
-  if (exit.firstChild!.textContent !== label)
-    exit.firstChild!.textContent = label;
-}
-window.addEventListener("scroll", updateExit, { passive: true });
-new ResizeObserver(updateExit).observe(hall);
-updateExit();
-onContinue(
-  () =>
-    bottom() &&
-    !root.classList.contains("arriving") &&
-    !inbox.matches(":focus"),
-  () => exit.click(),
-);
+setupExit(finish);
