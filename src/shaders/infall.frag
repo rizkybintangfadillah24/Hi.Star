@@ -1,8 +1,8 @@
 precision mediump float;
 uniform sampler2D picture;
-uniform vec2 frame;
+uniform mediump vec2 frame;
 uniform float phase,opacity,core;
-varying vec2 uv;
+varying mediump vec2 uv;
 void main(){
   vec2 v=(gl_FragCoord.xy-.5*frame)/max(1.,core);
   float r=length(v);
