@@ -1,0 +1,595 @@
+.researchProofs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 27px;
+}
+.researchProofs a {
+  padding: 10px 16px;
+  color: #e6d0aa;
+  font-size: 14px;
+}
+.researchProofs a:hover {
+  border-color: #d2b27b;
+}
+.researchProofs a svg {
+  width: 14px;
+  height: 14px;
+}
+.flow .hall {
+  position: relative;
+  isolation: isolate;
+  padding: 0 0 clamp(44px, 5cqw, 79px);
+  margin-top: min(7cqw, 90px);
+  --gold: #e7c990;
+  --rim: #daba883d;
+}
+.flow .hall:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -145px;
+  bottom: -1px;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    transparent 0,
+    #0b0e15 160px,
+    #100f10 580px,
+    #0d0d10 75%,
+    #0b0c11
+  );
+  pointer-events: none;
+}
+.flow .hall.direct {
+  margin-top: 0;
+}
+.hall:focus {
+  outline: 0;
+}
+.hallEntry {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(456px, 42cqw, 655px);
+  display: flex;
+  align-items: center;
+  padding: 5cqw var(--page-gutter);
+  background:
+    radial-gradient(ellipse 56% 46% at var(--aura-x, 65%) var(--aura-y, 48%), #b8834430, transparent),
+    radial-gradient(ellipse 52% 65% at 44% 53%, #8058381c, transparent);
+  mask-image: linear-gradient(transparent, #000 12% 90%, transparent);
+}
+.hall.direct .hallEntry {
+  padding-top: max(108px, 8cqw);
+}
+.hallCopy {
+  max-width: 46%;
+  position: relative;
+  padding: 18px 0;
+}
+.hallLabel {
+  color: #e1bf8a;
+  font: 13px/1.1 var(--bold);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.hallLabel span {
+  font: 20px Georgia;
+  text-shadow: 0 0 16px #eac0859c;
+}
+.hallCopy :is(h1, h2) {
+  font: clamp(52px, 6cqw, 88px)/1.05 var(--bold);
+  letter-spacing: -0.06em;
+  color: #fffaf0;
+  margin: 20px 0;
+}
+.hallCopy em {
+  display: block;
+  font: 1.14em/0.98 var(--script);
+  letter-spacing: -0.05em;
+  color: var(--gold);
+}
+.hallCopy p {
+  color: #d1cbc5;
+  font-size: clamp(15px, 1.24cqw, 18px);
+  line-height: 1.62;
+  max-width: 37ch;
+  text-wrap: balance;
+}
+.hall .glass {
+  border-color: #ffe0a64a;
+  background:
+    radial-gradient(ellipse 47% 75% at var(--gloss, 42%) 0, #dba9623b, transparent),
+    linear-gradient(130deg, #ffdab01a, #ffffff05);
+}
+.hall .glass:hover {
+  border-color: #ffdd9eaa;
+  color: #f6d498;
+}
+.hallCopy .explore {
+  padding: 13px 21px;
+  margin-top: 26px;
+  gap: 15px;
+}
+.galleryWall {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -5% 0 37%;
+  perspective: 1300px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 28% 82%, transparent);
+}
+.wallAngle {
+  width: 118%;
+  display: grid;
+  gap: 1cqw;
+  position: absolute;
+  transform: rotateY(-16deg) rotateX(8deg) rotateZ(-12deg);
+}
+.wallRow {
+  display: flex;
+  gap: 1cqw;
+}
+.wallRow img {
+  min-width: 0;
+  width: 19%;
+  aspect-ratio: 1.43;
+  object-fit: cover;
+  border-radius: clamp(4px, 0.57cqw, 9px);
+  filter: brightness(0.83) saturate(0.72) sepia(0.13);
+  box-shadow:
+    0 7px 19px #0008,
+    0 0 0 1px #f8d59d5e;
+}
+.wallRow:nth-child(2) img:nth-child(3) {
+  filter: none;
+  box-shadow: 0 0 37px #d6aa674d;
+}
+.galleryWall:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #100f10, transparent 26% 68%, #0b0e15 100%);
+}
+.collection {
+  position: relative;
+  padding: 0 var(--page-gutter);
+  scroll-margin-top: 98px;
+}
+.hallControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0 0 25px;
+  justify-content: space-between;
+}
+.hallFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hallFilters button {
+  padding: 11px clamp(10px, 1.1cqw, 18px);
+  border-radius: 36px;
+  border: 1px solid transparent;
+  font: 14px/1.4 var(--sans);
+  color: #d7d4cf;
+  scroll-margin-top: 98px;
+}
+.hallFilters button small {
+  margin-inline-start: 6px;
+  color: #e2c497;
+}
+.hallFilters button[aria-pressed='true'] {
+  background: linear-gradient(145deg, #f8dfb0, #d2ac72);
+  color: #211c16;
+  box-shadow: 0 3px 25px #d59d4321;
+}
+.hallFilters button[aria-pressed='true'] small {
+  color: inherit;
+}
+.hallFilters button:hover {
+  border-color: #f2d9ad6b;
+}
+.hallSearch {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #c4b8a5;
+  font-size: 14px;
+  padding: 11px 16px;
+  border: 1px solid #cbb0874d;
+  border-radius: 26px;
+  background: #ffefc306;
+  max-width: 100%;
+}
+.hallSearch input {
+  width: 178px;
+  min-width: 0;
+  color: #f4f1ec;
+}
+.hallSearch input::placeholder {
+  color: #bfb8ac;
+}
+.hallSearch:focus-within {
+  border-color: #f1d08e;
+  box-shadow: 0 0 0 2px #edbf6f29;
+}
+.hallSearch input:focus {
+  outline: 0;
+}
+.hallResult:not(:empty) {
+  margin: 18px 0;
+  color: #e6cb9c;
+}
+.hallBody {
+  display: flex;
+  flex-direction: column;
+}
+.awardGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 1.6cqw, 26px);
+  align-items: stretch;
+  perspective: 1500px;
+}
+.awardCard {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  scroll-margin-top: 98px;
+  border-color: #f4d5a335;
+  color: #faf6ec;
+  background: radial-gradient(ellipse at 20% 0, #f7d8ae0d, transparent), #191819;
+  box-shadow:
+    inset 0 1px #fff1,
+    0 12px 32px #0003;
+  border-radius: 16px;
+  padding: clamp(9px, 0.9cqw, 15px);
+}
+.galleryMat {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 40% 0%, #4b4033, #282421);
+  aspect-ratio: 1.48;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.galleryMat img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  position: absolute;
+  object-fit: contain;
+  padding: 4% 5%;
+}
+.photoProof .galleryMat img {
+  object-fit: cover;
+  padding: 0;
+}
+.awardExpand {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  background: #151210d9;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #ffebc8;
+  backdrop-filter: blur(10px);
+}
+.awardCaption {
+  display: grid;
+  padding: 15px 5px 8px;
+  gap: 6px;
+}
+.awardCaption small {
+  font-size: clamp(12px, 0.93cqw, 14px);
+  color: #dcc29a;
+}
+.awardCaption b {
+  font: clamp(16px, 1.28cqw, 20px)/1.28 var(--bold);
+  letter-spacing: -0.023em;
+  text-wrap: pretty;
+}
+.awardCaption time {
+  white-space: nowrap;
+}
+.cardGlint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(121deg, transparent 39%, #ffedc628 47%, transparent 57%) var(--gloss, 20%)
+    0/230% 100%;
+}
+.hall .awardCard:is(:hover, :focus-visible, [data-pressed]) {
+  border-color: #e7c284bc;
+  box-shadow:
+    inset 0 1px #ffeec43d,
+    0 20px 43px -18px #c989372d,
+    0 17px 31px -16px #000a;
+}
+.hall .awardCard:is(:hover, :focus-visible, [data-pressed]) .cardGlint {
+  opacity: 1;
+}
+.hall .awardCard:after {
+  background: radial-gradient(ellipse 60% 70% at var(--lx, 30%) var(--ly, 30%), #ffe7bb36, transparent);
+}
+.hall .courses {
+  margin-top: clamp(19px, 2cqw, 30px);
+  background:
+    radial-gradient(ellipse 45% 150% at var(--lx, 14%) var(--ly, 40%), #af825556, transparent),
+    linear-gradient(110deg, #28211f, #191a21);
+}
+.courseMode #kursus-pelatihan {
+  order: -1;
+  margin-bottom: 20px;
+}
+.courseMode .courses {
+  margin-top: 0;
+}
+.courseMode.inRibbon .awardGrid {
+  display: none;
+}
+.flow:has(.hall) .contact {
+  background:
+    linear-gradient(180deg, #0b0c11, transparent),
+    radial-gradient(ellipse 70% 82% at 19% 128%, #35445d77, transparent), #070a10;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wallAngle {
+    transform: translateX(var(--shift, 0px)) rotateY(calc(-16deg + var(--ry, 0deg)))
+      rotateX(calc(8deg + var(--rx, 0deg))) rotateZ(var(--angle, -12deg));
+    transition: transform 0.75s cubic-bezier(0.19, 0.76, 0.27, 1);
+  }
+  .wallRow {
+    transform: translateX(var(--travel, 0%));
+    transition: transform 0.62s cubic-bezier(0.18, 0.76, 0.23, 1);
+  }
+  .inView .wallRow {
+    animation: float-wall 7.6s ease-in-out infinite alternate;
+  }
+  .inView .wallRow:nth-child(2) {
+    animation-direction: alternate-reverse;
+    animation-duration: 9s;
+  }
+  @keyframes float-wall {
+    from {
+      translate: -1.6% 0;
+    }
+    to {
+      translate: 1.6% 0;
+    }
+  }
+  .hall .awardCard:is(:hover, :focus-visible, [data-pressed]) {
+    transform: perspective(900px) translateY(-5px) rotateX(var(--turnX, 0deg))
+      rotateY(var(--turnY, 0deg));
+  }
+  .cardGlint {
+    transition: opacity 0.3s;
+  }
+}
+@container portfolio (max-width:1050px) {
+  .awardGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hallFilters {
+    gap: 2px;
+  }
+  .hallFilters button {
+    padding-inline: 9px;
+  }
+  .hallCopy :is(h1, h2) {
+    font-size: clamp(45px, 5.8cqw, 62px);
+  }
+  .wallAngle {
+    width: 135%;
+  }
+}
+@container portfolio (max-width:800px) {
+  .awardGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hallEntry {
+    min-height: 420px;
+  }
+  .hallSearch {
+    width: 100%;
+  }
+  .hallSearch input {
+    flex: 1;
+  }
+}
+@container portfolio (max-width:650px) {
+  .hallEntry {
+    display: flex;
+    align-items: flex-end;
+    padding-top: 222px;
+    min-height: 0;
+    padding-bottom: 43px;
+  }
+  .hall.direct .hallEntry {
+    padding-top: 262px;
+  }
+  .galleryWall {
+    inset: -20px -12% auto;
+    height: 290px;
+    mask-image: linear-gradient(90deg, transparent, #000 17% 82%, transparent);
+  }
+  .hall.direct .galleryWall {
+    top: 25px;
+  }
+  .galleryWall:after {
+    background: linear-gradient(#0b0e15, transparent 27% 50%, #100f10 94%);
+  }
+  .hallCopy {
+    max-width: 100%;
+    padding: 0;
+  }
+  .hallCopy :is(h1, h2) {
+    font-size: clamp(36px, 8.7cqw, 51px);
+    margin: 10px 0 13px;
+  }
+  .hallCopy p {
+    font-size: 15px;
+  }
+  .hallLabel {
+    font-size: 11px;
+  }
+  .hallCopy .explore {
+    padding: 11px 17px;
+    margin-top: 18px;
+    font-size: 14px;
+  }
+  .hallFilters {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .hallFilters button {
+    font-size: 13px;
+    padding: 10px 4px;
+    border-color: #d9cbaa21;
+  }
+  .hallSearch {
+    padding-block: 10px;
+  }
+  .hallControls {
+    gap: 10px;
+    margin-bottom: 17px;
+  }
+  .awardGrid {
+    gap: 12px;
+  }
+  .awardCaption {
+    padding: 11px 2px 6px;
+    gap: 5px;
+  }
+  .awardCaption small {
+    font-size: 11px;
+  }
+  .awardCaption b {
+    font-size: 14px;
+  }
+  .awardExpand {
+    width: 24px;
+    height: 24px;
+    right: 5px;
+    bottom: 5px;
+  }
+  .awardExpand svg {
+    width: 12px;
+    height: 12px;
+  }
+  .awardCard {
+    padding: 7px;
+    border-radius: 12px;
+  }
+  .awardCaption time {
+    white-space: normal;
+  }
+  .researchProofs {
+    gap: 6px;
+  }
+  .researchProofs a {
+    font-size: 12px;
+    gap: 5px;
+    padding: 9px;
+  }
+  .researchProofs a svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+@container portfolio (max-width:360px) {
+  .awardGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hallFilters button {
+    font-size: 12px;
+  }
+  .awardCaption b {
+    font-size: 16px;
+  }
+  .awardCaption small {
+    font-size: 12px;
+  }
+}
+/* Titik hias latar bergeser saat jumlah baris berubah. Jangan jadikan jangkar gulir. */
+.flow .depth,
+.flow .ambient,
+.awardGrid,
+.galleryWall {
+  overflow-anchor: none;
+}
+html:has(.collection.changing) {
+  overflow-anchor: none;
+}
+@container portfolio (max-width:650px) {
+  .hall .galleryWall {
+    mask-image: linear-gradient(transparent 0%, #000 17% 62%, transparent 100%);
+  }
+}
+
+.pieceDetail,
+.piecePrompt {
+  display: none;
+}
+.single .pieceDetail {
+  display: block;
+  line-height: 1.55;
+  color: #d8d2cc;
+}
+.single .piecePrompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  color: #f3d5a5;
+  font-size: 14px;
+}
+.single .awardCaption {
+  gap: 12px;
+}
+.single .awardCaption b {
+  font-size: clamp(22px, 2.4cqw, 34px);
+}
+.awardGrid.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container portfolio (min-width:680px) {
+  .single .awardCard {
+    display: grid;
+    align-items: center;
+    grid-template-columns: min(42%, 420px) 1fr;
+    gap: 3.8cqw;
+    padding: clamp(15px, 2.3cqw, 31px);
+  }
+  .single .awardCaption {
+    max-width: 55ch;
+  }
+}
+@container portfolio (max-width:679px) {
+  .single .awardCaption {
+    padding: 15px 10px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hall .awardCard:is(:hover, :focus-visible, [data-pressed]) {
+    transform: none;
+  }
+}

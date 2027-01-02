@@ -8,7 +8,7 @@
     skyLayer = $('.incursion-sky'),
     back = $('.back'),
     sky = back.getContext('2d', { willReadFrequently: true }),
-    globe = $('.planets'),
+    replay = $('[data-replay]'),
     field = $('.debris'),
     ctx = field.getContext('2d', { willReadFrequently: true }),
     portrait = $('.photo'),
@@ -19,6 +19,7 @@
     names = all('.name');
   const skip = $('[data-incursion-skip]'),
     reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let globe = $('.planets');
   const introRoot = document.documentElement;
   const shouldPlay = () =>
     introRoot.classList.contains('incursion') && !location.hash && !reduced.matches;
@@ -425,7 +426,7 @@ void main(){
     if (!renderBodies) renderBodies = software();
     globe.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
-      if (renderBodies && !renderBodies.node) {
+      if (e.currentTarget === globe && renderBodies && !renderBodies.node) {
         renderBodies = software();
         renderBodies.resize();
         request();
@@ -1092,6 +1093,7 @@ void main(){
     fin = 0;
     introRoot.classList.remove('incursion');
     skip.hidden = true;
+    replay.hidden = reduced.matches;
     try {
       sessionStorage.setItem(sessionKey, '1');
     } catch {}
@@ -1311,5 +1313,32 @@ void main(){
       clearTimeout(timeout);
     }
   }
+  // Pakai ulang pendengar dan langit tanpa memuat ulang halaman.
+  replay.addEventListener('click', () => {
+    if (!ready || playing || reduced.matches) return;
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+    window.scrollTo({top:0,behavior:'instant'});
+    leave();
+    for (const anim of shines.values()) anim.cancel();
+    for (const c of all('.planets')) if (c !== globe) c.remove();
+    const fresh = globe.cloneNode(false);
+    globe.replaceWith(fresh);
+    globe = fresh;
+    globe.hidden = false;
+    ready = false;
+    playing = true;
+    t = previous = lastSize = fin = force = wind = cursor.alpha = cursor.pulse = 0;
+    dock.removeAttribute('data-ready');
+    dock.style.removeProperty('--indication');
+    for (const key of ['paper','ink1','ink2','profile','greeting','typeon','indication'])
+      stage.style.removeProperty('--'+key);
+    light.style.opacity = tail.style.opacity = '0';
+    introRoot.classList.add('incursion');
+    skip.hidden = false;
+    replay.hidden = true;
+    skip.focus({preventScroll:true});
+    init();
+  });
+  reduced.addEventListener('change', () => { replay.hidden = reduced.matches || playing; });
   init();
 })();

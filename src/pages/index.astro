@@ -4,9 +4,7 @@ import '../styles/portfolio.css';
 import '../styles/viewer.css';
 import '../styles/cover.css';
 import DocumentViewer from '../components/DocumentViewer.astro';
-import AchievementShowcase from '../components/AchievementShowcase.astro';
-import CourseSummary from '../components/CourseSummary.astro';
-import CompetencyShowcase from '../components/CompetencyShowcase.astro';
+import Awards from "../components/Awards.astro";
 import ExperienceTimeline from '../components/ExperienceTimeline.astro';
 import Ic2ieGallery from '../components/Ic2ieGallery.astro';
 import PracticePlaylists from '../components/PracticePlaylists.astro';
@@ -14,6 +12,9 @@ import ProjectShowcase from '../components/ProjectShowcase.astro';
 import ResearchShowcase from '../components/ResearchShowcase.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SkillMarquee from '../components/SkillMarquee.astro';
+import AboutLanyard from '../components/AboutLanyard.astro';
+import GitHubActivity from '../components/GitHubActivity.astro';
+import '../styles/lanyard.css';
 import StaticCover from '../components/StaticCover.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
@@ -25,13 +26,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="depth" aria-hidden="true"></div>
       <div class="ambient" aria-hidden="true"></div>
       <main id="konten-utama" tabindex="-1">
+        <AboutLanyard />
         <ProjectShowcase />
         <SkillMarquee />
+        <GitHubActivity />
         <ResearchShowcase><Ic2ieGallery /></ResearchShowcase>
         <PracticePlaylists />
         <ExperienceTimeline />
-        <CompetencyShowcase><CourseSummary /></CompetencyShowcase>
-        <AchievementShowcase />
+        <Awards />
       </main>
       <SiteFooter />
     </div>

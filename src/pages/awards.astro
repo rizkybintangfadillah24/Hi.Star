@@ -1,0 +1,28 @@
+---
+import '../styles/foundation.css';
+import '../styles/portfolio.css';
+import '../styles/viewer.css';
+import '../styles/cover.css';
+import '../styles/lanyard.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Awards from '../components/Awards.astro';
+import DocumentViewer from '../components/DocumentViewer.astro';
+---
+<BaseLayout title="Awards · Rizky Bintang Fadillah" description="Koleksi prestasi, sertifikasi, pelatihan, dan hak cipta Rizky Bintang Fadillah.">
+  <div class="rb-page">
+    <SiteHeader standalone />
+    <div class="flow">
+      <div class="depth" aria-hidden="true"></div>
+      <div class="ambient" aria-hidden="true"></div>
+      <main id="konten-utama" tabindex="-1"><Awards standalone /></main>
+      <SiteFooter standalone />
+    </div>
+  </div>
+  <DocumentViewer />
+</BaseLayout>
+<script>
+  import '../scripts/scroll-reveal';
+  import '../scripts/reflections';
+</script>

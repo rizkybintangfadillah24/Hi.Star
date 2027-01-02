@@ -1,0 +1,90 @@
+---
+import portrait from '../assets/potret-rizky.webp';
+import SectionHeading from './SectionHeading.astro';
+---
+<section class="about" id="tentang" aria-labelledby="judul-tentang" data-reveal-group>
+  <div class="lanyard">
+    <svg class="orbits" viewBox="0 0 540 600" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="path-light" x1="10%" y1="0" x2="88%" y2="100%">
+          <stop stop-color="#eac784" stop-opacity=".68"/><stop offset=".44" stop-color="#90baff" stop-opacity=".08"/><stop offset="1" stop-color="#90baff" stop-opacity=".54"/>
+        </linearGradient>
+        <path id="spark" d="M0-9Q1-1 8 0Q1 1 0 9Q-1 1-8 0Q-1-1 0-9Z"/>
+      </defs>
+      <g stroke="url(#path-light)" stroke-width=".8" transform="rotate(-32 270 310)">
+        <ellipse cx="270" cy="310" rx="279" ry="137"/>
+        <ellipse class="orbit-dots" cx="270" cy="310" rx="258" ry="120" stroke-dasharray="1 10"/>
+        <ellipse cx="270" cy="310" rx="258" ry="233" opacity=".25"/>
+        <g stroke="none" fill="#ffe1a8">
+          <circle class="satellite" r="3"/>
+          <circle class="satellite second" r="2.5" fill="#b4dfff"/>
+        </g>
+      </g>
+      <use href="#spark" x="507" y="162" fill="#e8cc96"/>
+      <use href="#spark" x="33" y="458" fill="#b8dafa"/>
+      <use href="#spark" x="96" y="169" fill="#ffdfad" transform="translate(43 76) scale(.55)"/>
+    </svg>
+    <canvas aria-hidden="true" class="weave"></canvas>
+    <div class="pass-swing">
+      <button type="button" class="identity-pass" aria-label="Ayunkan kartu Rizky Bintang Fadillah" aria-describedby="drag-help">
+        <span class="pass-body">
+          <span class="badge-lines"></span>
+          <span class="badge-monogram">RBF <i>✦</i></span>
+          <span class="badge-college">POLITEKNIK NEGERI<br/>LAMPUNG</span>
+          <img class="badge-photo" src={portrait.src} alt="" draggable="false" width={portrait.width} height={portrait.height} />
+          <span class="badge-title">
+            <span>Rizky Bintang</span>
+            <em>Fadillah</em>
+            <small>Teknologi Rekayasa Internet</small>
+          </span>
+          <span class="pass-glint"></span>
+        </span>
+        <svg class="pass-hardware" viewBox="0 0 60 102" aria-hidden="true">
+          <defs>
+            <linearGradient id="steel">
+              <stop stop-color="#565d6c"/><stop offset=".1" stop-color="#fbf5e8"/><stop offset=".24" stop-color="#626b7d"/><stop offset=".51" stop-color="#ccd6dd"/><stop offset=".68" stop-color="#fdfbf2"/><stop offset=".79" stop-color="#8592a1"/><stop offset=".93" stop-color="#373d48"/><stop offset="1" stop-color="#b6c3cf"/>
+            </linearGradient>
+            <linearGradient id="wheel" x2=".7" y2="1">
+              <stop stop-color="#363f52"/><stop offset=".22" stop-color="#faf7e9"/><stop offset=".62" stop-color="#7e91ae"/><stop offset=".75" stop-color="#343a46"/><stop offset="1" stop-color="#c4ccdc"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="79" width="56" height="11" rx="5.5" fill="#050a17" stroke="url(#wheel)" stroke-width="1.8"/>
+          <g fill="none" stroke="url(#steel)">
+            <path d="M13 10V20Q13 33 30 33T47 20V10Z" stroke-width="4"/>
+            <path d="M30 45C47 53 46 87 30 86Q18 86 23 66L25 50" stroke-width="6"/>
+          </g>
+          <path d="M22 29H38L36 44L33 55H27L24 44Z" fill="url(#steel)"/>
+          <rect x="21" y="30" width="18" height="6" rx="2" fill="url(#wheel)"/>
+          <path d="M23 65L20 46L23 42L27 47L25 65Z" fill="url(#steel)"/>
+          <rect x="15" y="0" width="30" height="21" fill="#101a2a" rx="4"/>
+          <path d="M18 5h24M18 14h24" stroke="#425571" stroke-dasharray="2 2"/>
+          <circle cx="30" cy="10" r="4" fill="url(#wheel)"/>
+        </svg>
+      </button>
+    </div>
+    <span class="pull-hint" id="drag-help">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true">
+        <path d="M8 12V5a1.6 1.6 0 1 1 3.2 0v6-3.2a1.6 1.6 0 0 1 3.2 0V12v-2.5a1.6 1.6 0 0 1 3.2 0V13v-1.5a1.6 1.6 0 0 1 3.2 0V15c0 4-2.3 7-6 7H13c-3 0-4.5-1.5-6-3.5L3 13c-1.3-2 1-3 2.2-2L8 14"/><path d="M1 5h4M3 3 1 5l2 2"/>
+      </svg>
+      Tarik kartu, lalu lepaskan
+    </span>
+  </div>
+  <div class="bio">
+    <SectionHeading id="judul-tentang" primary="Tentang" accent="saya"/>
+    <p data-scroll-reveal="item">Minat saya pada teknologi berawal dari jaringan komputer. Saat PKL di Bandar Lampung, saya mendampingi teknisi yang menangani jaringan serat optik. Di kampus, saya mulai mendalami <em>cloud computing</em>, pengembangan aplikasi, dan kecerdasan buatan.</p>
+    <p data-scroll-reveal="item">Saya senang memulai proyek dengan melihat langsung masalahnya. Sebelum merancang sistem pemantauan pH air berbasis IoT, misalnya, saya dan tim mengunjungi beberapa tambak udang di Lampung Selatan.</p>
+    <dl class="bio-facts" data-scroll-reveal="item">
+      <div>
+        <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v5q6 5 12 0v-5m4-2v7"/></svg>Pendidikan</dt>
+        <dd>Teknologi Rekayasa Internet<br/><span>Politeknik Negeri Lampung</span></dd>
+      </div>
+      <div>
+        <dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/></svg>Minat</dt>
+        <dd>Jaringan, cloud, AI<br/><span>Pengembangan web</span></dd>
+      </div>
+    </dl>
+  </div>
+</section>
+<script>
+  import '../scripts/lanyard';
+</script>

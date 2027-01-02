@@ -885,33 +885,35 @@ html:has(.skillDialog[open]) {
   scrollbar-width: thin;
   padding: 10px clamp(10px, 2.5vw, 28px) clamp(18px, 3vw, 32px);
 }
+.skillItems { display: contents; }
+.skillDialog .skillGrid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  padding: 22px clamp(17px, 4vw, 34px) 26px;
+  gap: 21px 5%;
+}
+.skillCategory h3 {
+  color: #e4cb9b;
+  font: 15px/1.3 var(--bold);
+  padding: 0 0 10px;
+  border-bottom: 1px solid #b3ccf22a;
+}
 .skillGrid .skillSet {
   width: 100%;
   flex-wrap: wrap;
-  justify-content: center;
+  gap: 0 2%;
 }
 .skillGrid .skillSet > span {
-  width: 20%;
-  padding: 22px 0 16px;
-  font-size: 15px;
-  gap: 13px;
+  width: max-content;
+  min-width: 23%;
+  padding: 18px 4px 2px;
+  font-size: 13px;
+  gap: 10px;
 }
-.skillGrid .skill-icon {
-  --size: clamp(38px, 6vw, 50px);
-}
-@media (max-width: 615px) {
-  .skillGrid {
-    padding-inline: 6px;
-  }
-  .skillGrid .skillSet > span {
-    width: calc(100% / 3);
-    padding: 14px 0 12px;
-    font-size: clamp(12px, 3.4vw, 14px);
-    gap: 10px;
-  }
-  .skillGrid .skill-icon {
-    --size: clamp(34px, 9.6vw, 44px);
-  }
+.skillGrid .skill-icon { --size: clamp(31px, 4.5vw, 39px); }
+@media (max-width: 685px) {
+  .skillDialog .skillGrid { grid-template-columns: 1fr; }
+  .skillGrid .skillSet > span { font-size: clamp(11px,3.3vw,14px); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .skillDialog[open] {
@@ -920,8 +922,8 @@ html:has(.skillDialog[open]) {
   .skillDialog[open]::backdrop {
     animation: dim 260ms both;
   }
-  .skillDialog[open] .skillSet > span {
-    animation: skills-item 340ms cubic-bezier(.21,.74,.24,1) calc(75ms + var(--order) * 28ms) backwards;
+  .skillDialog[open] .skillCategory {
+    animation: skills-item 340ms cubic-bezier(.21,.74,.24,1) calc(75ms + var(--order) * 55ms) backwards;
   }
   .skillDialog[open][data-closing] {
     animation: skills-out 185ms ease-in both;

@@ -63,13 +63,13 @@ for (const card of flow.querySelectorAll<HTMLElement>('.feature,.reflect,.glass'
       sheet.style.setProperty('--tx', (v - 0.5) * -13 + 'deg');
       sheet.style.setProperty('--ty', (u - 0.66) * 21 + 'deg');
       sheet.style.setProperty('--tz', 1 + (u - 0.5) * 4 + 'deg');
-    } else if (card.matches('.icCard')) {
+    } else if (card.matches('.icCard,.awardCard')) {
       card.style.setProperty('--turnX', (0.5 - v) * 9 + 'deg');
       card.style.setProperty('--turnY', (u - 0.5) * 9 + 'deg');
     }
   }
   card.onpointermove = reflect;
-  if (card.matches('.project')) {
+  if (card.matches('.project,.awardCard')) {
     // Biarkan tautan menerima ketukan dan browser menangani gulir sentuh.
     let release: number | undefined;
     card.addEventListener('pointerdown', (e) => {
@@ -90,51 +90,53 @@ for (const card of flow.querySelectorAll<HTMLElement>('.feature,.reflect,.glass'
     for (const prop of ['--tx', '--ty', '--tz']) sheet?.style.removeProperty(prop);
   };
 }
-const book = document.querySelector<HTMLDetailsElement>('.chapterBook')!;
-const summary = book.querySelector('summary')!;
-const body = book.querySelector<HTMLElement>('.bookBody')!;
-let fold: Animation | undefined;
-let fade: Animation | undefined;
+const book = document.querySelector<HTMLDetailsElement>('.chapterBook');
+if (book) {
+  const summary = book.querySelector('summary')!;
+  const body = book.querySelector<HTMLElement>('.bookBody')!;
+  let fold: Animation | undefined;
+  let fade: Animation | undefined;
 
-// Pertahankan perilaku asli <details> untuk keyboard, tanpa JS, dan gerak terbatas.
-summary.addEventListener('click', (event) => {
-  if (reduce.matches || !book.animate || event.defaultPrevented) return;
-  event.preventDefault();
-  const opening = !book.open || book.classList.contains('collapsing');
-  // Ambil tinggi yang terlihat sebelum membalik animasi saat diklik berulang.
-  const start = book.getBoundingClientRect().height;
-  const opacity = book.open ? getComputedStyle(body).opacity : '0';
-  fold?.cancel();
-  fade?.cancel();
-  book.setAttribute('data-resizing', '');
-  book.open = true;
-  book.classList.toggle('collapsing', !opening);
-  const full = book.getBoundingClientRect().height;
-  const end = opening ? full : full - body.getBoundingClientRect().height;
-  const options: KeyframeAnimationOptions = {
-    fill: 'both',
-    duration: opening ? 320 : 250,
-    easing: 'cubic-bezier(.26,.71,.32,1)',
-  };
-  fold = book.animate([{ height: start + 'px' }, { height: end + 'px' }], options);
-  fade = body.animate([{ opacity }, { opacity: opening ? 1 : 0 }], options);
-  fold.onfinish = (event) => {
-    if (event.target !== fold) return;
-    book.open = opening;
-    book.classList.remove('collapsing');
-    // Biarkan tata letak akhir tercetak dulu sebelum peramban memilih jangkar gulir.
-    requestAnimationFrame(() => {
-      if (!fold) book.removeAttribute('data-resizing');
-    });
+  // Pertahankan perilaku asli <details> untuk keyboard, tanpa JS, dan gerak terbatas.
+  summary.addEventListener('click', (event) => {
+    if (reduce.matches || !book.animate || event.defaultPrevented) return;
+    event.preventDefault();
+    const opening = !book.open || book.classList.contains('collapsing');
+    // Ambil tinggi yang terlihat sebelum membalik animasi saat diklik berulang.
+    const start = book.getBoundingClientRect().height;
+    const opacity = book.open ? getComputedStyle(body).opacity : '0';
     fold?.cancel();
     fade?.cancel();
-    fold = fade = undefined;
-  };
-});
-reduce.addEventListener('change', () => {
-  if (reduce.matches) {
-    fold?.finish();
-    fade?.finish();
-  }
-});
+    book.setAttribute('data-resizing', '');
+    book.open = true;
+    book.classList.toggle('collapsing', !opening);
+    const full = book.getBoundingClientRect().height;
+    const end = opening ? full : full - body.getBoundingClientRect().height;
+    const options: KeyframeAnimationOptions = {
+      fill: 'both',
+      duration: opening ? 320 : 250,
+      easing: 'cubic-bezier(.26,.71,.32,1)',
+    };
+    fold = book.animate([{ height: start + 'px' }, { height: end + 'px' }], options);
+    fade = body.animate([{ opacity }, { opacity: opening ? 1 : 0 }], options);
+    fold.onfinish = (event) => {
+      if (event.target !== fold) return;
+      book.open = opening;
+      book.classList.remove('collapsing');
+      // Biarkan tata letak akhir tercetak dulu sebelum peramban memilih jangkar gulir.
+      requestAnimationFrame(() => {
+        if (!fold) book.removeAttribute('data-resizing');
+      });
+      fold?.cancel();
+      fade?.cancel();
+      fold = fade = undefined;
+    };
+  });
+  reduce.addEventListener('change', () => {
+    if (reduce.matches) {
+      fold?.finish();
+      fade?.finish();
+    }
+  });
+}
 export {};

@@ -34,7 +34,7 @@ function setZoom(on: boolean) {
 }
 function resize() {
   const ratio = pic.naturalWidth / Math.max(1, pic.naturalHeight) || 1.414;
-  const landscapeLimit = source.closest('#kursus-pelatihan') ? 680 : 850;
+  const landscapeLimit = source.closest('#kursus-pelatihan,[data-category=kursus]') ? 680 : 850;
   const w = Math.min(
     innerWidth * 0.91,
     ratio < 1 ? 510 : landscapeLimit,
@@ -129,7 +129,7 @@ function open(e: MouseEvent) {
   scrollY = window.scrollY;
   const group = a.dataset.group;
   const links = group
-    ? Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-group="ic2ie"]'))
+    ? Array.from(document.querySelectorAll<HTMLAnchorElement>(`a[data-group="${CSS.escape(group)}"]`))
     : [a];
   items = links.map((link) => ({ url: link.href, title: link.dataset.proofTitle! }));
   if (a.dataset.secondary)

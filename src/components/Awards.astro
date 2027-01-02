@@ -1,0 +1,107 @@
+---
+import prizes from '../data/achievements.json';
+import competencies from '../data/competencies.json';
+import courses from '../data/courses.json';
+import conference from '../data/ic2ie.json';
+import CourseSummary from './CourseSummary.astro';
+import Icon from './Icon.astro';
+import {dateLabel} from '../lib/date-label';
+import '../styles/awards.css';
+const { standalone = false } = Astro.props;
+const groups = [
+  ['sorotan','Sorotan'],['prestasi','Prestasi'],['konferensi','IC2IE'],
+  ['sertifikasi','Kompetensi'],['kursus','Kursus'],['hak-cipta','Hak cipta']
+];
+interface Piece {
+  id:string; category:string; title:string; issuer:string; date:string; image:string;
+  link:string; photo?:boolean; caption?:string; secondary?:string; verification?:string;
+}
+const recognition: Piece[] = prizes.map(item=>{
+  const ip = item.id==='hak-cipta-silar';
+  return {
+    id:item.id,category:ip?'hak-cipta':'prestasi',title:item.title,issuer:ip?'DJKI':item.provider,
+    date:item.date,image:item.image,link:ip ? item.certificate!.document : item.image,photo:!ip,
+    caption:item.description,secondary:ip?undefined:item.certificate?.document,verification:item.verification
+  };
+});
+function documents(list:typeof courses,category:string):Piece[] {
+  return list.map(c=>({
+    id:category==='sertifikasi'?'mtcna':c.id,category,
+    title:category==='sertifikasi'?'MTCNA':c.title, issuer:c.provider.replace(/ 2026$/,''),
+    date:c.date,image:c.certificate.thumbnail,link:c.certificate.document,
+    caption:category==='sertifikasi'?c.title:undefined
+  }));
+}
+const ic=documents(conference,'konferensi');
+const [mt]=documents(competencies,'sertifikasi');
+const archive=documents(courses,'kursus');
+const highlights=[...recognition.slice(0,3),mt,...ic,...recognition.slice(3)];
+const works=[...highlights,...archive];
+const wall=[
+  [archive[14],archive[4],ic[1],archive[17],archive[2]],
+  [ic[0],archive[2],mt,archive[26],ic[2]],
+  [archive[27],archive[18],archive[0],ic[0],archive[5]],
+];
+const Heading=standalone?'h1':'h2';
+---
+<section id="awards" class:list={['hall',{direct:standalone}]} aria-labelledby="judul-awards" data-reveal-group>
+  <div class="hallEntry">
+    <div class="galleryWall" aria-hidden="true">
+      <div class="wallAngle">
+        {wall.map(row=><div class="wallRow">
+          {row.map(tile=><img loading="lazy" decoding="async" src={tile.image} draggable="false" alt="" />)}
+        </div>)}
+      </div>
+    </div>
+    <div class="hallCopy" data-scroll-reveal="item">
+      <div class="hallLabel"><span aria-hidden="true">✦</span> Awards</div>
+      <Heading id="judul-awards">Prestasi <em>&amp; sertifikasi</em></Heading>
+      <p>Penghargaan, karya yang tercatat, dan sertifikat dari perjalanan belajar saya.</p>
+      <a class="glass explore" href="#koleksi">Jelajahi koleksi <Icon name="down" /></a>
+    </div>
+  </div>
+  <div class="collection" id="koleksi">
+    <div class="hallControls">
+      <nav class="hallFilters" aria-label="Kategori koleksi" hidden>
+        {groups.map(([id,label])=>
+          <button type="button" id={id} data-filter={id} aria-pressed={id==='sorotan'} aria-controls="daftar-koleksi">
+            {label}{id==='kursus'&&<small>{archive.length}</small>}
+          </button>)}
+      </nav>
+      <label class="hallSearch" hidden>
+        <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/>
+        </svg>
+        <input type="search" aria-label="Cari dalam seluruh koleksi" placeholder="Cari di semua kategori" autocomplete="off"/>
+      </label>
+    </div>
+    <p class="hallResult" role="status"></p>
+    <div class="hallBody">
+      <div id="daftar-koleksi" class="awardGrid">
+        {works.map((item)=>
+          <a class:list={['awardCard','reflect',{photoProof:item.photo}]} id={item.id==='mtcna'?'mtcna':undefined} aria-label={`Buka ${item.title} · ${item.issuer}`}
+            data-category={item.category} data-open-document href={item.link} aria-haspopup="dialog"
+            data-proof-title={item.title} data-verification={item.verification} data-secondary={item.secondary}
+            data-group={item.category==='konferensi'?'ic-awards':item.category==='kursus'?'pelatihan':undefined}
+            data-description={item.caption} data-scroll-reveal="item">
+            <span class="galleryMat">
+              <img src={item.image} loading={standalone && item.photo ? "eager" : "lazy"} alt="" draggable="false" decoding="async"/>
+              <span class="awardExpand"><Icon name="expand"/></span>
+            </span>
+            <span class="awardCaption">
+              <small>{item.issuer} · <time datetime={item.date}>{dateLabel(item.date)}</time></small>
+              <b>{item.title}</b>
+              {item.caption && <span class="pieceDetail">{item.caption}</span>}
+              <span class="piecePrompt">Buka bukti <Icon name="expand" /></span>
+            </span>
+            <span class="cardGlint" aria-hidden="true"></span>
+          </a>
+        )}
+      </div>
+      <CourseSummary />
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/awards';
+</script>

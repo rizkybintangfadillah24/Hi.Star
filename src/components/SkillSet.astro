@@ -21,14 +21,30 @@ const skills = [
   { id: 'css', label: 'CSS' },
   { id: 'javascript', label: 'JavaScript' },
 ];
+// Satu katalog mempertahankan urutan logo di pita dan kategori di dialog.
+const sections = [
+  { title: 'Frontend', ids: ['html','css','javascript','vue'] },
+  { title: 'Backend & basis data', ids: ['python','django','postgresql'] },
+  { title: 'Jaringan komputer', ids: ['mikrotik','cisco'] },
+  { title: 'Cloud & infrastruktur', ids: ['aws','docker'] },
+  { title: 'Kontrol versi', ids: ['git','github'] },
+  { title: 'Otomasi', ids: ['n8n'] },
+];
+const groups = grid
+  ? sections.map(({title,ids}) => ({title, list: ids.map(id=>skills.find(skill=>skill.id===id)!)}))
+  : [{title:'', list:skills}];
 ---
-<div class="skillSet" role="list" aria-hidden={duplicate || undefined}>
-  {skills.map((skill, index) => (
-    <span class={skill.id} role="listitem" style={grid ? `--order: ${index}` : undefined}>
-      <i class="skill-icon" aria-hidden="true">
-        <img src={`/keahlian/${skill.id}.svg`} alt="" decoding="async" />
-      </i>
-      {skill.label}
-    </span>
-  ))}
-</div>
+{groups.map(({title,list}, order) => (
+  <div class={grid ? 'skillCategory' : 'skillSet'} role={grid ? 'group' : 'list'}
+    style={grid ? `--order:${order}` : undefined} aria-label={title || undefined} aria-hidden={duplicate || undefined}>
+    {grid && <h3>{title}</h3>}
+    <div class={grid ? 'skillSet' : 'skillItems'} role={grid ? 'list' : 'presentation'}>
+      {list.map(skill => (
+        <span class={skill.id} role="listitem">
+          <i class="skill-icon" aria-hidden="true"><img src={`/keahlian/${skill.id}.svg`} alt="" decoding="async" /></i>
+          {skill.label}
+        </span>
+      ))}
+    </div>
+  </div>
+))}

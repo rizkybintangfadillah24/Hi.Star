@@ -332,7 +332,7 @@ body:has(dialog[open]) .nav-dock {
 .top :is(a, summary):hover,
 .top [aria-current],
 .nav-more[open] summary,
-.nav-more:has([aria-current]) summary,
+.nav-more:has(a:not(.nav-small)[aria-current]) summary,
 .orbit-frame .social a:is(:hover, :focus-visible) {
   color: #e2c28a;
 }

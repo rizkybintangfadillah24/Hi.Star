@@ -1,17 +1,19 @@
 ---
 import Icon from './Icon.astro';
 
+const { standalone=false }=Astro.props;
+const home=standalone ? '/' : '';
 const links = [
-  { href: '#proyek', label: 'Proyek' },
-  { href: '#keahlian', label: 'Keahlian' },
-  { href: '#riset', label: 'Riset' },
-  { href: '#praktik', label: 'Praktik' },
-  { href: '#rekam-jejak', label: 'Rekam Jejak' },
+  { href: home+'#tentang', label: 'Tentang' },
+  { href: home+'#proyek', label: 'Proyek' },
+  { href: home+'#riset', label: 'Riset' },
+  { href: home+'#rekam-jejak', label: 'Rekam Jejak' },
+  { href: '/awards/', label: 'Awards' },
 ];
 const more = [
-  { href: '#sertifikasi', label: 'Sertifikasi Kompetensi' },
-  { href: '#kursus-pelatihan', label: 'Kursus dan Pelatihan' },
-  { href: '#prestasi', label: 'Prestasi dan Hak Cipta' },
+  { href: home+'#keahlian', label: 'Keahlian teknis' },
+  { href: home+'#github', label: 'Aktivitas GitHub' },
+  { href: home+'#praktik', label: 'Praktik kuliah' },
   { href: '#kontak', label: 'Kontak' },
 ];
 const cvName = 'CV_Rizky_Bintang_Fadillah.pdf';
@@ -23,9 +25,9 @@ const files = import.meta.glob<string>('../assets/cv/CV_Rizky_Bintang_Fadillah.p
 const cv = files[`../assets/cv/${cvName}`];
 ---
 
-<div class="nav-dock">
+<div class:list={["nav-dock",{standalone}]}>
   <header class="top">
-    <a class="mark" href="#sampul" aria-label="Kembali ke sampul">RBF<span aria-hidden="true">✦</span></a>
+    <a class="mark" href={home+"#sampul"} aria-label="Kembali ke sampul">RBF<span aria-hidden="true">✦</span></a>
     <nav class="links" aria-label="Navigasi utama">
       <span class="glass nav-surface" aria-hidden="true"></span>
       {links.map(({ href, label }) => <a href={href}>{label}</a>)}
