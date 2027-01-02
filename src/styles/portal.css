@@ -50,6 +50,18 @@
 .gateArt.gl .gateFallback {
   visibility: hidden;
 }
+.gateFallback:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--glint-x, 31%) var(--glint-y, 50%),
+    #fff9e2b8,
+    #ffb44633 5%,
+    transparent 13%
+  );
+  mix-blend-mode: screen;
+}
 .gateFallback:after {
   content: "";
   position: absolute;
@@ -91,6 +103,9 @@
   text-shadow:
     0 2px 18px #02030a,
     0 3px 9px #050710;
+}
+.gateStage.past .gateHint {
+  visibility: hidden;
 }
 .gateCopy h2 {
   font: clamp(27px, min(4.25vw, 5.7svh), 54px)/1.09 var(--bold);
@@ -161,6 +176,9 @@ html.in-flight {
   .gateCopy {
     margin-bottom: max(11svh, 30px);
   }
+  .gateStage.past .gateHint {
+    visibility: hidden;
+  }
   .gateCopy h2 {
     font-size: clamp(23px, 7.1vw, 37px);
   }
@@ -171,6 +189,9 @@ html.in-flight {
 @media (max-height: 500px) {
   .gateCopy {
     margin-bottom: 3svh;
+  }
+  .gateStage.past .gateHint {
+    visibility: hidden;
   }
   .gateCopy h2 {
     font-size: 23px;

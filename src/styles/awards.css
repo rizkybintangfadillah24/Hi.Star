@@ -437,3 +437,16 @@ html:has(.collection.changing) {
     font-size: 13px;
   }
 }
+
+/* Tiga bukti pada dua kolom, kartu penutup tetap di tengah. */
+@container portfolio (360px < width <= 800px) {
+  .awardGrid.trio {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .awardGrid.trio .awardCard {
+    grid-column: span 2;
+  }
+  .awardGrid.trio .awardCard:nth-child(3 of .awardCard:not([hidden])) {
+    grid-column: 2/4;
+  }
+}

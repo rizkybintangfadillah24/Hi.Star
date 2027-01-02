@@ -53,6 +53,8 @@ void main(){
 
   // Proyeksi bintang dengan pelensaan radial. Siluet inti tetap lingkaran.
   vec2 sky=uv*(1.-.92/(d*d))*zoom*.83+pointer*.059;
+  vec2 delta=(centered-.5*resolution*pointer)/resolution.y;
+  sky-=.76*delta*exp(-dot(delta,delta)*54.);
   float cloud=dust(sky*.85+34.);
   float band=exp(-abs(sky.y-.37*sky.x+1.35*cloud)*1.15);
   vec3 col=vec3(.009,.017,.039)+vec3(.046,.092,.19)*cloud*cloud*(.38+band);

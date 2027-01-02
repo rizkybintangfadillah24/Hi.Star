@@ -84,6 +84,7 @@ const labels = days.filter(({date,week},i)=>
   // Mulai dari kolom yang sedang terlihat, termasuk sisi kanan di ponsel.
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   if ('IntersectionObserver' in window && !motion.matches) {
+    chart.classList.add('waiting');
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.intersectionRatio < 0.68) return;
       observer.disconnect();
@@ -94,7 +95,7 @@ const labels = days.filter(({date,week},i)=>
         return Math.max(0, Math.min(1, (box.left - start) / width));
       });
       days.forEach((day, i) => day.style.setProperty('--delay', Math.round(180 + order[i] * 1750 + (i % 7) * 22) + 'ms'));
-      chart.classList.add('arrived');
+      chart.classList.replace('waiting','arrived');
     }, { threshold: [0.68], rootMargin: '0px 0px -' + Math.round(innerHeight * 0.12) + 'px 0px' });
     observer.observe(clip);
   }

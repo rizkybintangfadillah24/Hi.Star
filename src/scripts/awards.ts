@@ -74,6 +74,7 @@ function filter(key: string, animate = true) {
     count++;
   }
   grid.classList.toggle("single", count === 1);
+  grid.classList.toggle("trio", count === 3);
   result.textContent = query
     ? count
       ? count + " hasil dalam seluruh koleksi"

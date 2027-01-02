@@ -214,6 +214,10 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .gitChart.waiting button {
+    opacity: 0.24;
+    transform: translateY(5px) scale(0.7);
+  }
   .gitChart.arrived button {
     animation: activate-day 0.78s cubic-bezier(0.22, 0.68, 0.25, 1) var(--delay)
       backwards;

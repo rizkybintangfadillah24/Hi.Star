@@ -70,6 +70,12 @@ function render(now: number) {
       "--shine",
       50 - 33 * x + 16 * Math.sin(0.86 * clock) + "%",
     );
+    const bearing = clock * 0.39 + 2.05 * x - 0.98 * y;
+    art.style.setProperty(
+      "--glint-x",
+      50 + Math.cos(bearing) * Math.min(height / width, 1.15) * 19.3 + "%",
+    );
+    art.style.setProperty("--glint-y", 50 + Math.sin(bearing) * 19.3 + "%");
     art.style.setProperty("--roll", x * -3 + y * 1.5 + t * t * 24 + "deg");
     art.style.setProperty(
       "--zoom",
@@ -116,6 +122,7 @@ function position() {
   if (flying) return;
   const b = gate.getBoundingClientRect();
   progress = clamp(-b.top / Math.max(1, b.height - height));
+  stage.classList.toggle("past", b.bottom < height * 0.84);
   const label =
     reduce.matches || b.bottom < height * 0.89
       ? "Buka Awards"
