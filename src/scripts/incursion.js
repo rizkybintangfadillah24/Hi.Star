@@ -21,8 +21,7 @@
     reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let globe = $('.planets');
   const introRoot = document.documentElement;
-  const shouldPlay = () =>
-    introRoot.classList.contains('incursion') && !location.hash && !reduced.matches;
+  const shouldPlay = () => introRoot.classList.contains('incursion') && !location.hash && !reduced.matches;
   const sessionKey = 'histar-incursion-seen';
   const TAU = Math.PI * 2,
     imp = 2.65,
@@ -94,10 +93,12 @@
     const radius = (side < 0 ? 0.788 : 0.718) * (small ? 1.07 : 1) * S;
     return { radius, side, cx: CX + side * radius * A, cy: CY + side * radius * B };
   }
+  // Kompensasi jarak pusat menjaga tepi planet tetap bertemu tepat saat imp.
+  const tide = () => 0.064 * smooth(1.18, imp, t) * off(imp, peel, t);
   function travel(k) {
     const p = clamp(t / imp),
       rem = 1 - (0.28 * p + 0.72 * p * p * p);
-    const pull = (small ? 0.54 : 0.515) * rem - 0.026 * smooth(imp, imp + 0.24, t);
+    const pull = (small ? 0.54 : 0.515) * rem + (k.radius / S) * tide() - 0.026 * smooth(imp, imp + 0.24, t);
     const arc = rem * (0.045 + wind * 0.17);
     return { x: k.cx + k.side * S * (pull * A - arc * B), y: k.cy + k.side * S * (pull * B + arc * A) };
   }
@@ -117,10 +118,16 @@
     const j = Math.floor((y - Math.floor(y)) * 336);
     return heights[i + 672 * j];
   }
+  // Perlahan saat tumbukan pertama. Sesudah itu permukaan meluruh lebih cepat.
+  function front(age) {
+    return age <= 0 ? age : age * (0.58 + 0.42 * age);
+  }
+  const releaseTime = (depth) => (2 * depth) / (0.58 + Math.sqrt(0.58 * 0.58 + 1.68 * depth));
   function erosion(u, v, side) {
     const path = clamp(0.49 * (1 - u) + 0.28 * v * v);
-    const x = 0.5 + 0.39 * u, y = 0.5 + 0.4 * v * side;
-    const relief = (sample(x, y) - 0.5) * 0.118 + (sample(3.2*x, 3.2*y) - 0.5) * 0.055;
+    const x = 0.5 + 0.39 * u,
+      y = 0.5 + 0.4 * v * side;
+    const relief = (sample(x, y) - 0.5) * 0.118 + (sample(3.2 * x, 3.2 * y) - 0.5) * 0.055;
     return path + relief * smooth(0.005, 0.13, path);
   }
 
@@ -140,6 +147,9 @@ vec4 planet(vec2 p,vec2 q,float side){
  float d0=length(q);
  if(d0>1.26) return vec4(0.);
  vec2 f=-side*axis;
+ float tide=.064*smoothstep(1.18,2.65,clock)*(1.-smoothstep(2.65,2.915,clock));
+ vec2 major=dot(q,f)*f;
+ q=major/(1.+tide)+(q-major)*(1.+tide*.68);
  vec2 n=vec2(dot(q,f),dot(q,vec2(-f.y,f.x)));
  float wave=clock-2.695;
  if(wave>0.&&wave<.91){
@@ -174,18 +184,24 @@ vec4 planet(vec2 p,vec2 q,float side){
  col+=sun*vec3(.06,.11,.19)*(1.-z);
  float air=(.05+ray)*(.39*exp(-abs(edge)*60.)+.67*exp(-abs(edge)*222.)+.126*exp(-abs(edge)*15.));
  float haze=(.26*glint+.1*ray)*exp(-abs(edge)*12.);
- float lum=air+haze;
+ float scatter=(.043+.16*ray)*exp(-abs(edge)*23.)*(.72+land*.64);
+ float lum=air+haze+scatter;
+ col+=rim*(1.-z)*(.04+.19*ray)*sun;
  float alpha=cover+(1.-cover)*sat(lum*1.31);
  col=col*cover+rim*lum+vec3(1.,.92,.76)*glint*lum*.9;
  float touch=smoothstep(2.65,2.72,clock)*(1.-smoothstep(2.69,3.18,clock));
  col+=vec3(1.,.62,.21)*touch*exp(-abs(edge)*9.-n.y*n.y*25.)*(.26+.35*land+.38*lum);
+ float reflected=smoothstep(2.65,2.72,clock)*(1.-smoothstep(2.74,3.56,clock));
+ col+=vec3(1.,.53,.27)*reflected*pow(sat(n.x+.22*z),6.)*cover*(.15+.52*land);
  if(age>=0.){
    float path=sat(.49*(1.-n.x)+.28*n.y*n.y);
    vec2 coord=.5+vec2(.39*n.x,.4*n.y*side);
    float reliefMap=(ht(coord)-.5)*.118+(ht(coord*3.2)-.5)*.055;
    float rough=(reliefMap+(land-.5)*.035+(grain-.5)*.038)*smoothstep(.005,.13,path);
    float until=path+rough-age;
-   float solid=smoothstep(-.021,.014,until);
+   float solid=smoothstep(-.024,.018,until);
+   float embers=exp(-abs(until)*64.)*pow(sat(b+.27*grain),3.)*smoothstep(.0,.07,age);
+   col+=vec3(1.,.75,.41)*embers*1.45;
    float molten=exp(-abs(until)*47.)*smoothstep(.0,.07,age)*(.4+.6*c+grain*.42);
    float sparkle=pow(grain,5.)*exp(-abs(until)*21.);
    col+=cover*smoothstep(.0,.03,age)*(vec3(1.,.58,.18)*(molten+.8*sparkle)+vec3(.3,.6,1.)*sparkle*.73);
@@ -251,8 +267,7 @@ void main(){
     g.bindTexture(g.TEXTURE_2D, g.createTexture());
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
-    for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T])
-      g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE);
+    for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE);
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, terrain);
     const un = {};
     for (const k of 'size scale axis c1 c2 clock age steer boost mobile'.split(' '))
@@ -331,9 +346,7 @@ void main(){
             dist = Math.abs(r - 1);
           const rim =
             (0.043 + ray) *
-              (0.37 * Math.exp(-dist * 62) +
-                0.65 * Math.exp(-dist * 210) +
-                0.17 * Math.exp(-dist * 16)) +
+              (0.37 * Math.exp(-dist * 62) + 0.65 * Math.exp(-dist * 210) + 0.22 * Math.exp(-dist * 16)) +
             0.27 * Math.exp(-sq((u - Math.cos(k)) / 0.16) - sq((v - Math.sin(k)) / 0.19));
           if (r > 1 && rim < 0.002) continue;
           const i = count++;
@@ -345,7 +358,7 @@ void main(){
           mat[i] = r <= 1 ? sun : 0;
           light[i] = rim * off(1.1, 1.225, r);
           edge[i] = r <= 1 ? 1 : 0;
-          heat[i] = Math.exp(-dist * 12 - v * v * 27);
+          heat[i] = Math.exp(-dist * 12 - v * v * 27) + 0.61 * clamp(u + 0.22 * z) ** 6;
           alpha[i] = r <= 1 ? 255 : Math.floor(255 * clamp(light[i] * 1.35));
         }
       start[n] = count;
@@ -362,10 +375,11 @@ void main(){
           dx = pt.x - sz / 2,
           dy = pt.y - sz / 2,
           ratio = n / sz;
-        const top = clamp(Math.floor(-dy * ratio) - 2, 0, n),
-          bot = clamp(Math.ceil((H - dy) * ratio) + 2, 0, n);
-        const lo = clamp(Math.floor(-dx * ratio) - 2, 0, n),
-          hi = clamp(Math.ceil((W - dx) * ratio) + 2, 0, n);
+        const pad = 2 + Math.ceil(n * tide()),
+          top = clamp(Math.floor(-dy * ratio) - pad, 0, n),
+          bot = clamp(Math.ceil((H - dy) * ratio) + pad, 0, n);
+        const lo = clamp(Math.floor(-dx * ratio) - pad, 0, n),
+          hi = clamp(Math.ceil((W - dx) * ratio) + pad, 0, n);
         for (let line = top; line < bot; line++) {
           const a0 = start[line],
             b0 = start[line + 1];
@@ -401,7 +415,18 @@ void main(){
           }
         }
         p.putImageData(img, 0, 0, lo, top, hi - lo, bot - top);
+        const stretch = tide();
+        o.save();
+        if (stretch > 0) {
+          const theta = Math.atan2(B, A);
+          o.translate(pt.x, pt.y);
+          o.rotate(theta);
+          o.scale(1 + stretch, 1 / (1 + 0.68 * stretch));
+          o.rotate(-theta);
+          o.translate(-pt.x, -pt.y);
+        }
         o.drawImage(c, dx, dy, sz, sz);
+        o.restore();
       };
     }
     return {
@@ -484,26 +509,10 @@ void main(){
           y = rand() * H,
           s = rand() ** 4,
           bright = rand();
-        star(
-          g,
-          x,
-          y,
-          0.25 + s * 0.57,
-          rand() < 0.18 ? warm : cold,
-          0.11 + bright * (0.22 + s * 0.3),
-          false,
-        );
+        star(g, x, y, 0.25 + s * 0.57, rand() < 0.18 ? warm : cold, 0.11 + bright * (0.22 + s * 0.3), false);
       }
       for (let i = 0; i < 11; i++)
-        star(
-          g,
-          rand() * W,
-          rand() * H,
-          1.3 + rand() * 1.7,
-          i % 3 ? cold : warm,
-          0.28 + rand() * 0.33,
-          true,
-        );
+        star(g, rand() * W, rand() * H, 1.3 + rand() * 1.7, i % 3 ? cold : warm, 0.28 + rand() * 0.33, true);
       far = [];
       for (let j = 0; j < 64; j++) far.push({ x: rand() * W, y: rand() * H, z: rand(), a: rand() * TAU });
     }
@@ -614,8 +623,7 @@ void main(){
       y = q.cy - side * S * 0.026 * B - q.radius * side * (B * u + A * v);
       if (!visible || (x > 1 && x < W - 1 && y > 1 && y < H - 1)) break;
     }
-    const at =
-      peel + life * clamp(erosion(u, v, side) + (random() - 0.5) * 0.018, 0.001, 0.98);
+    const at = peel + life * releaseTime(clamp(erosion(u, v, side) + (random() - 0.5) * 0.018, 0.001, 0.98));
     return { x, y, at, u, v, side };
   }
   function buildParticles() {
@@ -624,10 +632,7 @@ void main(){
     targets = [];
     grains = [];
     sparks = [];
-    const stream = [
-      ...dots,
-      ...stars.map((s, i) => ({ x: s.x, y: s.y, kind: 2, progress: rnd(), ref: i })),
-    ];
+    const stream = [...dots, ...stars.map((s, i) => ({ x: s.x, y: s.y, kind: 2, progress: rnd(), ref: i }))];
     stream.forEach((z) => {
       const e = releasePoint(rnd, true, rnd() < 0.21);
       const dx = (e.x - CX) / S,
@@ -659,7 +664,8 @@ void main(){
         star: z.kind === 2,
       });
     });
-    for (let i = 0; i < (small ? 3350 : 5800); i++) {
+    const budget = Math.min(1, (small ? 440 : 740) / S) * (renderBodies?.node ? 0.76 : 1);
+    for (let i = 0; i < (small ? 3350 : 5800) * Math.max(0.63, budget); i++) {
       const e = releasePoint(rnd, true, false),
         s = rnd(),
         d = rnd(),
@@ -672,6 +678,9 @@ void main(){
         ...e,
         vx,
         vy,
+        shard: i % 24 === 0,
+        z: d,
+        spin: s * 8 + d * 3,
         r: (small ? 0.86 : 1) * (0.42 + s * s * 1.45),
         duration: 0.47 + d * 0.66,
         drift: (rnd() - 0.5) * 0.2,
@@ -824,7 +833,31 @@ void main(){
         ctx.globalAlpha = clamp((u + 0.055) * 20) * (0.4 + 0.58 * s.shine) * off(0.12, 0.995, u);
         const clr = s.shine < 0.27 ? '#93bffa' : s.shine < 0.74 ? '#ffaf58' : '#ffe6b0';
         if (clr !== prev) ctx.fillStyle = prev = clr;
-        if (s.shine > 0.925 && s.r > 0.95) {
+        if (s.shard) {
+          // Pecahan di depan memutar dua sisi dan mendingin menjadi debu.
+          const heading = s.spin + v * (s.side * 6.5 + s.drift * 13);
+          const length = (small ? 4.3 : 6.8) * (1 + s.z * 1.1) * off(0.14, 0.94, v);
+          const w = length * (0.11 + 0.34 * Math.abs(Math.cos(heading * 1.37)));
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(heading);
+          ctx.fillStyle = s.side < 0 ? '#a5d1fc' : '#f8b564';
+          ctx.beginPath();
+          ctx.moveTo(-length * 0.72, 0);
+          ctx.lineTo(-length * 0.15, -w);
+          ctx.lineTo(length * 0.68, w * 0.08);
+          ctx.lineTo(length * 0.13, w * 0.85);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha *= 0.28 + 0.6 * Math.abs(Math.sin(heading));
+          ctx.fillStyle = '#fff5d6';
+          ctx.beginPath();
+          ctx.moveTo(-length * 0.72, 0);
+          ctx.lineTo(-length * 0.15, -w);
+          ctx.lineTo(length * 0.68, w * 0.08);
+          ctx.fill();
+          ctx.restore();
+        } else if (s.shine > 0.925 && s.r > 0.95) {
           ctx.strokeStyle = clr;
           ctx.lineWidth = r * 0.89;
           ctx.beginPath();
@@ -853,7 +886,7 @@ void main(){
             : off(4.78 + s.kind * 0.21 + s.progress * 0.18, 5.13 + s.kind * 0.19 + s.progress * 0.1, t);
         if (strength < 0.004) continue;
         const op = clamp((t - s.at) * 15) * strength;
-        const size = s.sz * (0.96 + spark * 0.39) * s.depth;
+        const size = s.sz * (0.96 + spark * 0.39) * s.depth * (1 + 0.57 * Math.sin(u * Math.PI) * s.shade);
         const tone = u < 0.36 ? (s.shade > 0.2 ? '#ffcb88' : cold) : s.ink;
         if (u < 0.98 && s.shade < 0.67) {
           ctx.strokeStyle = tone;
@@ -868,8 +901,7 @@ void main(){
         ctx.globalAlpha = op * (0.6 + 0.4 * s.shade);
         const d = size * (1.46 + 0.25 * z);
         ctx.fillRect(x - d / 2, y - d / 2, d, d);
-        if (s.shade > 0.927 && u < 0.98)
-          haze(ctx, x, y, size * 5.7, tone, 0.46 * op * off(0.87, 0.98, u));
+        if (s.shade > 0.927 && u < 0.98) haze(ctx, x, y, size * 5.7, tone, 0.46 * op * off(0.87, 0.98, u));
       }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
@@ -883,13 +915,20 @@ void main(){
       sky.globalAlpha = intro * (0.5 + 0.5 * smooth(0, 0.55, t));
       sky.drawImage(skyMap, 0, 0, W, H);
       sky.globalAlpha = 1;
+      const travel = clamp((t - imp - 0.045) / 0.91);
+      const wave = S * 0.92 * (1 - (1 - travel) ** 1.64);
       for (const s of far) {
         const x = s.x + 9 * s.z * px * cursor.alpha,
           y = s.y + 8 * s.z * py * cursor.alpha;
+        const d = Math.max(1, Math.hypot(x - CX, y - CY));
+        const echo =
+          travel > 0 && travel < 1
+            ? (S * 0.051 * Math.exp(-sq((d - wave) / (0.053 * S))) * (1 - travel) * (0.4 + s.z)) / d
+            : 0;
         star(
           sky,
-          x,
-          y,
+          x + (x - CX) * echo,
+          y + (y - CY) * echo,
           0.54 + s.z * 0.52,
           s.z > 0.33 ? cold : warm,
           (0.41 + 0.22 * Math.sin(t * 2 + s.a)) * intro,
@@ -950,6 +989,43 @@ void main(){
       }
     }
   }
+  // Titik hilang dari gelombang berubah menjadi pendar di belakang potret.
+  // Koordinat diambil sekali dari CSS agar jalurnya mengikuti pergantian layout.
+  let focusX = 0,
+    focusY = 0;
+  function carryLight() {
+    if (t < 3.42 || t >= 6.24) return;
+    const progress = clamp((t - 3.42) / 2.82);
+    const gather = smooth(0.02, 0.58, progress);
+    const opacity = smooth(0, 0.22, progress) * off(0.7, 1, progress);
+    const angle = small ? -1 : 1;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < (small ? 43 : 76); i++) {
+      const seed = (i * 0.61803399) % 1;
+      const u = smooth(0.08 + seed * 0.18, 0.69 + seed * 0.22, progress);
+      const q = 1 - u;
+      const radius = S * (0.046 + seed * 0.165) * (1 - 0.94 * u);
+      const spin = angle * (i * 2.4 - u * (1.4 + seed * 1.7));
+      const x = CX + (focusX - CX) * u + radius * Math.cos(spin);
+      const y = CY + (focusY - CY) * u + radius * Math.sin(spin) * 0.74 - S * 0.15 * u * q * 4;
+      const size = (0.65 + seed * 1.64) * (0.65 + Math.sin(u * Math.PI) * 0.55);
+      ctx.globalAlpha = opacity * (0.26 + 0.52 * seed);
+      ctx.fillStyle = u > 0.45 ? '#a8d7ff' : '#ffe1a2';
+      ctx.beginPath();
+      ctx.arc(x, y, size, 0, TAU);
+      ctx.fill();
+      if (i % 6 === 0) haze(ctx, x, y, size * 7, cold, 0.26 * opacity);
+    }
+    const m = smooth(0.21, 0.85, progress);
+    const ax = mix(CX, focusX, m),
+      ay = mix(CY, focusY, m) - S * 0.6 * m * (1 - m);
+    haze(ctx, ax, ay, S * (0.15 + 0.19 * gather), warm, 0.13 * opacity * (1 - m));
+    haze(ctx, ax, ay, S * (0.1 + 0.34 * m), cold, 0.35 * opacity * m);
+    haze(ctx, ax, ay, S * 0.09, '#e8f1ff', 0.29 * opacity * m);
+    ctx.restore();
+  }
+
   function reveal() {
     const ink1 = smooth(4.835, 5.137, t),
       ink2 = smooth(5.02, 5.345, t),
@@ -979,7 +1055,7 @@ void main(){
       dock.style.setProperty('--indication', vars['--indication']);
       dock.toggleAttribute('data-ready', t >= 5.75);
     }
-    const arrival = smooth(4.75, 5.78, t) * off(5.98, 6.4, t);
+    const arrival = smooth(5.01, 5.76, t) * off(5.98, 6.4, t);
     light.style.opacity = clamp(arrival * 0.85 + gain * ph);
     light.style.transform =
       'translate(calc(-50% - ' +
@@ -1019,15 +1095,12 @@ void main(){
   function shine(el, automatic = false) {
     if (playing || reduced.matches || !el.animate || shines.has(el)) return;
     if (!window.KeyframeEffect || !('pseudoElement' in KeyframeEffect.prototype)) return;
-    const motion = el.animate(
-      [{ transform: 'translateX(-110%)' }, { transform: 'translateX(110%)' }],
-      {
-        pseudoElement: '::before',
-        duration: el.classList.contains('cv') ? 850 : 950,
-        delay: automatic ? 150 : 0,
-        easing: 'cubic-bezier(.35,0,.32,1)',
-      },
-    );
+    const motion = el.animate([{ transform: 'translateX(-110%)' }, { transform: 'translateX(110%)' }], {
+      pseudoElement: '::before',
+      duration: el.classList.contains('cv') ? 850 : 950,
+      delay: automatic ? 150 : 0,
+      easing: 'cubic-bezier(.35,0,.32,1)',
+    });
     shines.set(el, motion);
     motion.oncancel = motion.onfinish = () => shines.delete(el);
   }
@@ -1050,23 +1123,17 @@ void main(){
     force += ((g.down ? 1 : 0.11 * g.alpha) - force) * lag;
     decorate(dt);
     ctx.clearRect(0, 0, W, H);
-    const age = (t - peel) / life,
+    const age = front((t - peel) / life),
       displayPlanet = age < 1.1;
     const planetCanvas = renderBodies?.node || globe;
     planetCanvas.style.visibility = displayPlanet ? 'visible' : 'hidden';
     if (displayPlanet && renderBodies)
-      renderBodies.draw(
-        travel(basePoint(-1)),
-        travel(basePoint(1)),
-        age,
-        px,
-        py,
-        g.alpha + 0.35 * force,
-      );
+      renderBodies.draw(travel(basePoint(-1)), travel(basePoint(1)), age, px, py, g.alpha + 0.35 * force);
     if (t > imp && t < 5.72) {
       impact();
       flying();
     }
+    if (playing) carryLight();
     reveal();
     lastSize = t;
     const phase =
@@ -1180,7 +1247,9 @@ void main(){
       el.anchorX = b.left - box.left;
       el.sizeX = b.width;
     }
-    D = clamp(devicePixelRatio || 1, 1, 2);
+    focusX = light.offsetLeft;
+    focusY = light.offsetTop;
+    D = Math.min(clamp(devicePixelRatio || 1, 1, 2), Math.sqrt(2400000 / (W * H)));
     gfx(field, W, H);
     gfx(back, W, H);
     createSky();
@@ -1286,7 +1355,8 @@ void main(){
     if (!ready) return;
     const r = stage.getBoundingClientRect();
     const h = skyLayer.getBoundingClientRect().height;
-    if (Math.abs(r.width - W) > 0.15 || Math.abs(r.height - coverHeight) > 0.15 || Math.abs(h - H) > 0.15) layout();
+    if (Math.abs(r.width - W) > 0.15 || Math.abs(r.height - coverHeight) > 0.15 || Math.abs(h - H) > 0.15)
+      layout();
   });
   resize.observe(stage);
   resize.observe(skyLayer);
@@ -1317,7 +1387,7 @@ void main(){
   replay.addEventListener('click', () => {
     if (!ready || playing || reduced.matches) return;
     if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
-    window.scrollTo({top:0,behavior:'instant'});
+    window.scrollTo({ top: 0, behavior: 'instant' });
     leave();
     for (const anim of shines.values()) anim.cancel();
     for (const c of all('.planets')) if (c !== globe) c.remove();
@@ -1330,15 +1400,17 @@ void main(){
     t = previous = lastSize = fin = force = wind = cursor.alpha = cursor.pulse = 0;
     dock.removeAttribute('data-ready');
     dock.style.removeProperty('--indication');
-    for (const key of ['paper','ink1','ink2','profile','greeting','typeon','indication'])
-      stage.style.removeProperty('--'+key);
+    for (const key of ['paper', 'ink1', 'ink2', 'profile', 'greeting', 'typeon', 'indication'])
+      stage.style.removeProperty('--' + key);
     light.style.opacity = tail.style.opacity = '0';
     introRoot.classList.add('incursion');
     skip.hidden = false;
     replay.hidden = true;
-    skip.focus({preventScroll:true});
+    skip.focus({ preventScroll: true });
     init();
   });
-  reduced.addEventListener('change', () => { replay.hidden = reduced.matches || playing; });
+  reduced.addEventListener('change', () => {
+    replay.hidden = reduced.matches || playing;
+  });
   init();
 })();

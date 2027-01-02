@@ -581,15 +581,16 @@ html:has(.collection.changing) {
 }
 .returnFlight .exitArt:before {
   animation: none;
+  rotate: var(--exit-turn, 0deg);
 }
 .returnFlight .exitArt:after {
   opacity: 0.34;
 }
-.returnFlight .pull {
+.returnFlight canvas {
   position: absolute;
-  object-fit: cover;
-  border-radius: 9px;
-  box-shadow: 0 0 28px #ffbe5c66;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .departing .blueWake {
   visibility: visible;

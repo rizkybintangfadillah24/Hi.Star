@@ -1722,3 +1722,18 @@ html:has(.chapterBook[data-resizing], #lessons[data-resizing], #lessons [data-re
     transition: none;
   }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .footProfile.lit .mark span {
+    display:inline-block;
+    animation: footer-spark 1.45s .35s ease-out both;
+  }
+}
+@keyframes footer-spark {
+  0% {opacity:.15;transform:scale(.4) rotate(-60deg)}
+  52% {opacity:1;transform:scale(1.24) rotate(8deg);text-shadow:0 0 16px #f3c472;}
+  to {opacity:1;transform:none}
+}
+.flow .ambient {
+  background:radial-gradient(closest-side, rgb(var(--ambience,117 183 255) / .20), rgb(var(--ambience,117 183 255) / .055) 53%, transparent);
+}

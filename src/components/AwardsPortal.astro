@@ -2,7 +2,7 @@
 import '../styles/portal.css';
 ---
 <section id="awards" class="gate" aria-labelledby="judul-portal">
-  <div class="gateStage">
+  <div class="gateStage" tabindex="-1">
     <div class="gateArt" aria-hidden="true">
       <div class="gateFallback"></div>
       <canvas></canvas>
@@ -12,6 +12,7 @@ import '../styles/portal.css';
       <h2 id="judul-portal"><a href="/awards/">Jelajahi <em>pencapaian saya</em></a></h2>
       <a class="gateHint" href="/awards/" aria-live="polite" tabindex="-1">Buka Awards</a>
     </div>
+    <a class="gateSkip" href="#kontak">Lanjut ke kontak</a>
   </div>
 </section>
 <script>

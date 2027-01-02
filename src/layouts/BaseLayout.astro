@@ -9,6 +9,9 @@ interface Props {
 }
 
 const { title, description, noindex = false } = Astro.props;
+// Domain kustom jika tersedia, kemudian alamat otomatis Cloudflare Pages.
+const origin = import.meta.env.SITE_URL || import.meta.env.CF_PAGES_URL || Astro.site;
+const socialImage = origin ? new URL('/histar-share.png',origin).href : '/histar-share.png';
 ---
 
 <!doctype html>
@@ -18,6 +21,18 @@ const { title, description, noindex = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/svg+xml" href="/rbf.svg" />
+    <meta property="og:site_name" content="Hi.Star" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:type" content="website" />
+    {origin && <meta property="og:url" content={new URL(Astro.url.pathname,origin).href}/>}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hi.Star · Portofolio Rizky Bintang Fadillah" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>{title}</title>
   </head>
   <body>

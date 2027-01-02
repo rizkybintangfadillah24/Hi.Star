@@ -22,14 +22,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout title="Hi.Star · Rizky Bintang Fadillah" description="Portofolio Rizky Bintang Fadillah, mahasiswa Teknologi Rekayasa Internet di Politeknik Negeri Lampung.">
   <script is:inline>
-    try {
-      const t=Number(sessionStorage.getItem("histar-return"));
-      sessionStorage.removeItem("histar-return");
-      if(location.hash==="#kontak" && Date.now()-t<15000 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-        document.documentElement.classList.add("homebound");
-        setTimeout(()=>document.documentElement.classList.remove("homebound","revealHome"),3600);
-      }
-    } catch {}
+    (() => {
+      const url = new URL(location.href);
+      if (url.searchParams.get("dari") !== "awards" || url.hash !== "#awards") return;
+      const root = document.documentElement;
+      root.dataset.returning = "true";
+      const animate = !url.searchParams.has('lewati') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      url.searchParams.delete("dari");
+      url.searchParams.delete("lewati");
+      history.replaceState({...history.state,portalVisited:true}, "", url);
+      if (!animate) return;
+      root.classList.add("homebound");
+      setTimeout(()=>root.classList.remove("homebound","revealHome"),5200);
+    })();
   </script>
   <PortalLight />
   <div class="rb-page">

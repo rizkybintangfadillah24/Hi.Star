@@ -48,7 +48,7 @@ const cv = files[`../assets/cv/${cvName}`];
         </div>
       </details>
     </nav>
-    {standalone ? <a class="glass cv backHome" href="/#kontak" data-exit aria-label="Kembali ke portofolio"><Icon name="left"/> Kembali</a>
+    {standalone ? <a class="glass cv backHome" href="/?dari=awards#awards" data-exit aria-label="Kembali ke portal"><Icon name="left"/> Kembali</a>
       : cv && <a class="glass cv" href={cv} download={cvName}>Unduh CV ↓</a>}
   </header>
 </div>
